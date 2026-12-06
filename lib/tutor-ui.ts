@@ -86,7 +86,7 @@ export function tokenizeMathRuns(line: string): InlineRun[] {
 }
 
 const ORDERED_ITEM_RE = /^\s*(?:\d+|[١-٩][٠-٩]*)[\.\)\-–:]\s+(.+)$/;
-const UNORDERED_ITEM_RE = /^\s*[•\-\*▪◦]\s+(.+)$/;
+const UNORDERED_ITEM_RE = /^\s*[•\-\*\u25aa◦]\s+(.+)$/;
 
 /**
  * Parses tutor response text into structured paragraphs, numbered step lists, and bullet lists.

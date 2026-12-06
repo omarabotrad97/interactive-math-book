@@ -24,23 +24,19 @@ function copyDirRecursive(src: string, dest: string) {
 }
 
 /**
- * Strangler-Fig Vite plugin for gradual migration:
- * - Serves `app.html` at `/` in Vite dev while keeping root `index.html` intact for legacy parity tests.
- * - Maps `/legacy.html` in dev to root `index.html`.
- * - Renames built `dist/app.html` -> `dist/index.html` and copies legacy runtime assets to `dist/`
- *   until Phase 7 retires the legacy bridge.
+ * React Vite entry plugin:
+ * - Serves `app.html` at `/` in Vite dev while keeping root `index.html` intact for legacy parity/Pages compatibility.
+ * - Renames built `dist/app.html` -> `dist/index.html` and copies lazy Grade 5 runtime assets (`js/`, `styles/`) to `dist/`.
  */
 function stranglerEntryPlugin(): Plugin {
   return {
-    name: 'book-strangler-entry',
+    name: 'book-react-entry',
     configureServer(server) {
-      server.middlewares.use((req, res, next) => {
+      server.middlewares.use((req, _res, next) => {
         const url = req.url || '/';
         const [pathname, search = ''] = url.split('?');
         if (pathname === '/' || pathname === '/app.html') {
           req.url = `/app.html${search ? `?${search}` : ''}`;
-        } else if (pathname === '/legacy.html') {
-          req.url = `/index.html${search ? `?${search}` : ''}`;
         }
         next();
       });
@@ -51,10 +47,6 @@ function stranglerEntryPlugin(): Plugin {
       const distIndexHtml = path.join(distDir, 'index.html');
       if (fs.existsSync(builtAppHtml)) {
         fs.renameSync(builtAppHtml, distIndexHtml);
-      }
-      const rootLegacyIndex = path.resolve(__dirname, 'index.html');
-      if (fs.existsSync(rootLegacyIndex)) {
-        fs.copyFileSync(rootLegacyIndex, path.join(distDir, 'legacy.html'));
       }
       copyDirRecursive(path.resolve(__dirname, 'js'), path.join(distDir, 'js'));
       copyDirRecursive(path.resolve(__dirname, 'styles'), path.join(distDir, 'styles'));

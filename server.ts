@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -764,20 +765,29 @@ app.post('/api/ai/evaluate-audio', async (req: Request, res: Response) => {
   res.status(details.status).json({ error: details.message, code: details.code });
 });
 
-// Protect internal directories/files and serve static frontend assets
+// Protect internal directories/files and serve built React app (`dist/`) when available
+const distDir = path.join(__dirname, 'dist');
+const distIndex = path.join(distDir, 'index.html');
+const useDistFrontend = process.env.LEGACY_FRONTEND !== '1' && fs.existsSync(distIndex);
+
 app.use((req, res, next) => {
   if (
     req.path === '/book-mobile' ||
     req.path.startsWith('/book-mobile/') ||
     req.path.startsWith('/node_modules/') ||
     req.path.startsWith('/lib/') ||
+    req.path.startsWith('/src/') ||
+    req.path.startsWith('/tests/') ||
     req.path.startsWith('/.git') ||
     req.path.startsWith('/.agents') ||
     req.path === '/package.json' ||
     req.path === '/package-lock.json' ||
     req.path === '/tsconfig.json' ||
+    req.path === '/vite.config.ts' ||
     req.path === '/metadata.json' ||
-    req.path === '/server.ts'
+    req.path === '/app.html' ||
+    req.path === '/server.ts' ||
+    req.path === '/server.js'
   ) {
     res.status(404).send('Not found');
     return;
@@ -785,25 +795,29 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(
-  express.static(__dirname, {
-    extensions: ['html'],
-    dotfiles: 'ignore',
-    index: 'index.html',
-    setHeaders: (res, filePath) => {
-      if (/\.(html|css|js)$/i.test(filePath)) {
-        res.setHeader('Cache-Control', 'no-cache, must-revalidate');
-      }
+const staticAssetOptions = (allowIndex: boolean) => ({
+  extensions: ['html'],
+  dotfiles: 'ignore' as const,
+  index: allowIndex ? 'index.html' : (false as const),
+  setHeaders: (res: Response, filePath: string) => {
+    if (/\.(html|css|js)$/i.test(filePath)) {
+      res.setHeader('Cache-Control', 'no-cache, must-revalidate');
     }
-  })
-);
+  }
+});
+
+if (useDistFrontend) {
+  app.use(express.static(distDir, staticAssetOptions(true)));
+}
+
+app.use(express.static(__dirname, staticAssetOptions(!useDistFrontend)));
 
 app.use((req: Request, res: Response) => {
   if (req.path.startsWith('/api/')) {
     res.status(404).json({ error: 'مسار API غير موجود.' });
     return;
   }
-  res.sendFile(path.join(__dirname, 'index.html'));
+  res.sendFile(useDistFrontend ? distIndex : path.join(__dirname, 'index.html'));
 });
 
 const httpServer = http.createServer(app);

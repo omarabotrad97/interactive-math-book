@@ -252,11 +252,112 @@ async function run() {
     await page.waitForURL(/#\/grade\/1\/u0$/);
     await page.waitForSelector('#grades-grid');
 
+    // 6. Native Grade 5 Stations (L1-L5 & U2L1), ConceptAnim, Infinite Mode, Exit Ticket at 320px
+    assert.ok(!fs.existsSync(path.join(DIST_DIR, 'legacy.html')), 'legacy.html must not exist in dist/');
+    await page.setViewportSize({ width: 320, height: 568 });
+
+    for (const st of [
+      { lesson: 'lesson1', station: '0' },
+      { lesson: 'lesson1', station: '4' },
+      { lesson: 'lesson2', station: '0' },
+      { lesson: 'lesson3', station: '0' },
+      { lesson: 'lesson4', station: '0' },
+      { lesson: 'lesson5', station: '0' },
+      { lesson: 'u2_lesson1', station: '0' },
+    ]) {
+      await page.goto(`${srv.url}/#/lesson/${st.lesson}/station/${st.station}`, { waitUntil: 'networkidle' });
+      await page.waitForSelector('#l1-shell:not([hidden])');
+      const stOv = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+        iframes: document.querySelectorAll('iframe').length,
+      }));
+      assert.equal(stOv.iframes, 0, `${st.lesson} station ${st.station} rendered an iframe`);
+      assert.ok(
+        stOv.scrollWidth <= stOv.clientWidth,
+        `Zero horizontal overflow failed on ${st.lesson}/station/${st.station} (${stOv.scrollWidth} > ${stOv.clientWidth})`,
+      );
+      await page.click('#l1-exit-btn');
+      await page.waitForURL(new RegExp(`#\\/lesson\\/${st.lesson}$`));
+      await page.waitForSelector('#l1-shell[hidden]', { state: 'attached' });
+    }
+
+    // Infinite Mode & Exit Ticket (with React ConceptAnimation SVG) on Lesson 1
+    await page.goto(`${srv.url}/#/lesson/lesson1/infinite`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('#l1-shell:not([hidden])');
+    await page.click('#l1-exit-btn');
+    await page.waitForURL(/#\/lesson\/lesson1$/);
+
+    await page.goto(`${srv.url}/#/lesson/lesson1/station/20`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('#l1-shell:not([hidden])[data-step-kind="exit_question"]');
+    await page.waitForSelector('#l1-shell svg.ca-svg');
+    await page.click('#l1-exit-btn');
+    await page.waitForURL(/#\/lesson\/lesson1$/);
+
+    // 7. All 5 Interactive Lesson Labs natively via Grade5Portal
+    for (const lab of [
+      { lesson: 'lesson2', dlg: '#cmp-lab-dialog[open]', closeBtn: '#cmp-lab-close-btn' },
+      { lesson: 'lesson3', dlg: '#ops-lab-dialog[open]', closeBtn: '#ops-lab-close' },
+      { lesson: 'lesson4', dlg: '#neg-lab-dialog[open]', closeBtn: '#neg-lab-close', hasSvg: true },
+      { lesson: 'lesson5', dlg: '#table-lab-dialog[open]', closeBtn: '#table-lab-close' },
+      { lesson: 'u2_lesson1', dlg: '#mental-mul-lab-dialog[open]', closeBtn: '#mm-lab-close' },
+    ]) {
+      await page.goto(`${srv.url}/#/lesson/${lab.lesson}/lab`, { waitUntil: 'networkidle' });
+      await page.waitForSelector(lab.dlg);
+      if (lab.hasSvg) {
+        await page.click('#neg-lab-dialog button[data-mode="thermo"]');
+        await page.waitForSelector('#neg-lab-dialog svg');
+      }
+      await page.click(lab.closeBtn);
+      await page.waitForURL(new RegExp(`#\\/lesson\\/${lab.lesson}$`));
+    }
+
+    // 8. Unit 1 Formal Exam (with Socratic AI Tutor) & Projects u1/u2
+    await page.goto(`${srv.url}/#/lesson/unit1_exam/play`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('#u1e-exit-btn');
+    const examOv = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+      viewAttr: document.body.getAttribute('data-view'),
+    }));
+    assert.equal(examOv.viewAttr, 'unit1_exam');
+    assert.ok(
+      examOv.scrollWidth <= examOv.clientWidth,
+      `Exam overflow failed at 320px (${examOv.scrollWidth} > ${examOv.clientWidth})`,
+    );
+    await page.click('#u1e-ai-btn');
+    await page.waitForSelector('#ai-tutor-sheet');
+    await page.click('#ai-tutor-sheet button[aria-label="إغلاق المعلم الذكي"]');
+    await page.waitForTimeout(260);
+    await page.click('#u1e-exit-btn');
+    await page.waitForURL(/#\/lesson\/unit1_exam$/);
+
+    await page.goto(`${srv.url}/#/project/u1`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('h1:has-text("مشروع الوحدة: الرياضيات والاجتماعيات")');
+
+    await page.goto(`${srv.url}/#/project/u2`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('#u2-project-dialog[open]');
+    await page.click('#u2-proj-close');
+    await page.waitForURL(/#\/grade\/5\/u2$/);
+
+    // 9. Retired /bridge redirect compatibility & legacy ?view= resolution (zero iframe)
+    for (const redir of [
+      { from: '/#/bridge?action=infinite', to: /#\/lesson\/lesson1\/infinite$/ },
+      { from: '/#/bridge?action=exam', to: /#\/lesson\/unit1_exam\/play$/ },
+      { from: '/#/bridge?action=project&id=u2', to: /#\/project\/u2$/ },
+      { from: '/#/bridge?action=lab&lesson=lesson4', to: /#\/lesson\/lesson4\/lab$/ },
+      { from: '/?view=g1_u0_l5&slide=3', to: /#\/g1\/u0-lesson5\?slide=3$/ },
+    ]) {
+      await page.goto(`${srv.url}${redir.from}`, { waitUntil: 'networkidle' });
+      await page.waitForURL(redir.to);
+      assert.equal(await page.locator('iframe').count(), 0, `Redirect ${redir.from} mounted an iframe`);
+    }
+
     assert.equal(consoleErrors.length, 0, `Unexpected console errors: ${consoleErrors.join('; ')}`);
     assert.equal(pageErrors.length, 0, `Unexpected page errors: ${pageErrors.join('; ')}`);
     assert.equal(srv.notFound.length, 0, `Unexpected 404s: ${srv.notFound.join(', ')}`);
 
-    console.log('PASS: React Phase 3 shell, catalog, lesson maps, prefs, report & bridge round-trip OK');
+    console.log('PASS: Full React Phase 7 E2E suite (Catalog, G1, G5 L1-L5+U2L1, Labs, Exam, AI Tutor, Projects, Redirects) OK');
   } finally {
     await browser.close();
     await srv.close();

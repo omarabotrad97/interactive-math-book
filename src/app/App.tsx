@@ -4,7 +4,7 @@ import { MotionConfig } from 'motion/react';
 import { ErrorBoundary } from './ErrorBoundary';
 import { AppShell } from '../components/shell';
 import { GlobalOverlaysHost } from '../components/shell/GlobalOverlaysHost';
-import { LegacyBridgeHost } from '../legacy-bridge/LegacyBridgeHost';
+import { BridgeRedirectPage } from '../pages/BridgeRedirectPage';
 import { resolveLegacyLocation } from '../utils/legacyUrlResolver';
 
 const CatalogPage = lazy(() =>
@@ -117,7 +117,7 @@ export function App() {
               />
               <Route path="/project/:projectId" element={<Grade5ProjectPage />} />
               <Route path="/g1/:lessonKey" element={<Grade1LessonPage />} />
-              <Route path="/bridge" element={<LegacyBridgeHost />} />
+              <Route path="/bridge" element={<BridgeRedirectPage />} />
               <Route path="*" element={<Navigate to="/grades" replace />} />
             </Routes>
           </Suspense>
