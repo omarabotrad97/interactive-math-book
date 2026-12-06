@@ -19,6 +19,12 @@ const Grade1LessonPage = lazy(() =>
 const Grade5StationPage = lazy(() =>
   import('../pages/Grade5StationPage').then((m) => ({ default: m.Grade5StationPage })),
 );
+const Unit1ExamPage = lazy(() =>
+  import('../pages/Unit1ExamPage').then((m) => ({ default: m.Unit1ExamPage })),
+);
+const Grade5ProjectPage = lazy(() =>
+  import('../pages/Grade5ProjectPage').then((m) => ({ default: m.Grade5ProjectPage })),
+);
 
 function LoadingFallback() {
   return (
@@ -96,7 +102,7 @@ export function App() {
                   </AppShell>
                 }
               />
-              <Route path="/lesson/unit1_exam/play" element={<LegacyBridgeHost />} />
+              <Route path="/lesson/unit1_exam/play" element={<Unit1ExamPage />} />
               <Route
                 path="/lesson/:lessonKey/lab"
                 element={<Grade5StationPage modeOverride="lab" />}
@@ -109,7 +115,7 @@ export function App() {
                 path="/lesson/lesson1/infinite"
                 element={<Grade5StationPage modeOverride="infinite" />}
               />
-              <Route path="/project/:projectId" element={<LegacyBridgeHost />} />
+              <Route path="/project/:projectId" element={<Grade5ProjectPage />} />
               <Route path="/g1/:lessonKey" element={<Grade1LessonPage />} />
               <Route path="/bridge" element={<LegacyBridgeHost />} />
               <Route path="*" element={<Navigate to="/grades" replace />} />

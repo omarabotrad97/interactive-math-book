@@ -152,6 +152,9 @@
     if (typeof saveState === 'function') saveState();
     notifyContext();
     window.scrollTo?.({ top: 0, behavior: 'auto' });
+    if (typeof global.__onGrade5ReturnToMap === 'function') {
+      global.__onGrade5ReturnToMap('unit1_exam');
+    }
   }
 
   function openSection(sectionId, opts) {
