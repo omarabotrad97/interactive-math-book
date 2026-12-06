@@ -52,8 +52,11 @@
     } else if (typeof speechSynthesis !== 'undefined') {
       try {
         speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
+        const spoken = typeof window.normalizeArabicSpeech === 'function' ? window.normalizeArabicSpeech(text) : text;
+        const u = new SpeechSynthesisUtterance(spoken);
         u.lang = 'ar-SA';
+        const v = typeof window.pickArabicVoice === 'function' ? window.pickArabicVoice() : null;
+        if (v) u.voice = v;
         speechSynthesis.speak(u);
       } catch (_e) { /* ignore */ }
     }

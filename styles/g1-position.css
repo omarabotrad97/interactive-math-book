@@ -1,0 +1,3852 @@
+/* ==========================================================================
+   Grade 1 Unit 0 Lesson 1: الموقع والاتجاه
+   Mobile-First Stylesheet (Base = 320px-390px Portrait Phone)
+   Scoped cleanly for embedded full-viewport host inside index.html.
+   All measurements, colors, radii and durations reference design tokens.
+   ========================================================================== */
+
+body[data-view="g1_lesson"] {
+  margin: 0;
+  min-height: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  padding: 0 !important;
+  font-family: var(--g1-font-body);
+  font-size: var(--g1-text-base);
+  line-height: 1.5;
+  color: var(--g1-ink);
+  background: linear-gradient(180deg, var(--g1-canvas) 0%, var(--g1-canvas-warm) 100%);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body[data-view="g1_lesson"] .hud-wrap,
+body[data-view="g1_lesson"] .scene-tabs,
+body[data-view="g1_lesson"] .learning-nav,
+body[data-view="g1_lesson"] #duolingo-map,
+body[data-view="g1_lesson"] #step-clarity-bar,
+body[data-view="g1_lesson"] #book,
+body[data-view="g1_lesson"] #exit-ticket-view,
+body[data-view="g1_lesson"] #lesson2-view,
+body[data-view="g1_lesson"] #l1-shell,
+body[data-view="g1_lesson"] #l1-result-view,
+body[data-view="g1_lesson"] #unit1-exam-view,
+body[data-view="g1_lesson"] #bottom-tabs,
+body[data-view="g1_lesson"] #ai-floating-fab,
+body[data-view="g1_lesson"] .desk-footer,
+body[data-view="g1_lesson"] #guide,
+body[data-view="g1_lesson"] #test-mode-banner {
+  display: none !important;
+}
+
+body[data-view="g1_lesson"] main.desk {
+  width: 100%;
+  max-width: none !important;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.g1-lesson-host {
+  width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  font-family: var(--g1-font-body);
+  font-size: var(--g1-text-base);
+  line-height: 1.5;
+  color: var(--g1-ink);
+  background: linear-gradient(180deg, var(--g1-canvas) 0%, var(--g1-canvas-warm) 100%);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.g1-lesson-host *,
+.g1-lesson-host *::before,
+.g1-lesson-host *::after {
+  box-sizing: border-box;
+}
+
+.g1-lesson-host button:hover:not(:disabled) {
+  filter: none;
+}
+
+.g1-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.g1-lesson-host[hidden],
+.g1-lesson-host [hidden] {
+  display: none !important;
+}
+
+/* Main Single-Viewport Shell (Zero Scroll on Phone Portrait & Classroom Screen) */
+.g1-app {
+  height: 100dvh;
+  max-height: 100dvh;
+  width: 100%;
+  max-width: var(--g1-shell-max-w);
+  margin-inline: auto;
+  padding-block-start: max(var(--g1-space-2), env(safe-area-inset-top));
+  padding-block-end: max(var(--g1-space-2), env(safe-area-inset-bottom));
+  padding-inline: var(--g1-space-3);
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: var(--g1-space-2);
+}
+
+/* ==========================================================================
+   1. Compact Top Utility Bar (Duolingo-Inspired Progress + Optional Audio)
+   ========================================================================== */
+.g1-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--g1-space-2);
+  min-width: 0;
+}
+
+.g1-progress-cluster {
+  display: flex;
+  align-items: center;
+  gap: var(--g1-space-2);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.g1-slide-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--g1-space-1);
+  flex: none;
+}
+
+.g1-progress-track {
+  flex: 1 1 auto;
+  min-width: var(--g1-touch-min);
+  height: var(--g1-track-h);
+  border-radius: var(--g1-radius-pill);
+  background-color: var(--g1-track-bg);
+  overflow: hidden;
+  position: relative;
+}
+
+.g1-progress-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: var(--g1-radius-pill);
+  background: linear-gradient(90deg, var(--g1-track-fill) 0%, var(--g1-track-shine) 100%);
+  transition: width var(--g1-dur-base) var(--g1-ease-out);
+}
+
+.g1-slide-badge {
+  flex: none;
+  font-family: var(--g1-font-num);
+  font-size: var(--g1-text-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--g1-ink-muted);
+  padding-block: var(--g1-space-1);
+  padding-inline: var(--g1-space-2);
+  border-radius: var(--g1-radius-pill);
+  background-color: var(--g1-surface);
+  border: var(--g1-border-thin) solid var(--g1-border-subtle);
+}
+
+.g1-audio-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--g1-space-2);
+  flex: none;
+}
+
+/* Shared Interactive Controls (Full 8 States) */
+.g1-btn {
+  appearance: none;
+  font-family: var(--g1-font-body);
+  font-size: var(--g1-text-sm);
+  font-weight: 700;
+  line-height: 1.25;
+  min-height: var(--g1-touch-min);
+  min-width: var(--g1-touch-min);
+  padding-block: var(--g1-space-2);
+  padding-inline: var(--g1-space-3);
+  border-radius: var(--g1-radius-btn);
+  border: var(--g1-border-thin) solid var(--g1-border-strong);
+  background-color: var(--g1-surface);
+  color: var(--g1-ink);
+  box-shadow: var(--g1-shadow-btn-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--g1-space-2);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    transform var(--g1-dur-fast) var(--g1-ease-out),
+    background-color var(--g1-dur-fast) var(--g1-ease-out),
+    border-color var(--g1-dur-fast) var(--g1-ease-out),
+    box-shadow var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-btn:hover:not(:disabled) {
+  background-color: var(--g1-surface-hover);
+  border-color: var(--g1-ink-muted);
+}
+
+.g1-btn:focus-visible {
+  outline: var(--g1-border-focus) solid var(--g1-focus);
+  outline-offset: var(--g1-space-1);
+  box-shadow: 0 0 0 var(--g1-space-1) var(--g1-focus-halo);
+}
+
+.g1-btn:active:not(:disabled) {
+  transform: translateY(var(--g1-space-1));
+  background-color: var(--g1-surface-active);
+  box-shadow: none;
+}
+
+.g1-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.g1-btn[aria-busy="true"] {
+  cursor: wait;
+  opacity: 0.78;
+}
+
+.g1-btn[aria-invalid="true"] {
+  background-color: var(--g1-error-bg);
+  color: var(--g1-error-ink);
+  border-color: var(--g1-error-border);
+}
+
+.g1-btn[aria-pressed="true"],
+.g1-btn[data-selected="true"] {
+  background-color: var(--g1-primary-wash);
+  color: var(--g1-success-ink);
+  border-color: var(--g1-primary-border);
+}
+
+.g1-btn-icon {
+  padding-inline: var(--g1-space-2);
+}
+
+.g1-btn-back {
+  padding-inline: var(--g1-space-2);
+  flex: none;
+}
+
+.g1-btn-back-label {
+  display: none;
+  white-space: nowrap;
+}
+
+.g1-btn-speak {
+  padding-inline: var(--g1-space-3);
+}
+
+.g1-btn-speak[data-speaking="true"] {
+  background-color: var(--g1-primary-wash);
+  color: var(--g1-success-ink);
+  border-color: var(--g1-primary-border);
+  animation: g1-speak-pulse var(--g1-dur-pulse) var(--g1-ease-soft) infinite;
+}
+
+.g1-btn-speak[data-attention="true"] {
+  background-color: var(--g1-keyword-bg);
+  color: var(--g1-keyword-ink);
+  border-color: var(--g1-keyword-border);
+}
+
+.g1-btn-speak-label {
+  display: inline;
+  white-space: nowrap;
+}
+
+.g1-btn-svg {
+  width: var(--g1-icon-sm);
+  height: var(--g1-icon-sm);
+  flex: none;
+  display: block;
+}
+
+/* Primary Contextual Action Button («أُعيد المحاولة») */
+.g1-btn-primary {
+  min-height: var(--g1-touch-child);
+  padding-block: var(--g1-space-2);
+  padding-inline: var(--g1-space-5);
+  font-size: var(--g1-text-btn);
+  background-color: var(--g1-primary);
+  color: var(--g1-ink-on-primary);
+  border-color: var(--g1-primary-depth);
+  box-shadow: var(--g1-shadow-btn-primary);
+}
+
+.g1-btn-primary:hover:not(:disabled) {
+  background-color: var(--g1-primary-hover);
+  border-color: var(--g1-primary-active);
+}
+
+.g1-btn-primary:active:not(:disabled) {
+  transform: translateY(var(--g1-depth-sm));
+  background-color: var(--g1-primary-active);
+  box-shadow: var(--g1-shadow-btn-primary-active);
+}
+
+/* ==========================================================================
+   2. Vocalized Instruction Header (Top of Screen, Large & Clear)
+   ========================================================================== */
+.g1-prompt-wrap {
+  text-align: center;
+  padding-block: var(--g1-space-1);
+  padding-inline: var(--g1-space-2);
+  min-width: 0;
+}
+
+.g1-prompt {
+  margin: 0;
+  font-family: var(--g1-font-display);
+  font-size: var(--g1-text-prompt);
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--g1-ink);
+  text-wrap: balance;
+}
+
+.g1-prompt[data-enter="play"] {
+  animation: g1-soft-enter var(--g1-dur-base) var(--g1-ease-out) 1 both;
+}
+
+.g1-keyword {
+  display: inline-block;
+  background-color: var(--g1-keyword-bg);
+  color: var(--g1-keyword-ink);
+  border: var(--g1-border-thin) solid var(--g1-keyword-border);
+  border-radius: var(--g1-radius-mark);
+  padding-block: 0;
+  padding-inline: var(--g1-space-2);
+  margin-inline: var(--g1-space-1);
+  line-height: 1.35;
+}
+
+.g1-prompt[data-enter="play"] .g1-keyword {
+  animation: g1-keyword-pop var(--g1-dur-pop) var(--g1-ease-spring) 1 both;
+}
+
+/* ==========================================================================
+   3. Dominant Interactive Cartoon Scene Stage (Center of Screen)
+   ========================================================================== */
+.g1-scene-stage {
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--g1-art-sky-mid);
+  border: var(--g1-border-thin) solid var(--g1-border-stage);
+  border-radius: var(--g1-radius-stage);
+  box-shadow: var(--g1-shadow-stage);
+  padding: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.g1-scene-stage[data-enter="play"] .g1-scene-svg {
+  animation: g1-stage-fade var(--g1-dur-base) var(--g1-ease-out) 1 both;
+}
+
+.g1-scene-svg {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+/* Interactive Monkey Hit Areas & Tactile Visual States */
+.g1-monkey-btn {
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+}
+
+.g1-monkey-btn .g1-monkey-focus-ring {
+  opacity: 0;
+  transition: opacity var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-monkey-btn:focus-visible .g1-monkey-focus-ring {
+  opacity: 1;
+}
+
+.g1-monkey-btn .g1-monkey-art {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transition: transform var(--g1-dur-fast) var(--g1-ease-spring);
+}
+
+.g1-monkey-btn:hover .g1-monkey-art {
+  transform: scale(1.035);
+}
+
+.g1-monkey-btn:active .g1-monkey-art {
+  transform: scale(0.95);
+}
+
+/* Facial & Articulated Limb Layers */
+.g1-monkey-upper {
+  transform-box: fill-box;
+  transform-origin: 50% 96%;
+}
+
+.g1-monkey-head {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+}
+
+.g1-monkey-tail {
+  transform-box: fill-box;
+  transform-origin: 18% 82%;
+}
+
+.g1-monkey-mouth-happy {
+  opacity: 0;
+  transition: opacity var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-monkey-mouth-idle {
+  opacity: 1;
+  transition: opacity var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-monkey-btn[data-mood="happy"] .g1-monkey-mouth-happy {
+  opacity: 1;
+}
+
+.g1-monkey-btn[data-mood="happy"] .g1-monkey-mouth-idle {
+  opacity: 0;
+}
+
+.g1-monkey-eyelids {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Branch Tip Leaves Breeze Sway */
+.g1-branch-leaves {
+  transform-box: fill-box;
+  transform-origin: 92% 72%;
+}
+
+/* Opening One-Shot Expressive Intro (Visible Blink, Tail Swish, Gentle Head Nod, Leaf Sway, Then Stillness) */
+.g1-scene-svg[data-intro="play"] .g1-monkey-eyelids {
+  animation: g1-eye-blink-natural var(--g1-dur-intro) var(--g1-ease-soft) 1 both;
+}
+
+.g1-scene-svg[data-intro="play"] .g1-monkey-tail {
+  animation: g1-tail-sway-lively var(--g1-dur-intro) var(--g1-ease-out) 1 both;
+}
+
+.g1-scene-svg[data-intro="play"] .g1-monkey-head {
+  animation: g1-head-nod-once var(--g1-dur-intro) var(--g1-ease-soft) 1 both;
+}
+
+.g1-scene-svg[data-intro="play"] .g1-branch-leaves,
+.g1-scene-svg[data-branch-cue="hint"] .g1-branch-leaves {
+  animation: g1-leaves-breeze var(--g1-dur-intro) var(--g1-ease-soft) 1 both;
+}
+
+/* Friendly Curious Reaction When Wrong Monkey Is Tapped (Zero Harsh Shake) */
+.g1-monkey-btn[data-nudge="play"] .g1-monkey-head {
+  animation: g1-curious-tilt var(--g1-dur-nudge) var(--g1-ease-spring) 1 both;
+}
+
+.g1-monkey-btn[data-nudge="play"] .g1-monkey-eyelids {
+  animation: g1-eye-blink-quick var(--g1-dur-nudge) var(--g1-ease-soft) 1 both;
+}
+
+.g1-monkey-btn[data-nudge="play"] .g1-monkey-tail {
+  animation: g1-tail-sway-lively var(--g1-dur-nudge) var(--g1-ease-out) 1 both;
+}
+
+/* Celebration Joy in Place (Feet Remain Planted on Branch / Grass) */
+.g1-monkey-arm-wave {
+  transform-box: fill-box;
+  transform-origin: 82% 16%;
+}
+
+.g1-monkey-btn[data-wave="play"] .g1-monkey-arm-wave {
+  animation: g1-arm-wave-hello var(--g1-dur-wave) var(--g1-ease-out) 1 both;
+}
+
+.g1-monkey-btn[data-wave="play"] .g1-monkey-upper {
+  animation: g1-joy-squash var(--g1-dur-wave) var(--g1-ease-out) 1 both;
+}
+
+.g1-monkey-btn[data-wave="play"] .g1-monkey-head {
+  animation: g1-joy-head-sway var(--g1-dur-wave) var(--g1-ease-out) 1 both;
+}
+
+.g1-monkey-btn[data-wave="play"] .g1-monkey-tail {
+  animation: g1-tail-wag-happy var(--g1-dur-wave) var(--g1-ease-out) 1 both;
+}
+
+/* Staggered Celebratory Sparkles (Monkeys & Birds) */
+.g1-monkey-celebration-stars,
+.g1-bird-celebration-stars {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.g1-monkey-btn[data-mood="happy"] .g1-monkey-celebration-stars,
+.g1-bird-btn[data-mood="happy"] .g1-bird-celebration-stars {
+  opacity: 1;
+}
+
+.g1-spark {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.g1-monkey-btn[data-mood="happy"] .g1-spark,
+.g1-bird-btn[data-mood="happy"] .g1-spark {
+  animation: g1-spark-burst var(--g1-dur-intro) var(--g1-ease-spring) 1 both;
+}
+
+.g1-monkey-btn[data-mood="happy"] .g1-spark-2,
+.g1-bird-btn[data-mood="happy"] .g1-spark-2 {
+  animation-delay: var(--g1-delay-stagger-1);
+}
+
+.g1-monkey-btn[data-mood="happy"] .g1-spark-3,
+.g1-bird-btn[data-mood="happy"] .g1-spark-3 {
+  animation-delay: var(--g1-delay-stagger-2);
+}
+
+.g1-monkey-btn[data-mood="happy"] .g1-spark-4,
+.g1-bird-btn[data-mood="happy"] .g1-spark-4 {
+  animation-delay: var(--g1-delay-stagger-3);
+}
+
+/* Branch Highlights: Soft Hint Glow, Traveling Golden Sweep & Success Contact Highlight */
+.g1-branch-hint-aura {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.g1-scene-svg[data-branch-cue="hint"] .g1-branch-hint-aura {
+  animation: g1-branch-hint-pulse var(--g1-dur-glow) var(--g1-ease-soft) 2 both;
+}
+
+.g1-branch-hint-sweep {
+  opacity: 0;
+  pointer-events: none;
+  stroke-dasharray: var(--g1-dash-sweep);
+  stroke-dashoffset: var(--g1-dash-sweep);
+}
+
+.g1-scene-svg[data-branch-cue="hint"] .g1-branch-hint-sweep {
+  animation: g1-line-sweep var(--g1-dur-glow) var(--g1-ease-out) 2 both;
+}
+
+.g1-branch-success-aura {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.g1-scene-svg[data-branch-cue="success"] .g1-branch-success-aura {
+  animation: g1-branch-success-pulse var(--g1-dur-glow) var(--g1-ease-out) 1 both;
+}
+
+/* ==========================================================================
+   Bird & 3D Box Interactive States & Pedagogical Motion (Slides 3+)
+   ========================================================================== */
+.g1-bird-btn {
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+}
+
+.g1-bird-btn .g1-bird-focus-ring {
+  opacity: 0;
+  transition: opacity var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-bird-btn:focus-visible .g1-bird-focus-ring {
+  opacity: 1;
+}
+
+.g1-bird-btn .g1-bird-art {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transition: transform var(--g1-dur-fast) var(--g1-ease-spring);
+}
+
+.g1-bird-btn:hover .g1-bird-art {
+  transform: scale(1.035);
+}
+
+.g1-bird-btn:active .g1-bird-art {
+  transform: scale(0.95);
+}
+
+.g1-bird-body-bounce {
+  transform-box: fill-box;
+  transform-origin: 50% 98%;
+}
+
+.g1-bird-eyelids {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.g1-bird-beak-happy {
+  opacity: 0;
+  transition: opacity var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-bird-beak-idle {
+  opacity: 1;
+  transition: opacity var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-bird-btn[data-mood="happy"] .g1-bird-beak-happy {
+  opacity: 1;
+}
+
+.g1-bird-btn[data-mood="happy"] .g1-bird-beak-idle {
+  opacity: 0;
+}
+
+/* Opening Pedagogical 2-Hop Occlusion Choreography (Pass In Front / Disappear Behind, Then Stillness) */
+.g1-scene-svg[data-intro="idle"] .g1-bird-enter-front {
+  transform: translate(var(--g1-hop-x-start), 0);
+}
+
+.g1-scene-svg[data-intro="idle"] .g1-bird-enter-behind {
+  transform: translate(var(--g1-hop-x-start-neg), 0);
+}
+
+.g1-scene-svg[data-intro="play"] .g1-bird-enter-front {
+  animation: g1-bird-two-hop-front var(--g1-dur-bird-intro) var(--g1-ease-out) 1 both;
+}
+
+.g1-scene-svg[data-intro="play"] .g1-bird-enter-behind {
+  animation: g1-bird-two-hop-behind var(--g1-dur-bird-intro) var(--g1-ease-out) 1 both;
+}
+
+.g1-scene-svg[data-intro="play"] .g1-bird-eyelids {
+  animation: g1-eye-blink-landing var(--g1-dur-bird-intro) var(--g1-ease-soft) 1 both;
+}
+
+.g1-scene-svg[data-intro="play"] .g1-bird-wing-left {
+  animation: g1-wing-flutter-hop-left var(--g1-dur-bird-intro) var(--g1-ease-out) 1 both;
+}
+
+.g1-scene-svg[data-intro="play"] .g1-bird-wing-right {
+  animation: g1-wing-flutter-hop-right var(--g1-dur-bird-intro) var(--g1-ease-out) 1 both;
+}
+
+/* Friendly Curious Reaction When Wrong Bird Is Tapped */
+.g1-bird-btn[data-nudge="play"] .g1-bird-body-bounce {
+  animation: g1-curious-tilt var(--g1-dur-nudge) var(--g1-ease-spring) 1 both;
+}
+
+.g1-bird-btn[data-nudge="play"] .g1-bird-eyelids {
+  animation: g1-eye-blink-quick var(--g1-dur-nudge) var(--g1-ease-soft) 1 both;
+}
+
+/* Joyful In-Place Wing Flap & Bouncy Hop Celebration */
+.g1-bird-wing-left {
+  transform-box: fill-box;
+  transform-origin: 90% 42%;
+}
+
+.g1-bird-wing-right {
+  transform-box: fill-box;
+  transform-origin: 10% 42%;
+}
+
+.g1-bird-btn[data-flap="play"] .g1-bird-body-bounce {
+  animation: g1-bird-happy-bounce var(--g1-dur-wave) var(--g1-ease-out) 1 both;
+}
+
+.g1-bird-btn[data-celebrate="peek"][data-mood="happy"] .g1-bird-body-bounce {
+  transform: translateY(var(--g1-peek-y-rest));
+}
+
+.g1-bird-btn[data-celebrate="peek"][data-flap="play"] .g1-bird-body-bounce {
+  animation: g1-bird-peek-bounce var(--g1-dur-wave) var(--g1-ease-out) 1 both;
+}
+
+.g1-bird-btn[data-flap="play"] .g1-bird-wing-left {
+  animation: g1-wing-flap-left var(--g1-dur-wave) var(--g1-ease-out) 1 both;
+}
+
+.g1-bird-btn[data-flap="play"] .g1-bird-wing-right {
+  animation: g1-wing-flap-right var(--g1-dur-wave) var(--g1-ease-out) 1 both;
+}
+
+/* Box Spatial Zone Highlights & Expanding Contact Ripple */
+.g1-box-hint-aura {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.g1-scene-svg[data-box-cue="hint"] .g1-box-hint-aura {
+  animation: g1-branch-hint-pulse var(--g1-dur-glow) var(--g1-ease-soft) 2 both;
+}
+
+.g1-box-hint-sweep {
+  opacity: 0;
+  pointer-events: none;
+  stroke-dasharray: var(--g1-dash-sweep);
+  stroke-dashoffset: var(--g1-dash-sweep);
+}
+
+.g1-scene-svg[data-box-cue="hint"] .g1-box-hint-sweep {
+  animation: g1-line-sweep var(--g1-dur-glow) var(--g1-ease-out) 2 both;
+}
+
+.g1-box-success-aura {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.g1-scene-svg[data-box-cue="success"] .g1-box-success-aura {
+  animation: g1-branch-success-pulse var(--g1-dur-glow) var(--g1-ease-out) 1 both;
+}
+
+.g1-contact-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.g1-scene-svg[data-box-cue="success"] .g1-contact-ripple {
+  animation: g1-ripple-expand var(--g1-dur-glow) var(--g1-ease-out) 1 both;
+}
+
+/* ==========================================================================
+   Direction Slides: Interactive Arrows & Monkey Walking Choreography (Slides 5+)
+   ========================================================================== */
+.g1-dir-btn {
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+}
+
+.g1-dir-btn .g1-dir-focus-ring {
+  opacity: 0;
+  transition: opacity var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-dir-btn:focus-visible .g1-dir-focus-ring {
+  opacity: 1;
+}
+
+.g1-dir-btn .g1-dir-art {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--g1-dur-fast) var(--g1-ease-spring);
+}
+
+.g1-dir-btn:hover .g1-dir-art {
+  transform: scale(1.06);
+}
+
+.g1-dir-btn:active .g1-dir-art {
+  transform: scale(0.94);
+}
+
+.g1-dir-btn[data-selected="true"] .g1-dir-pad {
+  fill: var(--g1-success-bg);
+  stroke: var(--g1-success-glow);
+}
+
+.g1-dir-btn[data-nudge="play"] .g1-dir-art {
+  animation: g1-curious-tilt var(--g1-dur-nudge) var(--g1-ease-spring) 1 both;
+}
+
+.g1-scene-svg[data-intro="play"] .g1-dir-art {
+  animation: g1-keyword-pop var(--g1-dur-intro) var(--g1-ease-spring) 1 both;
+}
+
+/* Monkey Physical Rightward Walking Track (Settles Firmly on Right Side) */
+.g1-monkey-walker {
+  transform: translateX(0);
+}
+
+.g1-monkey-walker[data-walk="right-play"] {
+  animation: g1-monkey-walk-right var(--g1-dur-walk) var(--g1-ease-out) 1 forwards;
+}
+
+.g1-monkey-walker[data-walk="right-done"] {
+  transform: translateX(var(--g1-walk-r-end));
+}
+
+.g1-monkey-walker[data-walk="left-play"] {
+  animation: g1-monkey-walk-left var(--g1-dur-walk) var(--g1-ease-out) 1 forwards;
+}
+
+.g1-monkey-walker[data-walk="left-done"] {
+  transform: translateX(var(--g1-walk-l-end));
+}
+
+/* Grounded Shadow Track (Follows Monkey Along Footpath Without Hopping Off Ground) */
+.g1-shadow-walker {
+  transform: translateX(0);
+}
+
+.g1-shadow-walker[data-walk="right-play"] {
+  animation: g1-shadow-walk-right var(--g1-dur-walk) var(--g1-ease-out) 1 forwards;
+}
+
+.g1-shadow-walker[data-walk="right-done"] {
+  transform: translateX(var(--g1-walk-r-end));
+}
+
+.g1-shadow-walker[data-walk="left-play"] {
+  animation: g1-shadow-walk-left var(--g1-dur-walk) var(--g1-ease-out) 1 forwards;
+}
+
+.g1-shadow-walker[data-walk="left-done"] {
+  transform: translateX(var(--g1-walk-l-end));
+}
+
+.g1-drag-ground-shadow {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform var(--g1-dur-fast) var(--g1-ease-out),
+    opacity var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-scene-svg[data-drag="active"] {
+  cursor: grabbing;
+  touch-action: none;
+}
+
+.g1-scene-svg[data-drag="active"] .g1-drag-ground-shadow {
+  transform: scale(0.7, 0.78);
+  opacity: 0.42;
+}
+
+/* Symmetric Drop-Zone Rings (Only Visible While Carrying Monkey; Zero Bias) */
+.g1-drop-zone {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity var(--g1-dur-fast) var(--g1-ease-out),
+    transform var(--g1-dur-fast) var(--g1-ease-spring);
+}
+
+.g1-drop-zone-ring {
+  transition:
+    fill var(--g1-dur-fast) var(--g1-ease-out),
+    stroke var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-scene-svg[data-drag="active"] .g1-drop-zone {
+  opacity: 1;
+}
+
+.g1-scene-svg[data-drag="active"][data-hover-zone="left"] .g1-drop-zone-left,
+.g1-scene-svg[data-drag="active"][data-hover-zone="right"] .g1-drop-zone-right {
+  transform: scale(1.1);
+}
+
+.g1-scene-svg[data-drag="active"][data-hover-zone="left"] .g1-drop-zone-left .g1-drop-zone-ring,
+.g1-scene-svg[data-drag="active"][data-hover-zone="right"] .g1-drop-zone-right .g1-drop-zone-ring {
+  fill: var(--g1-drop-hover-fill);
+  stroke: var(--g1-drop-hover-ring);
+}
+
+/* Draggable Monkey Tactile Lift, Air-Swing, Kicking Feet & Joyful Held Animation */
+.g1-monkey-draggable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.g1-monkey-draggable:hover:not([data-grab="holding"]) .g1-monkey-art {
+  transform: translateY(var(--g1-grab-hover-y)) scale(1.045);
+}
+
+.g1-monkey-draggable[data-grab="holding"] {
+  cursor: grabbing;
+}
+
+.g1-monkey-draggable[data-grab="holding"] .g1-monkey-art {
+  transform: none;
+}
+
+.g1-monkey-carry {
+  transform-box: fill-box;
+  transform-origin: 50% 42%;
+  transition: transform var(--g1-dur-fast) var(--g1-ease-spring);
+}
+
+.g1-monkey-swing {
+  transform-box: fill-box;
+  transform-origin: 50% 18%;
+}
+
+.g1-monkey-leg-left {
+  transform-box: fill-box;
+  transform-origin: 62% 10%;
+}
+
+.g1-monkey-leg-right {
+  transform-box: fill-box;
+  transform-origin: 38% 10%;
+}
+
+.g1-monkey-arm-right {
+  transform-box: fill-box;
+  transform-origin: 18% 16%;
+}
+
+.g1-monkey-btn[data-grab="holding"][data-drag-lean="center"] .g1-monkey-carry {
+  transform: translateY(var(--g1-grab-lift)) scale(1.07);
+}
+
+.g1-monkey-btn[data-grab="holding"][data-drag-lean="right"] .g1-monkey-carry {
+  transform: translateY(var(--g1-grab-lift)) scale(1.07) rotate(-7deg);
+}
+
+.g1-monkey-btn[data-grab="holding"][data-drag-lean="left"] .g1-monkey-carry {
+  transform: translateY(var(--g1-grab-lift)) scale(1.07) rotate(7deg);
+}
+
+.g1-monkey-btn[data-grab="holding"] .g1-monkey-swing {
+  animation: g1-grab-sway var(--g1-dur-grab-sway) var(--g1-ease-soft) infinite alternate;
+}
+
+.g1-monkey-btn[data-grab="holding"] .g1-monkey-leg-left {
+  animation: g1-grab-kick-left var(--g1-dur-grab-kick) var(--g1-ease-soft) infinite alternate;
+}
+
+.g1-monkey-btn[data-grab="holding"] .g1-monkey-leg-right {
+  animation: g1-grab-kick-right var(--g1-dur-grab-kick) var(--g1-ease-soft) infinite alternate;
+}
+
+.g1-monkey-btn[data-grab="holding"] .g1-monkey-arm-wave {
+  animation: g1-grab-arm-left var(--g1-dur-grab-kick) var(--g1-ease-soft) infinite alternate;
+}
+
+.g1-monkey-btn[data-grab="holding"] .g1-monkey-arm-right {
+  animation: g1-grab-arm-right var(--g1-dur-grab-kick) var(--g1-ease-soft) infinite alternate;
+}
+
+.g1-monkey-btn[data-grab="holding"] .g1-monkey-tail {
+  animation: g1-grab-tail-wag var(--g1-dur-grab-tail) var(--g1-ease-soft) infinite alternate;
+}
+
+.g1-monkey-btn[data-grab="holding"] .g1-monkey-head {
+  animation: g1-grab-head-giggle var(--g1-dur-grab-sway) var(--g1-ease-soft) infinite alternate;
+}
+
+.g1-monkey-btn[data-grab="holding"] .g1-monkey-mouth-idle {
+  opacity: 0;
+}
+
+.g1-monkey-btn[data-grab="holding"] .g1-monkey-mouth-happy {
+  opacity: 1;
+}
+
+/* Soft Elastic Landing Squash-and-Stretch After Setting Monkey Down */
+.g1-monkey-btn[data-land="play"] .g1-monkey-art {
+  animation: g1-monkey-land-bounce var(--g1-dur-land) var(--g1-ease-spring) 1 both;
+}
+
+/* Path Directional Hint & Trail Highlights */
+.g1-dir-hint-aura {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.g1-scene-svg[data-dir-cue="hint-right"] .g1-dir-hint-aura,
+.g1-scene-svg[data-dir-cue="hint-left"] .g1-dir-hint-aura {
+  animation: g1-branch-hint-pulse var(--g1-dur-glow) var(--g1-ease-soft) 2 both;
+}
+
+.g1-dir-hint-sweep {
+  opacity: 0;
+  pointer-events: none;
+  stroke-dasharray: var(--g1-dash-sweep);
+  stroke-dashoffset: var(--g1-dash-sweep);
+}
+
+.g1-scene-svg[data-dir-cue="hint-right"] .g1-dir-hint-sweep,
+.g1-scene-svg[data-dir-cue="hint-left"] .g1-dir-hint-sweep {
+  animation: g1-line-sweep var(--g1-dur-glow) var(--g1-ease-out) 2 both;
+}
+
+.g1-dir-trail-aura {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.g1-scene-svg[data-dir-cue="success-right"] .g1-dir-trail-aura,
+.g1-scene-svg[data-dir-cue="success-left"] .g1-dir-trail-aura {
+  animation: g1-branch-success-pulse var(--g1-dur-glow) var(--g1-ease-out) 1 both;
+}
+
+/* ==========================================================================
+   Check Understanding Slides: Stage + Word-Choice Tray & Cartoon Cat (Slides 7+)
+   ========================================================================== */
+.g1-stage-split {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.g1-stage-art-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: var(--g1-room-wall-top);
+}
+
+.g1-choices-tray {
+  flex: none;
+  width: 100%;
+  padding-block: var(--g1-space-2);
+  padding-inline: var(--g1-space-3);
+  background-color: var(--g1-surface);
+  border-top: var(--g1-border-thin) solid var(--g1-border-subtle);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--g1-space-2);
+}
+
+.g1-choice-btn {
+  appearance: none;
+  min-height: var(--g1-touch-min);
+  min-width: 0;
+  padding-block: var(--g1-space-2);
+  padding-inline: var(--g1-space-3);
+  border-radius: var(--g1-radius-btn);
+  border: var(--g1-border-med) solid var(--g1-border-strong);
+  background-color: var(--g1-surface);
+  color: var(--g1-ink);
+  font-family: var(--g1-font-display);
+  font-size: var(--g1-text-choice);
+  font-weight: 800;
+  line-height: 1.25;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--g1-space-2);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  box-shadow: var(--g1-shadow-btn-soft);
+  transition:
+    background-color var(--g1-dur-fast) var(--g1-ease-out),
+    border-color var(--g1-dur-fast) var(--g1-ease-out),
+    color var(--g1-dur-fast) var(--g1-ease-out),
+    transform var(--g1-dur-fast) var(--g1-ease-spring),
+    box-shadow var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-choice-btn:hover:not(:disabled) {
+  background-color: var(--g1-surface-hover);
+  border-color: var(--g1-primary-border);
+  transform: translateY(calc(var(--g1-depth-sm) * -0.5));
+}
+
+.g1-choice-btn:active:not(:disabled) {
+  background-color: var(--g1-surface-active);
+  transform: translateY(var(--g1-depth-sm));
+  box-shadow: none;
+}
+
+.g1-choice-btn:focus-visible {
+  outline: var(--g1-border-focus) solid var(--g1-focus);
+  outline-offset: var(--g1-border-med);
+  box-shadow: 0 0 0 var(--g1-space-1) var(--g1-focus-halo);
+}
+
+.g1-choice-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.g1-choice-btn[data-choice-state="tried"] {
+  background-color: var(--g1-hint-bg);
+  border-color: var(--g1-hint-border);
+  color: var(--g1-hint-ink);
+  box-shadow: none;
+}
+
+.g1-choice-btn[data-choice-state="tried"]:hover:not(:disabled) {
+  background-color: var(--g1-keyword-bg);
+  border-color: var(--g1-keyword-border);
+}
+
+.g1-choice-btn[data-choice-state="correct"] {
+  background-color: var(--g1-primary);
+  border-color: var(--g1-primary-depth);
+  color: var(--g1-ink-on-primary);
+  box-shadow: var(--g1-shadow-btn-primary);
+}
+
+.g1-choice-btn[data-choice-state="correct"]:hover:not(:disabled) {
+  background-color: var(--g1-primary-hover);
+  border-color: var(--g1-primary-depth);
+  color: var(--g1-ink-on-primary);
+}
+
+.g1-choice-btn[data-nudge="play"] {
+  animation: g1-choice-wiggle var(--g1-dur-nudge) var(--g1-ease-out) 1 both;
+}
+
+.g1-choice-check {
+  width: var(--g1-icon-sm);
+  height: var(--g1-icon-sm);
+  flex: none;
+  display: none;
+}
+
+.g1-choice-btn[data-choice-state="correct"] .g1-choice-check {
+  display: block;
+}
+
+/* Interactive Cartoon Cat States & Foreground Table Highlights */
+.g1-cat-btn {
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+}
+
+.g1-cat-btn .g1-cat-focus-ring {
+  opacity: 0;
+  transition: opacity var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-cat-btn:focus-visible .g1-cat-focus-ring {
+  opacity: 1;
+}
+
+.g1-cat-btn .g1-cat-art {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transition: transform var(--g1-dur-fast) var(--g1-ease-spring);
+}
+
+.g1-cat-btn:hover .g1-cat-art {
+  transform: scale(1.035);
+}
+
+.g1-cat-btn:active .g1-cat-art {
+  transform: scale(0.95);
+}
+
+.g1-cat-motion {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.g1-scene-svg[data-intro="idle"] .g1-cat-enter-front {
+  transform: translate(var(--g1-hop-x-start), 0);
+}
+
+.g1-scene-svg[data-intro="play"] .g1-cat-enter-front {
+  animation: g1-cat-prance-in var(--g1-dur-bird-intro) var(--g1-ease-out) 1 both;
+}
+
+.g1-cat-body-bounce {
+  transform-box: fill-box;
+  transform-origin: 50% 96%;
+}
+
+.g1-cat-head {
+  transform-box: fill-box;
+  transform-origin: 50% 88%;
+}
+
+.g1-cat-ear-left {
+  transform-box: fill-box;
+  transform-origin: 78% 85%;
+}
+
+.g1-cat-ear-right {
+  transform-box: fill-box;
+  transform-origin: 22% 85%;
+}
+
+.g1-cat-bell {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+}
+
+.g1-cat-tail {
+  transform-box: fill-box;
+  transform-origin: 12% 84%;
+}
+
+.g1-cat-paw-rest {
+  opacity: 1;
+  transition: opacity var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-cat-paw-happy {
+  opacity: 0;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: 18% 82%;
+  transition: opacity var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-cat-btn[data-mood="happy"] .g1-cat-paw-rest {
+  opacity: 0;
+}
+
+.g1-cat-btn[data-mood="happy"] .g1-cat-paw-happy {
+  opacity: 1;
+}
+
+.g1-cat-eyelids {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.g1-cat-mouth-happy {
+  opacity: 0;
+  transition: opacity var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-cat-mouth-idle {
+  transition: opacity var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-cat-btn[data-mood="happy"] .g1-cat-mouth-idle {
+  opacity: 0;
+}
+
+.g1-cat-btn[data-mood="happy"] .g1-cat-mouth-happy {
+  opacity: 1;
+}
+
+.g1-scene-svg[data-intro="play"] .g1-cat-eyelids {
+  animation: g1-eye-blink-natural var(--g1-dur-intro) var(--g1-ease-soft) 1 both;
+}
+
+.g1-scene-svg[data-intro="play"] .g1-cat-tail {
+  animation: g1-cat-tail-swish var(--g1-dur-bird-intro) var(--g1-ease-out) 1 both;
+}
+
+.g1-scene-svg[data-intro="play"] .g1-cat-ear-left {
+  animation: g1-cat-ear-twitch-l var(--g1-dur-intro) var(--g1-ease-spring) 1 both;
+}
+
+.g1-scene-svg[data-intro="play"] .g1-cat-ear-right {
+  animation: g1-cat-ear-twitch-r var(--g1-dur-intro) var(--g1-ease-spring) 1 both;
+}
+
+.g1-scene-svg[data-intro="play"] .g1-cat-bell {
+  animation: g1-cat-bell-jingle var(--g1-dur-bird-intro) var(--g1-ease-out) 1 both;
+}
+
+.g1-cat-btn[data-nudge="play"] .g1-cat-head {
+  animation: g1-curious-tilt var(--g1-dur-nudge) var(--g1-ease-spring) 1 both;
+}
+
+.g1-cat-btn[data-nudge="play"] .g1-cat-eyelids {
+  animation: g1-eye-blink-quick var(--g1-dur-nudge) var(--g1-ease-soft) 1 both;
+}
+
+.g1-cat-btn[data-nudge="play"] .g1-cat-ear-left {
+  animation: g1-cat-ear-twitch-l var(--g1-dur-nudge) var(--g1-ease-spring) 1 both;
+}
+
+.g1-cat-btn[data-nudge="play"] .g1-cat-ear-right {
+  animation: g1-cat-ear-twitch-r var(--g1-dur-nudge) var(--g1-ease-spring) 1 both;
+}
+
+.g1-cat-btn[data-nudge="play"] .g1-cat-bell {
+  animation: g1-cat-bell-jingle var(--g1-dur-nudge) var(--g1-ease-out) 1 both;
+}
+
+.g1-cat-btn[data-nudge="play"] .g1-cat-tail {
+  animation: g1-cat-tail-swish var(--g1-dur-nudge) var(--g1-ease-out) 1 both;
+}
+
+.g1-cat-btn[data-wave="play"] .g1-cat-body-bounce {
+  animation: g1-cat-joy-bounce var(--g1-dur-wave) var(--g1-ease-out) 1 both;
+}
+
+.g1-cat-btn[data-wave="play"] .g1-cat-head {
+  animation: g1-joy-head-sway var(--g1-dur-wave) var(--g1-ease-out) 1 both;
+}
+
+.g1-cat-btn[data-wave="play"] .g1-cat-ear-left {
+  animation: g1-cat-ear-twitch-l var(--g1-dur-wave) var(--g1-ease-spring) 1 both;
+}
+
+.g1-cat-btn[data-wave="play"] .g1-cat-ear-right {
+  animation: g1-cat-ear-twitch-r var(--g1-dur-wave) var(--g1-ease-spring) 1 both;
+}
+
+.g1-cat-btn[data-wave="play"] .g1-cat-bell {
+  animation: g1-cat-bell-jingle var(--g1-dur-wave) var(--g1-ease-out) 1 both;
+}
+
+.g1-cat-btn[data-wave="play"] .g1-cat-tail {
+  animation: g1-cat-tail-joy var(--g1-dur-wave) var(--g1-ease-out) 1 both;
+}
+
+.g1-cat-btn[data-wave="play"] .g1-cat-paw-happy {
+  animation: g1-cat-paw-beckon var(--g1-dur-wave) var(--g1-ease-out) 1 both;
+}
+
+.g1-cat-celebration-stars {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.g1-cat-btn[data-mood="happy"] .g1-cat-celebration-stars {
+  opacity: 1;
+}
+
+.g1-cat-btn[data-mood="happy"] .g1-spark {
+  animation: g1-spark-burst var(--g1-dur-intro) var(--g1-ease-spring) 1 both;
+}
+
+.g1-cat-btn[data-mood="happy"] .g1-spark-2 {
+  animation-delay: var(--g1-delay-stagger-1);
+}
+
+.g1-cat-btn[data-mood="happy"] .g1-spark-3 {
+  animation-delay: var(--g1-delay-stagger-2);
+}
+
+.g1-cat-btn[data-mood="happy"] .g1-spark-4 {
+  animation-delay: var(--g1-delay-stagger-3);
+}
+
+.g1-table-front-hint-aura,
+.g1-table-front-success-aura {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.g1-scene-svg[data-table-cue="hint-front"] .g1-table-front-hint-aura {
+  animation: g1-branch-hint-pulse var(--g1-dur-glow) var(--g1-ease-soft) 2 both;
+}
+
+.g1-table-front-hint-sweep {
+  opacity: 0;
+  pointer-events: none;
+  stroke-dasharray: var(--g1-dash-sweep);
+  stroke-dashoffset: var(--g1-dash-sweep);
+}
+
+.g1-scene-svg[data-table-cue="hint-front"] .g1-table-front-hint-sweep {
+  animation: g1-line-sweep var(--g1-dur-glow) var(--g1-ease-out) 2 both;
+}
+
+.g1-scene-svg[data-table-cue="success-front"] .g1-table-front-success-aura {
+  animation: g1-branch-success-pulse var(--g1-dur-glow) var(--g1-ease-out) 1 both;
+}
+
+/* Interactive Storybook Rooster States & Behind-Table Highlights (Slide 8) */
+.g1-rooster-btn {
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+}
+
+.g1-rooster-btn .g1-rooster-focus-ring {
+  opacity: 0;
+  transition: opacity var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-rooster-btn:focus-visible .g1-rooster-focus-ring {
+  opacity: 1;
+}
+
+.g1-rooster-btn .g1-rooster-art {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transition: transform var(--g1-dur-fast) var(--g1-ease-spring);
+}
+
+.g1-rooster-btn:hover .g1-rooster-art {
+  transform: scale(1.03);
+}
+
+.g1-rooster-btn:active .g1-rooster-art {
+  transform: scale(0.96);
+}
+
+.g1-rooster-motion {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.g1-scene-svg[data-intro="idle"] .g1-rooster-enter-behind {
+  transform: translate(var(--g1-hop-x-start-neg), 0);
+}
+
+.g1-scene-svg[data-intro="play"] .g1-rooster-enter-behind {
+  animation: g1-rooster-strut-behind var(--g1-dur-bird-intro) var(--g1-ease-out) 1 both;
+}
+
+.g1-rooster-body-bounce {
+  transform-box: fill-box;
+  transform-origin: 50% 96%;
+}
+
+.g1-rooster-head {
+  transform-box: fill-box;
+  transform-origin: 55% 92%;
+}
+
+.g1-rooster-comb {
+  transform-box: fill-box;
+  transform-origin: 50% 95%;
+}
+
+.g1-rooster-wattle {
+  transform-box: fill-box;
+  transform-origin: 50% 10%;
+}
+
+.g1-rooster-tail {
+  transform-box: fill-box;
+  transform-origin: 8% 45%;
+}
+
+.g1-rooster-eyelids {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.g1-rooster-beak-happy {
+  opacity: 0;
+  transition: opacity var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-rooster-beak-idle {
+  transition: opacity var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-rooster-btn[data-mood="happy"] .g1-rooster-beak-idle {
+  opacity: 0;
+}
+
+.g1-rooster-btn[data-mood="happy"] .g1-rooster-beak-happy {
+  opacity: 1;
+}
+
+.g1-scene-svg[data-intro="play"] .g1-rooster-eyelids {
+  animation: g1-eye-blink-natural var(--g1-dur-intro) var(--g1-ease-soft) 1 both;
+}
+
+.g1-scene-svg[data-intro="play"] .g1-rooster-comb {
+  animation: g1-rooster-comb-jiggle var(--g1-dur-bird-intro) var(--g1-ease-out) 1 both;
+}
+
+.g1-scene-svg[data-intro="play"] .g1-rooster-tail {
+  animation: g1-rooster-tail-fan var(--g1-dur-bird-intro) var(--g1-ease-out) 1 both;
+}
+
+.g1-rooster-btn[data-nudge="play"] .g1-rooster-head {
+  animation: g1-curious-tilt var(--g1-dur-nudge) var(--g1-ease-spring) 1 both;
+}
+
+.g1-rooster-btn[data-nudge="play"] .g1-rooster-eyelids {
+  animation: g1-eye-blink-quick var(--g1-dur-nudge) var(--g1-ease-soft) 1 both;
+}
+
+.g1-rooster-btn[data-nudge="play"] .g1-rooster-comb {
+  animation: g1-rooster-comb-jiggle var(--g1-dur-nudge) var(--g1-ease-out) 1 both;
+}
+
+.g1-rooster-btn[data-nudge="play"] .g1-rooster-tail {
+  animation: g1-rooster-tail-fan var(--g1-dur-nudge) var(--g1-ease-out) 1 both;
+}
+
+.g1-rooster-btn[data-wave="play"] .g1-rooster-body-bounce {
+  animation: g1-rooster-crow-stretch var(--g1-dur-wave) var(--g1-ease-out) 1 both;
+}
+
+.g1-rooster-btn[data-wave="play"] .g1-rooster-head {
+  animation: g1-rooster-head-crow var(--g1-dur-wave) var(--g1-ease-out) 1 both;
+}
+
+.g1-rooster-btn[data-wave="play"] .g1-rooster-comb {
+  animation: g1-rooster-comb-jiggle var(--g1-dur-wave) var(--g1-ease-out) 1 both;
+}
+
+.g1-rooster-btn[data-wave="play"] .g1-rooster-wattle {
+  animation: g1-cat-bell-jingle var(--g1-dur-wave) var(--g1-ease-out) 1 both;
+}
+
+.g1-rooster-btn[data-wave="play"] .g1-rooster-tail {
+  animation: g1-rooster-tail-happy var(--g1-dur-wave) var(--g1-ease-out) 1 both;
+}
+
+.g1-rooster-celebration-stars {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.g1-rooster-btn[data-mood="happy"] .g1-rooster-celebration-stars {
+  opacity: 1;
+}
+
+.g1-rooster-btn[data-mood="happy"] .g1-spark {
+  animation: g1-spark-burst var(--g1-dur-intro) var(--g1-ease-spring) 1 both;
+}
+
+.g1-rooster-btn[data-mood="happy"] .g1-spark-2 {
+  animation-delay: var(--g1-delay-stagger-1);
+}
+
+.g1-rooster-btn[data-mood="happy"] .g1-spark-3 {
+  animation-delay: var(--g1-delay-stagger-2);
+}
+
+.g1-rooster-btn[data-mood="happy"] .g1-spark-4 {
+  animation-delay: var(--g1-delay-stagger-3);
+}
+
+.g1-table-behind-hint-aura,
+.g1-table-behind-success-aura {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.g1-scene-svg[data-table-cue="hint-behind"] .g1-table-behind-hint-aura {
+  animation: g1-branch-hint-pulse var(--g1-dur-glow) var(--g1-ease-soft) 2 both;
+}
+
+.g1-table-behind-hint-sweep {
+  opacity: 0;
+  pointer-events: none;
+  stroke-dasharray: var(--g1-dash-sweep);
+  stroke-dashoffset: var(--g1-dash-sweep);
+}
+
+.g1-scene-svg[data-table-cue="hint-behind"] .g1-table-behind-hint-sweep {
+  animation: g1-line-sweep var(--g1-dur-glow) var(--g1-ease-out) 2 both;
+}
+
+.g1-scene-svg[data-table-cue="success-behind"] .g1-table-behind-success-aura {
+  animation: g1-branch-success-pulse var(--g1-dur-glow) var(--g1-ease-out) 1 both;
+}
+
+/* Interactive Storybook Bunny States & Tabletop Highlights (Slide 9) */
+.g1-rabbit-btn {
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+}
+
+.g1-rabbit-btn .g1-rabbit-focus-ring {
+  opacity: 0;
+  transition: opacity var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-rabbit-btn:focus-visible .g1-rabbit-focus-ring {
+  opacity: 1;
+}
+
+.g1-rabbit-btn .g1-rabbit-art {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transition: transform var(--g1-dur-fast) var(--g1-ease-spring);
+}
+
+.g1-rabbit-btn:hover .g1-rabbit-art {
+  transform: scale(1.035);
+}
+
+.g1-rabbit-btn:active .g1-rabbit-art {
+  transform: scale(0.95);
+}
+
+.g1-rabbit-motion {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.g1-scene-svg[data-intro="idle"] .g1-rabbit-enter-above {
+  transform: translate(var(--g1-hop-x-start), 0);
+}
+
+.g1-scene-svg[data-intro="play"] .g1-rabbit-enter-above {
+  animation: g1-rabbit-hop-onto-table var(--g1-dur-bird-intro) var(--g1-ease-out) 1 both;
+}
+
+.g1-rabbit-body-bounce {
+  transform-box: fill-box;
+  transform-origin: 50% 96%;
+}
+
+.g1-rabbit-head {
+  transform-box: fill-box;
+  transform-origin: 50% 88%;
+}
+
+.g1-rabbit-ear-left {
+  transform-box: fill-box;
+  transform-origin: 64% 92%;
+}
+
+.g1-rabbit-ear-right {
+  transform-box: fill-box;
+  transform-origin: 28% 92%;
+}
+
+.g1-rabbit-tail {
+  transform-box: fill-box;
+  transform-origin: 18% 65%;
+}
+
+.g1-rabbit-nose {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.g1-rabbit-eyelids {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.g1-rabbit-mouth-happy {
+  opacity: 0;
+  transition: opacity var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-rabbit-mouth-idle {
+  transition: opacity var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-rabbit-btn[data-mood="happy"] .g1-rabbit-mouth-idle {
+  opacity: 0;
+}
+
+.g1-rabbit-btn[data-mood="happy"] .g1-rabbit-mouth-happy {
+  opacity: 1;
+}
+
+.g1-scene-svg[data-intro="play"] .g1-rabbit-eyelids {
+  animation: g1-eye-blink-natural var(--g1-dur-intro) var(--g1-ease-soft) 1 both;
+}
+
+.g1-scene-svg[data-intro="play"] .g1-rabbit-ear-left {
+  animation: g1-rabbit-ear-flop-l var(--g1-dur-bird-intro) var(--g1-ease-spring) 1 both;
+}
+
+.g1-scene-svg[data-intro="play"] .g1-rabbit-ear-right {
+  animation: g1-rabbit-ear-flop-r var(--g1-dur-bird-intro) var(--g1-ease-spring) 1 both;
+}
+
+.g1-scene-svg[data-intro="play"] .g1-rabbit-nose {
+  animation: g1-rabbit-nose-twitch var(--g1-dur-intro) var(--g1-ease-soft) 1 both;
+}
+
+.g1-scene-svg[data-intro="play"] .g1-rabbit-tail {
+  animation: g1-cat-bell-jingle var(--g1-dur-bird-intro) var(--g1-ease-out) 1 both;
+}
+
+.g1-rabbit-btn[data-nudge="play"] .g1-rabbit-head {
+  animation: g1-curious-tilt var(--g1-dur-nudge) var(--g1-ease-spring) 1 both;
+}
+
+.g1-rabbit-btn[data-nudge="play"] .g1-rabbit-eyelids {
+  animation: g1-eye-blink-quick var(--g1-dur-nudge) var(--g1-ease-soft) 1 both;
+}
+
+.g1-rabbit-btn[data-nudge="play"] .g1-rabbit-ear-left {
+  animation: g1-rabbit-ear-flop-l var(--g1-dur-nudge) var(--g1-ease-spring) 1 both;
+}
+
+.g1-rabbit-btn[data-nudge="play"] .g1-rabbit-ear-right {
+  animation: g1-rabbit-ear-flop-r var(--g1-dur-nudge) var(--g1-ease-spring) 1 both;
+}
+
+.g1-rabbit-btn[data-nudge="play"] .g1-rabbit-nose {
+  animation: g1-rabbit-nose-twitch var(--g1-dur-nudge) var(--g1-ease-soft) 1 both;
+}
+
+.g1-rabbit-btn[data-nudge="play"] .g1-rabbit-tail {
+  animation: g1-cat-bell-jingle var(--g1-dur-nudge) var(--g1-ease-out) 1 both;
+}
+
+.g1-rabbit-btn[data-wave="play"] .g1-rabbit-body-bounce {
+  animation: g1-rabbit-joy-hop var(--g1-dur-wave) var(--g1-ease-out) 1 both;
+}
+
+.g1-rabbit-btn[data-wave="play"] .g1-rabbit-ear-left {
+  animation: g1-rabbit-ear-joy-l var(--g1-dur-wave) var(--g1-ease-spring) 1 both;
+}
+
+.g1-rabbit-btn[data-wave="play"] .g1-rabbit-ear-right {
+  animation: g1-rabbit-ear-joy-r var(--g1-dur-wave) var(--g1-ease-spring) 1 both;
+}
+
+.g1-rabbit-btn[data-wave="play"] .g1-rabbit-nose {
+  animation: g1-rabbit-nose-twitch var(--g1-dur-wave) var(--g1-ease-soft) 1 both;
+}
+
+.g1-rabbit-btn[data-wave="play"] .g1-rabbit-tail {
+  animation: g1-cat-bell-jingle var(--g1-dur-wave) var(--g1-ease-out) 1 both;
+}
+
+.g1-rabbit-celebration-stars {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.g1-rabbit-btn[data-mood="happy"] .g1-rabbit-celebration-stars {
+  opacity: 1;
+}
+
+.g1-rabbit-btn[data-mood="happy"] .g1-spark {
+  animation: g1-spark-burst var(--g1-dur-intro) var(--g1-ease-spring) 1 both;
+}
+
+.g1-rabbit-btn[data-mood="happy"] .g1-spark-2 {
+  animation-delay: var(--g1-delay-stagger-1);
+}
+
+.g1-rabbit-btn[data-mood="happy"] .g1-spark-3 {
+  animation-delay: var(--g1-delay-stagger-2);
+}
+
+.g1-rabbit-btn[data-mood="happy"] .g1-spark-4 {
+  animation-delay: var(--g1-delay-stagger-3);
+}
+
+.g1-table-above-hint-aura,
+.g1-table-above-success-aura {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.g1-scene-svg[data-table-cue="hint-above"] .g1-table-above-hint-aura {
+  animation: g1-branch-hint-pulse var(--g1-dur-glow) var(--g1-ease-soft) 2 both;
+}
+
+.g1-table-above-hint-sweep {
+  opacity: 0;
+  pointer-events: none;
+  stroke-dasharray: var(--g1-dash-sweep);
+  stroke-dashoffset: var(--g1-dash-sweep);
+}
+
+.g1-scene-svg[data-table-cue="hint-above"] .g1-table-above-hint-sweep {
+  animation: g1-line-sweep var(--g1-dur-glow) var(--g1-ease-out) 2 both;
+}
+
+.g1-scene-svg[data-table-cue="success-above"] .g1-table-above-success-aura {
+  animation: g1-branch-success-pulse var(--g1-dur-glow) var(--g1-ease-out) 1 both;
+}
+
+/* Interactive Storybook Baby Chick States & Under-Table Highlights (Slide 10) */
+.g1-chick-btn {
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+}
+
+.g1-chick-btn .g1-chick-focus-ring {
+  opacity: 0;
+  transition: opacity var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-chick-btn:focus-visible .g1-chick-focus-ring {
+  opacity: 1;
+}
+
+.g1-chick-btn .g1-chick-art {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transition: transform var(--g1-dur-fast) var(--g1-ease-spring);
+}
+
+.g1-chick-btn:hover .g1-chick-art {
+  transform: scale(1.045);
+}
+
+.g1-chick-btn:active .g1-chick-art {
+  transform: scale(0.95);
+}
+
+.g1-chick-motion {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.g1-scene-svg[data-intro="idle"] .g1-chick-enter-under {
+  transform: translate(var(--g1-hop-x-start-neg), 0);
+}
+
+.g1-scene-svg[data-intro="play"] .g1-chick-enter-under {
+  animation: g1-chick-scurry-under var(--g1-dur-bird-intro) var(--g1-ease-out) 1 both;
+}
+
+.g1-chick-body-bounce {
+  transform-box: fill-box;
+  transform-origin: 50% 96%;
+}
+
+.g1-chick-head {
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+}
+
+.g1-chick-wing-left {
+  transform-box: fill-box;
+  transform-origin: 84% 28%;
+}
+
+.g1-chick-wing-right {
+  transform-box: fill-box;
+  transform-origin: 16% 28%;
+}
+
+.g1-chick-eyelids {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.g1-chick-beak-happy {
+  opacity: 0;
+  transition: opacity var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-chick-beak-idle {
+  transition: opacity var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-chick-btn[data-mood="happy"] .g1-chick-beak-idle {
+  opacity: 0;
+}
+
+.g1-chick-btn[data-mood="happy"] .g1-chick-beak-happy {
+  opacity: 1;
+}
+
+.g1-scene-svg[data-intro="play"] .g1-chick-eyelids {
+  animation: g1-eye-blink-natural var(--g1-dur-intro) var(--g1-ease-soft) 1 both;
+}
+
+.g1-scene-svg[data-intro="play"] .g1-chick-wing-left {
+  animation: g1-wing-flutter-hop-left var(--g1-dur-bird-intro) var(--g1-ease-out) 1 both;
+}
+
+.g1-scene-svg[data-intro="play"] .g1-chick-wing-right {
+  animation: g1-wing-flutter-hop-right var(--g1-dur-bird-intro) var(--g1-ease-out) 1 both;
+}
+
+.g1-chick-btn[data-nudge="play"] .g1-chick-head {
+  animation: g1-curious-tilt var(--g1-dur-nudge) var(--g1-ease-spring) 1 both;
+}
+
+.g1-chick-btn[data-nudge="play"] .g1-chick-eyelids {
+  animation: g1-eye-blink-quick var(--g1-dur-nudge) var(--g1-ease-soft) 1 both;
+}
+
+.g1-chick-btn[data-nudge="play"] .g1-chick-wing-left {
+  animation: g1-wing-flutter-hop-left var(--g1-dur-nudge) var(--g1-ease-out) 1 both;
+}
+
+.g1-chick-btn[data-nudge="play"] .g1-chick-wing-right {
+  animation: g1-wing-flutter-hop-right var(--g1-dur-nudge) var(--g1-ease-out) 1 both;
+}
+
+.g1-chick-btn[data-wave="play"] .g1-chick-body-bounce {
+  animation: g1-chick-joy-hop var(--g1-dur-wave) var(--g1-ease-out) 1 both;
+}
+
+.g1-chick-btn[data-wave="play"] .g1-chick-wing-left {
+  animation: g1-wing-flap-left var(--g1-dur-wave) var(--g1-ease-out) 1 both;
+}
+
+.g1-chick-btn[data-wave="play"] .g1-chick-wing-right {
+  animation: g1-wing-flap-right var(--g1-dur-wave) var(--g1-ease-out) 1 both;
+}
+
+.g1-chick-celebration-stars {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.g1-chick-btn[data-mood="happy"] .g1-chick-celebration-stars {
+  opacity: 1;
+}
+
+.g1-chick-btn[data-mood="happy"] .g1-spark {
+  animation: g1-spark-burst var(--g1-dur-intro) var(--g1-ease-spring) 1 both;
+}
+
+.g1-chick-btn[data-mood="happy"] .g1-spark-2 {
+  animation-delay: var(--g1-delay-stagger-1);
+}
+
+.g1-chick-btn[data-mood="happy"] .g1-spark-3 {
+  animation-delay: var(--g1-delay-stagger-2);
+}
+
+.g1-chick-btn[data-mood="happy"] .g1-spark-4 {
+  animation-delay: var(--g1-delay-stagger-3);
+}
+
+.g1-table-under-hint-aura,
+.g1-table-under-success-aura {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.g1-scene-svg[data-table-cue="hint-under"] .g1-table-under-hint-aura {
+  animation: g1-branch-hint-pulse var(--g1-dur-glow) var(--g1-ease-soft) 2 both;
+}
+
+.g1-table-under-hint-sweep {
+  opacity: 0;
+  pointer-events: none;
+  stroke-dasharray: var(--g1-dash-sweep);
+  stroke-dashoffset: var(--g1-dash-sweep);
+}
+
+.g1-scene-svg[data-table-cue="hint-under"] .g1-table-under-hint-sweep {
+  animation: g1-line-sweep var(--g1-dur-glow) var(--g1-ease-out) 2 both;
+}
+
+.g1-scene-svg[data-table-cue="success-under"] .g1-table-under-success-aura {
+  animation: g1-branch-success-pulse var(--g1-dur-glow) var(--g1-ease-out) 1 both;
+}
+
+/* ==========================================================================
+   Flower-Path Garden Grid & Tactile Directional Keypad (Slides 11-13)
+   ========================================================================== */
+.g1-stage-art-wrap-maze {
+  background-color: var(--g1-maze-lawn-top);
+}
+
+.g1-dpad-tray {
+  flex: none;
+  width: 100%;
+  padding-block: var(--g1-space-2);
+  padding-inline: var(--g1-space-3);
+  background-color: var(--g1-surface);
+  border-top: var(--g1-border-thin) solid var(--g1-border-subtle);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--g1-space-2);
+}
+
+.g1-dpad-btn {
+  appearance: none;
+  min-height: var(--g1-touch-child);
+  min-width: 0;
+  padding-block: var(--g1-space-2);
+  padding-inline: var(--g1-space-2);
+  border-radius: var(--g1-radius-btn);
+  border: var(--g1-border-med) solid var(--g1-border-strong);
+  background-color: var(--g1-surface);
+  color: var(--g1-ink);
+  font-family: var(--g1-font-display);
+  font-size: var(--g1-text-btn);
+  font-weight: 800;
+  line-height: 1.2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--g1-space-1);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  box-shadow: var(--g1-shadow-btn-soft);
+  transition:
+    background-color var(--g1-dur-fast) var(--g1-ease-out),
+    border-color var(--g1-dur-fast) var(--g1-ease-out),
+    color var(--g1-dur-fast) var(--g1-ease-out),
+    transform var(--g1-dur-fast) var(--g1-ease-spring),
+    box-shadow var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-dpad-btn:hover:not(:disabled) {
+  background-color: var(--g1-surface-hover);
+  border-color: var(--g1-primary-border);
+  transform: translateY(calc(var(--g1-depth-sm) * -0.5));
+}
+
+.g1-dpad-btn:active:not(:disabled) {
+  background-color: var(--g1-surface-active);
+  transform: translateY(var(--g1-depth-sm));
+  box-shadow: none;
+}
+
+.g1-dpad-btn:focus-visible {
+  outline: var(--g1-border-focus) solid var(--g1-focus);
+  outline-offset: var(--g1-border-med);
+  box-shadow: 0 0 0 var(--g1-space-1) var(--g1-focus-halo);
+}
+
+.g1-dpad-btn:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.g1-dpad-btn[data-nudge="play"] {
+  animation: g1-choice-wiggle var(--g1-dur-nudge) var(--g1-ease-out) 1 both;
+}
+
+.g1-dpad-arrow {
+  width: var(--g1-icon-md);
+  height: var(--g1-icon-md);
+  flex: none;
+  display: block;
+  color: var(--g1-arrow-stroke);
+}
+
+/* Interactive Stepping Tiles, Bushes, Checkpoint Star & Step Badges */
+.g1-tile-btn {
+  cursor: pointer;
+}
+
+.g1-tile-card {
+  transition:
+    fill var(--g1-dur-base) var(--g1-ease-out),
+    stroke var(--g1-dur-base) var(--g1-ease-out);
+}
+
+.g1-path-tile[data-tile-state="done"] .g1-tile-card {
+  fill: var(--g1-tile-done-fill);
+  stroke: var(--g1-tile-done-stroke);
+}
+
+.g1-tile-hint-ring {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.g1-path-tile[data-tile-hint="pulse"] .g1-tile-hint-ring {
+  animation: g1-branch-hint-pulse var(--g1-dur-glow) var(--g1-ease-soft) 2 both;
+}
+
+.g1-maze-bush-art {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.g1-maze-bush[data-bush-shake="play"] .g1-maze-bush-art {
+  animation: g1-bush-rustle var(--g1-dur-nudge) var(--g1-ease-spring) 1 both;
+}
+
+.g1-maze-checkpoint {
+  transition: opacity var(--g1-dur-base) var(--g1-ease-out);
+}
+
+.g1-maze-checkpoint-art {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.g1-scene-svg[data-intro="play"] .g1-maze-checkpoint-art {
+  animation: g1-keyword-pop var(--g1-dur-intro) var(--g1-ease-spring) 1 both;
+}
+
+.g1-maze-checkpoint[data-reached="true"] {
+  opacity: 0;
+}
+
+.g1-maze-flower-art {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--g1-dur-base) var(--g1-ease-spring);
+}
+
+.g1-flower-bloom-halo,
+.g1-flower-bloom-stars {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.g1-maze-flower[data-bloom="play"] .g1-maze-flower-art {
+  animation: g1-flower-bloom-spin var(--g1-dur-wave) var(--g1-ease-spring) 1 both;
+}
+
+.g1-maze-flower[data-bloom="bloomed"] .g1-maze-flower-art {
+  transform: translate(var(--g1-flower-bloom-x), var(--g1-flower-bloom-y)) scale(0.95) rotate(22deg);
+}
+
+.g1-maze-flower[data-bloom="play"] .g1-flower-bloom-halo,
+.g1-maze-flower[data-bloom="bloomed"] .g1-flower-bloom-halo {
+  opacity: 0.42;
+  transition: opacity var(--g1-dur-base) var(--g1-ease-out);
+}
+
+.g1-maze-flower[data-bloom="play"] .g1-flower-bloom-stars,
+.g1-maze-flower[data-bloom="bloomed"] .g1-flower-bloom-stars {
+  opacity: 1;
+}
+
+.g1-maze-flower[data-bloom="play"] .g1-spark {
+  animation: g1-spark-burst var(--g1-dur-intro) var(--g1-ease-spring) 1 both;
+}
+
+.g1-maze-flower[data-bloom="play"] .g1-spark-2 {
+  animation-delay: var(--g1-delay-stagger-1);
+}
+
+.g1-maze-flower[data-bloom="play"] .g1-spark-3 {
+  animation-delay: var(--g1-delay-stagger-2);
+}
+
+.g1-maze-flower[data-bloom="play"] .g1-spark-4 {
+  animation-delay: var(--g1-delay-stagger-3);
+}
+
+.g1-step-badge-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: g1-keyword-pop var(--g1-dur-pop) var(--g1-ease-spring) 1 both;
+}
+
+.g1-step-badge-num {
+  font-family: var(--g1-font-num);
+  font-size: var(--g1-text-xs);
+  font-weight: 800;
+  fill: var(--g1-ink-on-primary);
+}
+
+/* ==========================================================================
+   Atahaddath 6-Concept Interactive Showcase (Slide 15)
+   ========================================================================== */
+.g1-stage-art-wrap-sky {
+  background-color: var(--g1-art-sky-top);
+}
+
+.g1-talk-tray {
+  flex: none;
+  width: 100%;
+  padding-block: var(--g1-space-2);
+  padding-inline: var(--g1-space-3);
+  background-color: var(--g1-surface);
+  border-top: var(--g1-border-thin) solid var(--g1-border-subtle);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--g1-space-2);
+}
+
+.g1-talk-btn {
+  appearance: none;
+  min-height: var(--g1-touch-min);
+  min-width: 0;
+  padding-block: var(--g1-space-2);
+  padding-inline: var(--g1-space-2);
+  border-radius: var(--g1-radius-btn);
+  border: var(--g1-border-med) solid var(--g1-border-strong);
+  background-color: var(--g1-surface);
+  color: var(--g1-ink);
+  font-family: var(--g1-font-display);
+  font-size: var(--g1-text-btn);
+  font-weight: 800;
+  line-height: 1.2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--g1-space-1);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  box-shadow: var(--g1-shadow-btn-soft);
+  transition:
+    background-color var(--g1-dur-fast) var(--g1-ease-out),
+    border-color var(--g1-dur-fast) var(--g1-ease-out),
+    color var(--g1-dur-fast) var(--g1-ease-out),
+    transform var(--g1-dur-fast) var(--g1-ease-spring),
+    box-shadow var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-talk-btn:hover:not(:disabled) {
+  background-color: var(--g1-surface-hover);
+  border-color: var(--g1-primary-border);
+  transform: translateY(calc(var(--g1-depth-sm) * -0.5));
+}
+
+.g1-talk-btn:active:not(:disabled) {
+  background-color: var(--g1-surface-active);
+  transform: translateY(var(--g1-depth-sm));
+  box-shadow: none;
+}
+
+.g1-talk-btn:focus-visible {
+  outline: var(--g1-border-focus) solid var(--g1-focus);
+  outline-offset: var(--g1-border-med);
+  box-shadow: 0 0 0 var(--g1-space-1) var(--g1-focus-halo);
+}
+
+.g1-talk-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.g1-talk-btn[data-explored="true"] {
+  background-color: var(--g1-success-bg);
+  border-color: var(--g1-success-border);
+  color: var(--g1-success-ink);
+}
+
+.g1-talk-btn[aria-pressed="true"] {
+  background-color: var(--g1-primary);
+  border-color: var(--g1-primary-depth);
+  color: var(--g1-ink-on-primary);
+  box-shadow: var(--g1-shadow-btn-primary);
+}
+
+.g1-talk-btn[aria-pressed="true"]:hover:not(:disabled) {
+  background-color: var(--g1-primary-hover);
+  border-color: var(--g1-primary-depth);
+  color: var(--g1-ink-on-primary);
+}
+
+.g1-talk-check {
+  width: var(--g1-icon-sm);
+  height: var(--g1-icon-sm);
+  flex: none;
+  display: none;
+}
+
+.g1-talk-btn[data-explored="true"] .g1-talk-check {
+  display: block;
+}
+
+/* Unified Talk-Stage Layers (True Behind Occlusion vs Front Flight & Arrows) */
+.g1-talk-bird-behind-slot {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.g1-talk-bird-front-slot {
+  opacity: 1;
+}
+
+.g1-scene-svg[data-talk-pose="behind"] .g1-talk-bird-behind-slot {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.g1-scene-svg[data-talk-pose="behind"] .g1-talk-bird-front-slot {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.g1-scene-svg[data-talk-pose="under"] #g1-talk-box-pos .g1-blue-box > ellipse {
+  opacity: 0;
+}
+
+.g1-talk-dir-arrow {
+  opacity: 0;
+  transition: opacity var(--g1-dur-base) var(--g1-ease-out);
+}
+
+.g1-scene-svg[data-talk-pose="right"] #g1-talk-arrow-right,
+.g1-scene-svg[data-talk-pose="left"] #g1-talk-arrow-left {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Home Movement Activity Stage & Controls (Slide 16, p. 9)
+   ========================================================================== */
+.g1-stage-art-wrap-home {
+  background-color: var(--g1-home-floor-top);
+}
+
+.g1-home-tray {
+  flex: none;
+  width: 100%;
+  padding-block: var(--g1-space-2);
+  padding-inline: var(--g1-space-3);
+  background-color: var(--g1-surface);
+  border-top: var(--g1-border-thin) solid var(--g1-border-subtle);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--g1-space-2);
+}
+
+.g1-home-btn {
+  appearance: none;
+  min-height: var(--g1-touch-min);
+  min-width: 0;
+  padding-block: var(--g1-space-2);
+  padding-inline: var(--g1-space-3);
+  border-radius: var(--g1-radius-btn);
+  border: var(--g1-border-med) solid var(--g1-border-strong);
+  background-color: var(--g1-surface);
+  color: var(--g1-ink);
+  font-family: var(--g1-font-display);
+  font-size: var(--g1-text-btn);
+  font-weight: 800;
+  line-height: 1.2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--g1-space-2);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  box-shadow: var(--g1-shadow-btn-soft);
+  transition:
+    background-color var(--g1-dur-fast) var(--g1-ease-out),
+    border-color var(--g1-dur-fast) var(--g1-ease-out),
+    color var(--g1-dur-fast) var(--g1-ease-out),
+    transform var(--g1-dur-fast) var(--g1-ease-spring),
+    box-shadow var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-home-btn:hover:not(:disabled) {
+  background-color: var(--g1-surface-hover);
+  border-color: var(--g1-primary-border);
+  transform: translateY(calc(var(--g1-depth-sm) * -0.5));
+}
+
+.g1-home-btn:active:not(:disabled) {
+  background-color: var(--g1-surface-active);
+  transform: translateY(var(--g1-depth-sm));
+  box-shadow: none;
+}
+
+.g1-home-btn:focus-visible {
+  outline: var(--g1-border-focus) solid var(--g1-focus);
+  outline-offset: var(--g1-border-med);
+  box-shadow: 0 0 0 var(--g1-space-1) var(--g1-focus-halo);
+}
+
+.g1-home-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.g1-home-btn-primary {
+  grid-column: 1 / -1;
+  min-height: var(--g1-touch-child);
+  background-color: var(--g1-primary);
+  border-color: var(--g1-primary-depth);
+  color: var(--g1-ink-on-primary);
+  box-shadow: var(--g1-shadow-btn-primary);
+}
+
+.g1-home-btn-primary:hover:not(:disabled) {
+  background-color: var(--g1-primary-hover);
+  border-color: var(--g1-primary-depth);
+  color: var(--g1-ink-on-primary);
+}
+
+.g1-home-btn-primary:active:not(:disabled) {
+  background-color: var(--g1-primary-active);
+  box-shadow: var(--g1-shadow-btn-primary-active);
+}
+
+.g1-home-btn[data-active-demo="true"] {
+  background-color: var(--g1-keyword-bg);
+  border-color: var(--g1-keyword-border);
+  color: var(--g1-keyword-ink);
+}
+
+/* Home Room Stepping Pads, Interactive Direction Cards & Drag Shadow */
+.g1-home-pad-drop-ring {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity var(--g1-dur-fast) var(--g1-ease-out),
+    transform var(--g1-dur-fast) var(--g1-ease-spring);
+}
+
+.g1-scene-svg[data-drag="active"] .g1-home-pad[data-pad-hover="true"] .g1-home-pad-drop-ring {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+.g1-home-pad-circle {
+  transition:
+    fill var(--g1-dur-base) var(--g1-ease-out),
+    stroke var(--g1-dur-base) var(--g1-ease-out);
+}
+
+.g1-scene-svg[data-drag="active"] .g1-home-pad[data-pad-hover="true"] .g1-home-pad-circle {
+  stroke: var(--g1-drop-hover-ring);
+}
+
+.g1-home-pad[data-pad-state="reached"] .g1-home-pad-circle {
+  fill: var(--g1-tile-done-fill);
+  stroke: var(--g1-tile-done-stroke);
+}
+
+.g1-home-dir-btn {
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+}
+
+.g1-home-dir-focus {
+  opacity: 0;
+  transition: opacity var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-home-dir-btn:focus-visible .g1-home-dir-focus {
+  opacity: 1;
+}
+
+.g1-home-dir-art {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--g1-dur-fast) var(--g1-ease-spring);
+}
+
+.g1-home-dir-btn:hover .g1-home-dir-art {
+  transform: translateY(calc(var(--g1-depth-sm) * -0.5));
+}
+
+.g1-home-dir-btn:hover .g1-home-dir-face {
+  fill: var(--g1-surface-hover);
+  stroke: var(--g1-primary-border);
+}
+
+.g1-home-dir-btn:active .g1-home-dir-art {
+  transform: translateY(var(--g1-depth-sm));
+}
+
+.g1-home-dir-btn text {
+  font-family: var(--g1-font-display);
+  font-size: var(--g1-text-xs);
+  font-weight: 800;
+  fill: var(--g1-ink);
+  pointer-events: none;
+  user-select: none;
+}
+
+.g1-home-dir-btn[data-nudge="play"] .g1-home-dir-art {
+  animation: g1-choice-wiggle var(--g1-dur-nudge) var(--g1-ease-out) 1 both;
+}
+
+.g1-home-dir-btn[data-tag-hint="pulse"] .g1-home-dir-face {
+  fill: var(--g1-keyword-bg);
+  stroke: var(--g1-arrow-stroke);
+}
+
+.g1-home-dir-btn[data-tag-hint="pulse"] .g1-home-dir-art {
+  animation: g1-keyword-pop var(--g1-dur-pop) var(--g1-ease-spring) 2 both;
+}
+
+.g1-home-ground-shadow {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform var(--g1-dur-fast) var(--g1-ease-out),
+    opacity var(--g1-dur-fast) var(--g1-ease-out);
+}
+
+.g1-scene-svg[data-drag="active"] .g1-home-ground-shadow {
+  transform: scale(0.72, 0.65);
+  opacity: 0.45;
+}
+
+.g1-home-round-star path {
+  fill: var(--g1-home-star-off);
+  stroke: var(--g1-home-star-stroke);
+  transition:
+    fill var(--g1-dur-base) var(--g1-ease-out),
+    stroke var(--g1-dur-base) var(--g1-ease-out);
+}
+
+.g1-home-round-star[data-earned="true"] path {
+  fill: var(--g1-hint-glow);
+  stroke: var(--g1-arrow-stroke);
+}
+
+.g1-home-round-star[data-earned="true"] .g1-home-star-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: g1-keyword-pop var(--g1-dur-pop) var(--g1-ease-spring) 1 both;
+}
+
+/* ==========================================================================
+   4. Reserved Bottom Feedback & Action Dock (Zero Layout Shift)
+   ========================================================================== */
+.g1-footer-dock {
+  min-height: var(--g1-dock-min-h);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--g1-space-2);
+  min-width: 0;
+}
+
+.g1-feedback {
+  width: 100%;
+  min-height: var(--g1-touch-child);
+  padding-block: var(--g1-space-2);
+  padding-inline: var(--g1-space-4);
+  border-radius: var(--g1-radius-card);
+  border: var(--g1-border-thin) solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--g1-space-2);
+  text-align: center;
+  font-size: var(--g1-text-feedback);
+  font-weight: 700;
+  line-height: 1.4;
+  transition:
+    background-color var(--g1-dur-base) var(--g1-ease-out),
+    border-color var(--g1-dur-base) var(--g1-ease-out),
+    opacity var(--g1-dur-base) var(--g1-ease-out);
+}
+
+.g1-feedback[data-tone="idle"] {
+  opacity: 0;
+  pointer-events: none;
+  background-color: transparent;
+  border-color: transparent;
+}
+
+.g1-feedback[data-tone="hint"] {
+  opacity: 1;
+  background-color: var(--g1-hint-bg);
+  color: var(--g1-hint-ink);
+  border-color: var(--g1-hint-border);
+  box-shadow: var(--g1-shadow-card);
+}
+
+.g1-feedback[data-tone="correct"] {
+  opacity: 1;
+  background-color: var(--g1-success-bg);
+  color: var(--g1-success-ink);
+  border-color: var(--g1-success-border);
+  box-shadow: var(--g1-shadow-card);
+}
+
+.g1-feedback[data-pop="play"] {
+  animation: g1-dock-pop var(--g1-dur-pop) var(--g1-ease-spring) 1 both;
+}
+
+.g1-feedback-icon {
+  width: var(--g1-icon-md);
+  height: var(--g1-icon-md);
+  flex: none;
+  display: block;
+}
+
+.g1-feedback-text {
+  margin: 0;
+  min-width: 0;
+}
+
+.g1-action-row {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--g1-space-2);
+}
+
+.g1-action-row[data-pop="play"] {
+  animation: g1-dock-pop var(--g1-dur-pop) var(--g1-ease-spring) 1 both;
+}
+
+/* ==========================================================================
+   Keyframes (Expressive, Smooth, Pedagogically Purposeful — Then Stillness)
+   ========================================================================== */
+@keyframes g1-soft-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(var(--g1-enter-y));
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes g1-stage-fade {
+  0% {
+    opacity: 0.72;
+    transform: scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes g1-keyword-pop {
+  0% {
+    transform: scale(0.92);
+  }
+  58% {
+    transform: scale(1.07);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes g1-dock-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(var(--g1-enter-y)) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes g1-speak-pulse {
+  0%, 100% {
+    box-shadow: var(--g1-shadow-btn-soft);
+  }
+  50% {
+    box-shadow: 0 0 0 var(--g1-space-1) var(--g1-focus-halo);
+  }
+}
+
+@keyframes g1-eye-blink-natural {
+  0%, 24%, 40%, 100% {
+    opacity: 0;
+  }
+  28%, 36% {
+    opacity: 1;
+  }
+}
+
+@keyframes g1-eye-blink-quick {
+  0%, 18%, 52%, 100% {
+    opacity: 0;
+  }
+  26%, 44% {
+    opacity: 1;
+  }
+}
+
+@keyframes g1-eye-blink-landing {
+  0%, 72%, 90%, 100% {
+    opacity: 0;
+  }
+  76%, 85% {
+    opacity: 1;
+  }
+}
+
+@keyframes g1-tail-sway-lively {
+  0% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(17deg);
+  }
+  55% {
+    transform: rotate(-11deg);
+  }
+  80% {
+    transform: rotate(7deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes g1-tail-wag-happy {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  18% {
+    transform: rotate(22deg);
+  }
+  38% {
+    transform: rotate(-14deg);
+  }
+  58% {
+    transform: rotate(18deg);
+  }
+  78% {
+    transform: rotate(-10deg);
+  }
+}
+
+@keyframes g1-head-nod-once {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  35% {
+    transform: rotate(-5deg);
+  }
+  70% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes g1-leaves-breeze {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  28% {
+    transform: rotate(10deg);
+  }
+  62% {
+    transform: rotate(-6deg);
+  }
+  84% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes g1-curious-tilt {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  28% {
+    transform: rotate(-10deg);
+  }
+  65% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes g1-joy-squash {
+  0%, 100% {
+    transform: scale(1, 1);
+  }
+  12% {
+    transform: scale(1.06, 0.93);
+  }
+  28% {
+    transform: scale(0.95, 1.06);
+  }
+  46% {
+    transform: scale(1.04, 0.96);
+  }
+  66% {
+    transform: scale(0.97, 1.04);
+  }
+  84% {
+    transform: scale(1.02, 0.98);
+  }
+}
+
+@keyframes g1-joy-head-sway {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  22% {
+    transform: rotate(-9deg);
+  }
+  48% {
+    transform: rotate(8deg);
+  }
+  72% {
+    transform: rotate(-6deg);
+  }
+  88% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes g1-arm-wave-hello {
+  0% {
+    transform: rotate(0deg);
+  }
+  18% {
+    transform: rotate(126deg);
+  }
+  34% {
+    transform: rotate(88deg);
+  }
+  52% {
+    transform: rotate(128deg);
+  }
+  68% {
+    transform: rotate(90deg);
+  }
+  84% {
+    transform: rotate(122deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes g1-spark-burst {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.3) rotate(-18deg);
+  }
+  38% {
+    opacity: 1;
+    transform: translateY(var(--g1-spark-drift)) scale(1.18) rotate(12deg);
+  }
+  76% {
+    opacity: 0.95;
+    transform: translateY(var(--g1-spark-drift)) scale(0.98) rotate(4deg);
+  }
+  100% {
+    opacity: 0.85;
+    transform: translateY(var(--g1-spark-drift)) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes g1-branch-hint-pulse {
+  0% {
+    opacity: 0;
+  }
+  38% {
+    opacity: 0.96;
+  }
+  74% {
+    opacity: 0.52;
+  }
+  100% {
+    opacity: 0.24;
+  }
+}
+
+@keyframes g1-line-sweep {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: var(--g1-dash-sweep);
+  }
+  18% {
+    opacity: 0.95;
+  }
+  78% {
+    opacity: 0.9;
+    stroke-dashoffset: 0;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes g1-branch-success-pulse {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  78% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0.42;
+  }
+}
+
+@keyframes g1-ripple-expand {
+  0% {
+    opacity: 0.92;
+    transform: scale(0.75);
+  }
+  70% {
+    opacity: 0.45;
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.36);
+  }
+}
+
+@keyframes g1-bird-two-hop-front {
+  0% {
+    transform: translate(var(--g1-hop-x-start), 0) scale(1, 1);
+  }
+  10% {
+    transform: translate(var(--g1-hop-x-start), 0) scale(1.06, 0.92);
+  }
+  28% {
+    transform: translate(var(--g1-hop-x-mid-1), var(--g1-hop-y-peak)) scale(0.95, 1.07);
+  }
+  44% {
+    transform: translate(var(--g1-hop-x-land-1), 0) scale(1.07, 0.91);
+  }
+  52% {
+    transform: translate(var(--g1-hop-x-land-1), 0) scale(1, 1);
+  }
+  68% {
+    transform: translate(var(--g1-hop-x-mid-2), var(--g1-hop-y-peak-2)) scale(0.96, 1.06);
+  }
+  84% {
+    transform: translate(0, 0) scale(1.06, 0.93);
+  }
+  100% {
+    transform: translate(0, 0) scale(1, 1);
+  }
+}
+
+@keyframes g1-bird-two-hop-behind {
+  0% {
+    transform: translate(var(--g1-hop-x-start-neg), 0) scale(1, 1);
+  }
+  10% {
+    transform: translate(var(--g1-hop-x-start-neg), 0) scale(1.06, 0.92);
+  }
+  28% {
+    transform: translate(var(--g1-hop-x-mid-1-neg), var(--g1-hop-y-peak)) scale(0.95, 1.07);
+  }
+  44% {
+    transform: translate(var(--g1-hop-x-land-1-neg), 0) scale(1.07, 0.91);
+  }
+  52% {
+    transform: translate(var(--g1-hop-x-land-1-neg), 0) scale(1, 1);
+  }
+  68% {
+    transform: translate(var(--g1-hop-x-mid-2-neg), var(--g1-hop-y-peak-2)) scale(0.96, 1.06);
+  }
+  84% {
+    transform: translate(0, 0) scale(1.06, 0.93);
+  }
+  100% {
+    transform: translate(0, 0) scale(1, 1);
+  }
+}
+
+@keyframes g1-wing-flutter-hop-left {
+  0%, 10%, 44%, 52%, 84%, 100% {
+    transform: rotate(0deg);
+  }
+  28% {
+    transform: rotate(34deg);
+  }
+  68% {
+    transform: rotate(28deg);
+  }
+}
+
+@keyframes g1-wing-flutter-hop-right {
+  0%, 10%, 44%, 52%, 84%, 100% {
+    transform: rotate(0deg);
+  }
+  28% {
+    transform: rotate(-34deg);
+  }
+  68% {
+    transform: rotate(-28deg);
+  }
+}
+
+@keyframes g1-bird-happy-bounce {
+  0%, 100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  12% {
+    transform: translateY(0) scale(1.08, 0.9);
+  }
+  28% {
+    transform: translateY(var(--g1-bounce-y)) scale(0.94, 1.08);
+  }
+  44% {
+    transform: translateY(0) scale(1.06, 0.93);
+  }
+  62% {
+    transform: translateY(var(--g1-bounce-y-sm)) scale(0.96, 1.05);
+  }
+  80% {
+    transform: translateY(0) scale(1.03, 0.97);
+  }
+}
+
+@keyframes g1-bird-peek-bounce {
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+  14% {
+    transform: translateY(0) scale(1.06, 0.93);
+  }
+  34% {
+    transform: translateY(var(--g1-peek-y-high)) scale(0.96, 1.06);
+  }
+  56% {
+    transform: translateY(var(--g1-peek-y-dip)) scale(1.04, 0.96);
+  }
+  78% {
+    transform: translateY(var(--g1-peek-y-high)) scale(0.98, 1.03);
+  }
+  100% {
+    transform: translateY(var(--g1-peek-y-rest)) scale(1, 1);
+  }
+}
+
+@keyframes g1-wing-flap-left {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  18% {
+    transform: rotate(42deg);
+  }
+  36% {
+    transform: rotate(10deg);
+  }
+  54% {
+    transform: rotate(40deg);
+  }
+  72% {
+    transform: rotate(12deg);
+  }
+  86% {
+    transform: rotate(32deg);
+  }
+}
+
+@keyframes g1-wing-flap-right {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  18% {
+    transform: rotate(-42deg);
+  }
+  36% {
+    transform: rotate(-10deg);
+  }
+  54% {
+    transform: rotate(-40deg);
+  }
+  72% {
+    transform: rotate(-12deg);
+  }
+  86% {
+    transform: rotate(-32deg);
+  }
+}
+
+@keyframes g1-monkey-walk-right {
+  0% {
+    transform: translate(0, 0);
+  }
+  16% {
+    transform: translate(var(--g1-walk-r-1), var(--g1-walk-hop));
+  }
+  32% {
+    transform: translate(var(--g1-walk-r-2), 0);
+  }
+  50% {
+    transform: translate(var(--g1-walk-r-3), var(--g1-walk-hop));
+  }
+  66% {
+    transform: translate(var(--g1-walk-r-4), 0);
+  }
+  84% {
+    transform: translate(var(--g1-walk-r-5), var(--g1-walk-hop-sm));
+  }
+  100% {
+    transform: translate(var(--g1-walk-r-end), 0);
+  }
+}
+
+@keyframes g1-shadow-walk-right {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(var(--g1-walk-r-end));
+  }
+}
+
+@keyframes g1-monkey-walk-left {
+  0% {
+    transform: translate(0, 0);
+  }
+  16% {
+    transform: translate(var(--g1-walk-l-1), var(--g1-walk-hop));
+  }
+  32% {
+    transform: translate(var(--g1-walk-l-2), 0);
+  }
+  50% {
+    transform: translate(var(--g1-walk-l-3), var(--g1-walk-hop));
+  }
+  66% {
+    transform: translate(var(--g1-walk-l-4), 0);
+  }
+  84% {
+    transform: translate(var(--g1-walk-l-5), var(--g1-walk-hop-sm));
+  }
+  100% {
+    transform: translate(var(--g1-walk-l-end), 0);
+  }
+}
+
+@keyframes g1-shadow-walk-left {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(var(--g1-walk-l-end));
+  }
+}
+
+@keyframes g1-grab-sway {
+  0% {
+    transform: rotate(-4.5deg);
+  }
+  100% {
+    transform: rotate(4.5deg);
+  }
+}
+
+@keyframes g1-grab-kick-left {
+  0% {
+    transform: rotate(-16deg);
+  }
+  100% {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes g1-grab-kick-right {
+  0% {
+    transform: rotate(16deg);
+  }
+  100% {
+    transform: rotate(-14deg);
+  }
+}
+
+@keyframes g1-grab-arm-left {
+  0% {
+    transform: rotate(62deg);
+  }
+  100% {
+    transform: rotate(98deg);
+  }
+}
+
+@keyframes g1-grab-arm-right {
+  0% {
+    transform: rotate(-62deg);
+  }
+  100% {
+    transform: rotate(-98deg);
+  }
+}
+
+@keyframes g1-grab-tail-wag {
+  0% {
+    transform: rotate(-14deg);
+  }
+  100% {
+    transform: rotate(16deg);
+  }
+}
+
+@keyframes g1-grab-head-giggle {
+  0% {
+    transform: rotate(-3.5deg);
+  }
+  100% {
+    transform: rotate(3.5deg);
+  }
+}
+
+@keyframes g1-monkey-land-bounce {
+  0% {
+    transform: translateY(var(--g1-land-hop-y)) scale(0.95, 1.07);
+  }
+  42% {
+    transform: translateY(0) scale(1.1, 0.89);
+  }
+  72% {
+    transform: translateY(var(--g1-bounce-y-sm)) scale(0.97, 1.04);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+@keyframes g1-choice-wiggle {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  22% {
+    transform: translateX(var(--g1-wiggle-x-neg));
+  }
+  48% {
+    transform: translateX(var(--g1-wiggle-x));
+  }
+  72% {
+    transform: translateX(var(--g1-wiggle-x-sm-neg));
+  }
+  88% {
+    transform: translateX(var(--g1-wiggle-x-sm));
+  }
+}
+
+@keyframes g1-cat-prance-in {
+  0% {
+    transform: translate(var(--g1-hop-x-start), 0) scale(1, 1) rotate(0deg);
+  }
+  10% {
+    transform: translate(var(--g1-hop-x-start), 0) scale(1.07, 0.91) rotate(-3deg);
+  }
+  28% {
+    transform: translate(var(--g1-hop-x-mid-1), var(--g1-cat-hop-y)) scale(0.95, 1.06) rotate(-5deg);
+  }
+  46% {
+    transform: translate(var(--g1-hop-x-land-1), 0) scale(1.06, 0.93) rotate(2deg);
+  }
+  56% {
+    transform: translate(var(--g1-hop-x-land-1), 0) scale(1, 1) rotate(0deg);
+  }
+  72% {
+    transform: translate(var(--g1-hop-x-mid-2), var(--g1-cat-hop-y-sm)) scale(0.96, 1.05) rotate(-4deg);
+  }
+  88% {
+    transform: translate(0, 0) scale(1.07, 0.92) rotate(1.5deg);
+  }
+  100% {
+    transform: translate(0, 0) scale(1, 1) rotate(0deg);
+  }
+}
+
+@keyframes g1-cat-ear-twitch-l {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  24% {
+    transform: rotate(-14deg);
+  }
+  44% {
+    transform: rotate(4deg);
+  }
+  66% {
+    transform: rotate(-10deg);
+  }
+  84% {
+    transform: rotate(2deg);
+  }
+}
+
+@keyframes g1-cat-ear-twitch-r {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(13deg);
+  }
+  52% {
+    transform: rotate(-4deg);
+  }
+  74% {
+    transform: rotate(9deg);
+  }
+  88% {
+    transform: rotate(-2deg);
+  }
+}
+
+@keyframes g1-cat-bell-jingle {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  18% {
+    transform: rotate(18deg);
+  }
+  36% {
+    transform: rotate(-16deg);
+  }
+  54% {
+    transform: rotate(12deg);
+  }
+  72% {
+    transform: rotate(-9deg);
+  }
+  86% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes g1-cat-tail-swish {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  26% {
+    transform: rotate(14deg);
+  }
+  56% {
+    transform: rotate(-11deg);
+  }
+  80% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes g1-cat-tail-joy {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  16% {
+    transform: rotate(18deg);
+  }
+  34% {
+    transform: rotate(-15deg);
+  }
+  52% {
+    transform: rotate(16deg);
+  }
+  70% {
+    transform: rotate(-12deg);
+  }
+  86% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes g1-cat-joy-bounce {
+  0%, 100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  14% {
+    transform: translateY(0) scale(1.08, 0.9);
+  }
+  32% {
+    transform: translateY(var(--g1-cat-hop-y)) scale(0.95, 1.07);
+  }
+  50% {
+    transform: translateY(0) scale(1.07, 0.92);
+  }
+  68% {
+    transform: translateY(var(--g1-cat-hop-y-sm)) scale(0.97, 1.04);
+  }
+  84% {
+    transform: translateY(0) scale(1.03, 0.97);
+  }
+}
+
+@keyframes g1-cat-paw-beckon {
+  0% {
+    transform: rotate(18deg) scale(0.88);
+  }
+  20% {
+    transform: rotate(-14deg) scale(1.04);
+  }
+  38% {
+    transform: rotate(14deg) scale(1);
+  }
+  56% {
+    transform: rotate(-14deg) scale(1.04);
+  }
+  74% {
+    transform: rotate(10deg) scale(1);
+  }
+  90% {
+    transform: rotate(-6deg) scale(1);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@keyframes g1-rooster-strut-behind {
+  0% {
+    transform: translate(var(--g1-hop-x-start-neg), 0) scale(1, 1);
+  }
+  12% {
+    transform: translate(var(--g1-hop-x-start-neg), 0) scale(1.05, 0.94);
+  }
+  30% {
+    transform: translate(var(--g1-hop-x-mid-1-neg), var(--g1-rooster-crow-y)) scale(0.97, 1.05);
+  }
+  48% {
+    transform: translate(var(--g1-hop-x-land-1-neg), 0) scale(1.05, 0.94);
+  }
+  58% {
+    transform: translate(var(--g1-hop-x-land-1-neg), 0) scale(1, 1);
+  }
+  74% {
+    transform: translate(var(--g1-hop-x-mid-2-neg), var(--g1-rooster-crow-y-sm)) scale(0.98, 1.04);
+  }
+  88% {
+    transform: translate(0, 0) scale(1.04, 0.95);
+  }
+  100% {
+    transform: translate(0, 0) scale(1, 1);
+  }
+}
+
+@keyframes g1-rooster-comb-jiggle {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(-12deg);
+  }
+  42% {
+    transform: rotate(10deg);
+  }
+  66% {
+    transform: rotate(-8deg);
+  }
+  85% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes g1-rooster-tail-fan {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  28% {
+    transform: rotate(-9deg);
+  }
+  62% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes g1-rooster-tail-happy {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  18% {
+    transform: rotate(-14deg);
+  }
+  38% {
+    transform: rotate(8deg);
+  }
+  58% {
+    transform: rotate(-13deg);
+  }
+  78% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes g1-rooster-crow-stretch {
+  0%, 100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  14% {
+    transform: translateY(0) scale(1.06, 0.94);
+  }
+  34% {
+    transform: translateY(var(--g1-rooster-crow-y)) scale(0.96, 1.07);
+  }
+  54% {
+    transform: translateY(var(--g1-rooster-crow-y-sm)) scale(1.02, 0.99);
+  }
+  74% {
+    transform: translateY(var(--g1-rooster-crow-y)) scale(0.97, 1.05);
+  }
+  90% {
+    transform: translateY(0) scale(1.03, 0.97);
+  }
+}
+
+@keyframes g1-rooster-head-crow {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  24% {
+    transform: rotate(11deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+  72% {
+    transform: rotate(12deg);
+  }
+}
+
+@keyframes g1-rabbit-hop-onto-table {
+  0% {
+    transform: translate(var(--g1-hop-x-start), 0) scale(1, 1);
+  }
+  10% {
+    transform: translate(var(--g1-hop-x-start), 0) scale(1.08, 0.89);
+  }
+  28% {
+    transform: translate(var(--g1-hop-x-mid-1), var(--g1-rabbit-hop-y)) scale(0.93, 1.09);
+  }
+  46% {
+    transform: translate(var(--g1-hop-x-land-1), 0) scale(1.08, 0.9);
+  }
+  56% {
+    transform: translate(var(--g1-hop-x-land-1), 0) scale(1, 1);
+  }
+  72% {
+    transform: translate(var(--g1-hop-x-mid-2), var(--g1-rabbit-hop-y-sm)) scale(0.95, 1.07);
+  }
+  88% {
+    transform: translate(0, 0) scale(1.07, 0.92);
+  }
+  100% {
+    transform: translate(0, 0) scale(1, 1);
+  }
+}
+
+@keyframes g1-rabbit-joy-hop {
+  0%, 100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  12% {
+    transform: translateY(0) scale(1.1, 0.88);
+  }
+  30% {
+    transform: translateY(var(--g1-rabbit-hop-y)) scale(0.93, 1.09);
+  }
+  48% {
+    transform: translateY(0) scale(1.08, 0.91);
+  }
+  66% {
+    transform: translateY(var(--g1-rabbit-hop-y-sm)) scale(0.96, 1.06);
+  }
+  84% {
+    transform: translateY(0) scale(1.04, 0.96);
+  }
+}
+
+@keyframes g1-rabbit-ear-flop-l {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  26% {
+    transform: rotate(-16deg);
+  }
+  52% {
+    transform: rotate(7deg);
+  }
+  78% {
+    transform: rotate(-10deg);
+  }
+}
+
+@keyframes g1-rabbit-ear-flop-r {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(18deg);
+  }
+  56% {
+    transform: rotate(-6deg);
+  }
+  80% {
+    transform: rotate(12deg);
+  }
+}
+
+@keyframes g1-rabbit-ear-joy-l {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  18% {
+    transform: rotate(-22deg);
+  }
+  36% {
+    transform: rotate(8deg);
+  }
+  56% {
+    transform: rotate(-18deg);
+  }
+  76% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes g1-rabbit-ear-joy-r {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  18% {
+    transform: rotate(24deg);
+  }
+  36% {
+    transform: rotate(-8deg);
+  }
+  56% {
+    transform: rotate(20deg);
+  }
+  76% {
+    transform: rotate(-6deg);
+  }
+}
+
+@keyframes g1-rabbit-nose-twitch {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  20%, 60% {
+    transform: translateY(var(--g1-nose-twitch-y)) scale(1.08, 0.92);
+  }
+  40%, 80% {
+    transform: translateY(0) scale(0.96, 1.04);
+  }
+}
+
+@keyframes g1-chick-scurry-under {
+  0% {
+    transform: translate(var(--g1-hop-x-start-neg), 0) scale(1, 1);
+  }
+  12% {
+    transform: translate(var(--g1-hop-x-start-neg), 0) scale(1.06, 0.92);
+  }
+  30% {
+    transform: translate(var(--g1-hop-x-mid-1-neg), var(--g1-chick-hop-y)) scale(0.95, 1.06);
+  }
+  48% {
+    transform: translate(var(--g1-hop-x-land-1-neg), 0) scale(1.07, 0.92);
+  }
+  58% {
+    transform: translate(var(--g1-hop-x-land-1-neg), 0) scale(1, 1);
+  }
+  74% {
+    transform: translate(var(--g1-hop-x-mid-2-neg), var(--g1-chick-hop-y-sm)) scale(0.96, 1.05);
+  }
+  88% {
+    transform: translate(0, 0) scale(1.06, 0.93);
+  }
+  100% {
+    transform: translate(0, 0) scale(1, 1);
+  }
+}
+
+@keyframes g1-chick-joy-hop {
+  0%, 100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  14% {
+    transform: translateY(0) scale(1.08, 0.9);
+  }
+  32% {
+    transform: translateY(var(--g1-chick-hop-y)) scale(0.94, 1.07);
+  }
+  50% {
+    transform: translateY(0) scale(1.06, 0.93);
+  }
+  68% {
+    transform: translateY(var(--g1-chick-hop-y-sm)) scale(0.96, 1.05);
+  }
+  84% {
+    transform: translateY(0) scale(1.03, 0.97);
+  }
+}
+
+@keyframes g1-bush-rustle {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  20% {
+    transform: rotate(-8deg) scale(1.05, 0.96);
+  }
+  44% {
+    transform: rotate(8deg) scale(0.97, 1.04);
+  }
+  68% {
+    transform: rotate(-5deg) scale(1.02, 0.98);
+  }
+  86% {
+    transform: rotate(3deg) scale(1);
+  }
+}
+
+@keyframes g1-flower-bloom-spin {
+  0% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+  }
+  38% {
+    transform: translate(var(--g1-flower-bloom-x), var(--g1-flower-bloom-y)) scale(1.22) rotate(42deg);
+  }
+  70% {
+    transform: translate(var(--g1-flower-bloom-x), var(--g1-flower-bloom-y)) scale(0.92) rotate(14deg);
+  }
+  100% {
+    transform: translate(var(--g1-flower-bloom-x), var(--g1-flower-bloom-y)) scale(0.95) rotate(22deg);
+  }
+}
+
+/* ==========================================================================
+   Progressive Enhancement Breakpoints (Mobile-First min-width Only)
+   ========================================================================== */
+@media (min-width: 30em) {
+  .g1-app {
+    padding-inline: var(--g1-space-4);
+    gap: var(--g1-space-3);
+  }
+
+  .g1-btn-back {
+    padding-inline: var(--g1-space-3);
+  }
+
+  .g1-btn-back-label {
+    display: inline;
+  }
+}
+
+@media (min-width: 40em) {
+  .g1-app {
+    padding-block: var(--g1-space-4);
+    padding-inline: var(--g1-space-5);
+    gap: var(--g1-space-3);
+  }
+
+  .g1-choices-tray {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding-block: var(--g1-space-3);
+    padding-inline: var(--g1-space-4);
+    gap: var(--g1-space-3);
+  }
+
+  .g1-choice-btn {
+    min-height: var(--g1-touch-child);
+  }
+
+  .g1-dpad-tray {
+    padding-block: var(--g1-space-3);
+    padding-inline: var(--g1-space-5);
+    gap: var(--g1-space-3);
+  }
+
+  .g1-dpad-btn {
+    gap: var(--g1-space-2);
+    font-size: var(--g1-text-choice);
+  }
+
+  .g1-talk-tray {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    padding-block: var(--g1-space-3);
+    padding-inline: var(--g1-space-4);
+    gap: var(--g1-space-2);
+  }
+
+  .g1-talk-btn {
+    min-height: var(--g1-touch-child);
+  }
+
+  .g1-home-tray {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-block: var(--g1-space-3);
+    padding-inline: var(--g1-space-5);
+    gap: var(--g1-space-3);
+  }
+
+  .g1-home-btn {
+    min-height: var(--g1-touch-child);
+  }
+
+  .g1-footer-dock {
+    min-height: var(--g1-dock-min-h-wide);
+    flex-direction: row;
+    justify-content: center;
+    gap: var(--g1-space-3);
+  }
+
+  .g1-feedback {
+    width: auto;
+    flex: 1 1 auto;
+    max-width: 42ch;
+    padding-block: var(--g1-space-3);
+    padding-inline: var(--g1-space-5);
+  }
+
+  .g1-action-row {
+    width: auto;
+    flex: none;
+  }
+}
+
+@media (min-width: 64em) {
+  .g1-app {
+    padding-block: var(--g1-space-5);
+    padding-inline: var(--g1-space-6);
+    gap: var(--g1-space-4);
+  }
+
+  .g1-prompt {
+    font-size: var(--g1-text-prompt-wide);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .g1-lesson-host,
+  .g1-lesson-host *,
+  .g1-lesson-host *::before,
+  .g1-lesson-host *::after {
+    animation-duration: var(--g1-dur-instant) !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: var(--g1-dur-instant) !important;
+  }
+
+  .g1-scene-svg[data-intro="idle"] .g1-bird-enter-front,
+  .g1-scene-svg[data-intro="idle"] .g1-bird-enter-behind,
+  .g1-scene-svg[data-intro="idle"] .g1-cat-enter-front,
+  .g1-scene-svg[data-intro="idle"] .g1-rooster-enter-behind,
+  .g1-scene-svg[data-intro="idle"] .g1-rabbit-enter-above,
+  .g1-scene-svg[data-intro="idle"] .g1-chick-enter-under {
+    transform: none;
+  }
+
+  .g1-scene-svg[data-branch-cue="hint"] .g1-branch-hint-aura {
+    opacity: 0.75;
+  }
+
+  .g1-scene-svg[data-branch-cue="success"] .g1-branch-success-aura,
+  .g1-scene-svg[data-box-cue="success"] .g1-box-success-aura,
+  .g1-scene-svg[data-table-cue="success-front"] .g1-table-front-success-aura,
+  .g1-scene-svg[data-table-cue="success-behind"] .g1-table-behind-success-aura,
+  .g1-scene-svg[data-table-cue="success-above"] .g1-table-above-success-aura,
+  .g1-scene-svg[data-table-cue="success-under"] .g1-table-under-success-aura {
+    opacity: 0.8;
+  }
+
+  .g1-scene-svg[data-box-cue="hint"] .g1-box-hint-aura,
+  .g1-scene-svg[data-dir-cue="hint-right"] .g1-dir-hint-aura,
+  .g1-scene-svg[data-dir-cue="hint-left"] .g1-dir-hint-aura,
+  .g1-scene-svg[data-table-cue="hint-front"] .g1-table-front-hint-aura,
+  .g1-scene-svg[data-table-cue="hint-behind"] .g1-table-behind-hint-aura,
+  .g1-scene-svg[data-table-cue="hint-above"] .g1-table-above-hint-aura,
+  .g1-scene-svg[data-table-cue="hint-under"] .g1-table-under-hint-aura,
+  .g1-path-tile[data-tile-hint="pulse"] .g1-tile-hint-ring {
+    opacity: 0.75;
+  }
+
+  .g1-scene-svg[data-dir-cue="success-right"] .g1-dir-trail-aura,
+  .g1-scene-svg[data-dir-cue="success-left"] .g1-dir-trail-aura {
+    opacity: 0.8;
+  }
+}

@@ -1,0 +1,763 @@
+/* ==========================================================================
+   Grade 1 Unit 0 Lesson 5 — Isolated Cars Explore Prototype (Preview Only)
+   Mobile-First RTL Stylesheet (320px base -> min-width progressive columns)
+   ========================================================================== */
+
+:root {
+  --g1p-car-red: #de3832;
+  --g1p-car-red-hi: #ff9188;
+  --g1p-car-red-deep: #941916;
+  --g1p-car-red-stripe: #ffd5cf;
+
+  --g1p-car-green: #2fa34b;
+  --g1p-car-green-hi: #80e392;
+  --g1p-car-green-deep: #176128;
+  --g1p-car-green-stripe: #d2f8d8;
+
+  --g1p-car-blue: #2573cb;
+  --g1p-car-blue-hi: #86c2ff;
+  --g1p-car-blue-deep: #134482;
+  --g1p-car-blue-stripe: #d8ecff;
+
+  --g1p-car-glass-top: #ebf7ff;
+  --g1p-car-glass-bot: #b9dff8;
+  --g1p-car-tire: #2a333b;
+  --g1p-car-rim: #e3e9ef;
+  --g1p-car-headlight: #ffe784;
+  --g1p-car-taillight: #ff695e;
+
+  --g1p-road-surface: #efe8da;
+  --g1p-road-lane: #f9f5ec;
+  --g1p-road-divider: #d6cbb5;
+  --g1p-road-shadow: rgba(31, 45, 36, 0.16);
+  --g1p-tile-counted-bg: #eef9f2;
+  --g1p-tile-counted-border: #3d9b6b;
+  --g1p-tile-helper-bg: #fff8e2;
+  --g1p-tile-shadow: 0 2px 6px rgba(31, 45, 36, 0.08);
+  --g1p-focus-shadow: 0 0 0 3px rgba(14, 107, 88, 0.28);
+
+  --g1p-gap-xs: 4px;
+  --g1p-gap-sm: 8px;
+  --g1p-gap-md: 12px;
+  --g1p-pad-xs: 6px;
+  --g1p-pad-sm: 10px;
+  --g1p-pad-md: 14px;
+  --g1p-border-hair: 1.5px;
+  --g1p-border-med: 2px;
+  --g1p-border-strong: 2.5px;
+  --g1p-radius-sm: 10px;
+  --g1p-radius-md: 14px;
+  --g1p-radius-lg: 18px;
+  --g1p-touch-min: 44px;
+  --g1p-cta-min: 48px;
+  --g1p-track-min-w: 32px;
+  --g1p-swatch-size: 14px;
+  --g1p-car-tile-h: 56px;
+  --g1p-car-tile-h-lg: 68px;
+  --g1p-car-svg-h: 48px;
+  --g1p-car-svg-h-lg: 60px;
+  --g1p-nudge-x: 4px;
+  --g1p-focus-offset: 2px;
+  --g1p-dur-tile: 140ms;
+  --g1p-dur-badge: 220ms;
+  --g1p-dur-nudge: 420ms;
+  --g1p-dur-halo: 1350ms;
+}
+
+html:has(body[data-view="g1_l5_cars_preview"]) {
+  position: static;
+  width: 100%;
+  height: auto;
+  min-height: 100dvh;
+  max-height: none;
+  overflow-x: clip !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: contain;
+  scroll-behavior: auto !important;
+}
+
+body[data-view="g1_l5_cars_preview"] {
+  position: static;
+  width: 100%;
+  height: auto !important;
+  min-height: 100dvh !important;
+  max-height: none !important;
+  margin: 0;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  padding: 0 !important;
+  font-family: var(--g1-font-body);
+  font-size: var(--g1-text-base);
+  line-height: 1.5;
+  color: var(--g1-ink);
+  background: linear-gradient(180deg, var(--g1-canvas) 0%, var(--g1-canvas-warm) 100%);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body[data-view="g1_l5_cars_preview"] .hud-wrap,
+body[data-view="g1_l5_cars_preview"] .scene-tabs,
+body[data-view="g1_l5_cars_preview"] .learning-nav,
+body[data-view="g1_l5_cars_preview"] #duolingo-map,
+body[data-view="g1_l5_cars_preview"] #step-clarity-bar,
+body[data-view="g1_l5_cars_preview"] #book,
+body[data-view="g1_l5_cars_preview"] #exit-ticket-view,
+body[data-view="g1_l5_cars_preview"] #lesson2-view,
+body[data-view="g1_l5_cars_preview"] #l1-shell,
+body[data-view="g1_l5_cars_preview"] #l1-result-view,
+body[data-view="g1_l5_cars_preview"] #unit1-exam-view,
+body[data-view="g1_l5_cars_preview"] #g1-position-view,
+body[data-view="g1_l5_cars_preview"] #g1-numbers123-view,
+body[data-view="g1_l5_cars_preview"] #g1-numbers45-view,
+body[data-view="g1_l5_cars_preview"] #g1-zero-view,
+body[data-view="g1_l5_cars_preview"] #g1-numbers678-view,
+body[data-view="g1_l5_cars_preview"] #bottom-tabs,
+body[data-view="g1_l5_cars_preview"] #ai-floating-fab,
+body[data-view="g1_l5_cars_preview"] .desk-footer,
+body[data-view="g1_l5_cars_preview"] #guide,
+body[data-view="g1_l5_cars_preview"] #test-mode-banner {
+  display: none !important;
+}
+
+body[data-view="g1_l5_cars_preview"] main.desk {
+  width: 100%;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 100dvh;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible;
+}
+
+body:not([data-view="g1_l5_cars_preview"]) #g1-l5-cars-preview-view {
+  display: none !important;
+}
+
+#g1-l5-cars-preview-view {
+  height: auto;
+  min-height: 100dvh;
+}
+
+#g1-l5-cars-preview-view .g1n-app {
+  height: auto;
+  min-height: 100dvh;
+  max-height: none;
+  overflow: visible;
+  padding-inline: var(--g1p-pad-xs);
+  gap: var(--g1p-gap-xs);
+}
+
+#g1-l5-cars-preview-view .g1-topbar {
+  gap: var(--g1p-gap-xs);
+}
+
+#g1-l5-cars-preview-view .g1-progress-cluster,
+#g1-l5-cars-preview-view .g1-audio-controls {
+  gap: var(--g1p-gap-xs);
+}
+
+#g1-l5-cars-preview-view .g1-btn,
+#g1-l5-cars-preview-view .g1p-reset-btn {
+  min-width: var(--g1p-touch-min);
+  min-height: var(--g1p-touch-min);
+}
+
+#g1-l5-cars-preview-view .g1-progress-track {
+  min-width: var(--g1p-track-min-w);
+}
+
+#g1-l5-cars-preview-view .g1-btn-back-label,
+#g1-l5-cars-preview-view .g1-btn-speak-label,
+#g1-l5-cars-preview-view .g1p-reset-label {
+  display: none;
+}
+
+#g1-l5-cars-preview-view .g1-slide-badge {
+  padding-inline: var(--g1p-pad-xs);
+}
+
+/* Status & Color Swatch Strip Inside Prompt Bar */
+#g1-l5-cars-preview-view .g1n-prompt-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--g1p-gap-xs);
+  padding-block: var(--g1p-pad-xs);
+}
+
+#g1-l5-cars-preview-view .g1p-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--g1p-gap-xs);
+  width: 100%;
+  min-width: 0;
+}
+
+#g1-l5-cars-preview-view .g1p-target-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--g1p-pad-xs);
+  padding-block: var(--g1p-gap-xs);
+  padding-inline: var(--g1p-pad-sm);
+  border-radius: var(--g1-radius-pill);
+  background: var(--g1-surface);
+  border: var(--g1p-border-hair) solid var(--g1-border-subtle);
+  font-size: var(--g1-text-xs);
+  font-weight: 800;
+  color: var(--g1-ink);
+  min-width: 0;
+}
+
+#g1-l5-cars-preview-view .g1p-color-dot {
+  width: var(--g1p-swatch-size);
+  height: var(--g1p-swatch-size);
+  border-radius: var(--g1-radius-pill);
+  border: var(--g1p-border-hair) solid var(--g1-ink);
+  flex: 0 0 auto;
+}
+
+#g1-l5-cars-preview-view .g1p-color-dot.is-red {
+  background: var(--g1p-car-red);
+}
+
+#g1-l5-cars-preview-view .g1p-color-dot.is-green {
+  background: var(--g1p-car-green);
+}
+
+#g1-l5-cars-preview-view .g1p-color-dot.is-blue {
+  background: var(--g1p-car-blue);
+}
+
+#g1-l5-cars-preview-view .g1p-count-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--g1p-gap-xs);
+  padding-block: var(--g1p-gap-xs);
+  padding-inline: var(--g1p-pad-sm);
+  border-radius: var(--g1-radius-pill);
+  background: var(--g1-surface-soft);
+  border: var(--g1p-border-hair) solid var(--g1-border-strong);
+  font-size: var(--g1-text-xs);
+  font-weight: 800;
+  color: var(--g1-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+#g1-l5-cars-preview-view .g1p-count-pill bdi {
+  font-weight: 900;
+  color: var(--g1-primary);
+}
+
+/* Scrollable Workspace & Parkway Card */
+#g1-l5-cars-preview-view .g1p-stage {
+  flex: 1 0 auto;
+  height: auto;
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: var(--g1p-gap-sm);
+  padding: var(--g1p-pad-xs);
+  overflow: visible;
+  touch-action: pan-y;
+}
+
+#g1-l5-cars-preview-view .g1p-road-card {
+  width: 100%;
+  min-width: 0;
+  padding: var(--g1p-gap-sm);
+  border-radius: var(--g1p-radius-lg);
+  background: var(--g1p-road-surface);
+  border: var(--g1p-border-med) solid var(--g1-border-strong);
+  touch-action: pan-y;
+}
+
+#g1-l5-cars-preview-view .g1p-road-card[data-entering="true"] {
+  cursor: wait;
+}
+
+#g1-l5-cars-preview-view .g1p-cars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--g1p-gap-sm);
+  width: 100%;
+  min-width: 0;
+  direction: ltr;
+  touch-action: pan-y;
+}
+
+#g1-l5-cars-preview-view .g1p-car-tile {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: var(--g1p-touch-min);
+  min-height: var(--g1p-car-tile-h);
+  padding: var(--g1p-gap-xs);
+  margin: 0;
+  border-radius: var(--g1p-radius-md);
+  background: var(--g1p-road-lane);
+  border: var(--g1p-border-med) solid var(--g1p-road-divider);
+  box-shadow: var(--g1p-tile-shadow);
+  cursor: pointer;
+  appearance: none;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color var(--g1p-dur-tile) ease, border-color var(--g1p-dur-tile) ease;
+}
+
+#g1-l5-cars-preview-view .g1p-car-tile:focus {
+  outline: none;
+}
+
+#g1-l5-cars-preview-view .g1p-car-tile:focus-visible {
+  outline: var(--g1p-border-strong) solid var(--g1-focus);
+  outline-offset: var(--g1p-focus-offset);
+  box-shadow: var(--g1p-focus-shadow);
+}
+
+#g1-l5-cars-preview-view .g1p-car-tile[data-counted="true"] {
+  background: var(--g1p-tile-counted-bg);
+  border-color: var(--g1p-tile-counted-border);
+}
+
+#g1-l5-cars-preview-view .g1p-car-tile.is-helper-target {
+  background: var(--g1p-tile-helper-bg);
+  border-color: var(--g1-hint-glow);
+}
+
+#g1-l5-cars-preview-view .g1p-car-svg {
+  width: 100%;
+  height: auto;
+  max-height: var(--g1p-car-svg-h);
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+#g1-l5-cars-preview-view .g1p-car-wheel-rot {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Separated inner scale animation for count badge */
+#g1-l5-cars-preview-view .g1p-count-badge {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  transform: scale(0.35);
+}
+
+#g1-l5-cars-preview-view .g1p-count-badge[data-visible="true"] {
+  opacity: 1;
+  transform: scale(1);
+  animation: g1p-badge-pop var(--g1p-dur-badge) cubic-bezier(0.22, 1.36, 0.36, 1);
+}
+
+#g1-l5-cars-preview-view .g1p-car-tile[data-nudge="true"] {
+  animation: g1p-nudge-x var(--g1p-dur-nudge) ease;
+}
+
+#g1-l5-cars-preview-view .g1p-helper-ring {
+  opacity: 0;
+}
+
+#g1-l5-cars-preview-view .g1p-car-tile.is-helper-target .g1p-helper-ring {
+  opacity: 1;
+  animation: g1p-halo-pulse var(--g1p-dur-halo) ease-in-out infinite;
+}
+
+/* Shared Dial & Scaffold Entry Dock Inside Stage */
+#g1-l5-cars-preview-view .g1p-entry-slot {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--g1p-gap-sm);
+}
+
+#g1-l5-cars-preview-view .g1z-entry-zone {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--g1p-gap-sm);
+}
+
+#g1-l5-cars-preview-view .g1z-dial-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--g1p-gap-sm);
+}
+
+#g1-l5-cars-preview-view .g1z-dial-btn,
+#g1-l5-cars-preview-view .g1z-helper-toggle {
+  min-width: var(--g1p-touch-min);
+  min-height: var(--g1p-touch-min);
+  padding-inline: var(--g1p-pad-sm);
+  border-radius: var(--g1p-radius-sm);
+  border: var(--g1p-border-med) solid var(--g1-border-strong);
+  background: var(--g1-surface);
+  color: var(--g1-ink);
+  font-family: var(--g1-font-body);
+  font-size: var(--g1-text-base);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+#g1-l5-cars-preview-view .g1z-dial-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+#g1-l5-cars-preview-view .g1z-dial-btn:focus-visible,
+#g1-l5-cars-preview-view .g1z-helper-toggle:focus-visible,
+#g1-l5-cars-preview-view .g1n-num-card:focus-visible,
+#g1-l5-cars-preview-view .g1p-summary-btn:focus-visible {
+  outline: var(--g1p-border-strong) solid var(--g1-focus);
+  outline-offset: var(--g1p-focus-offset);
+  box-shadow: var(--g1p-focus-shadow);
+}
+
+#g1-l5-cars-preview-view .g1z-dial-readout {
+  min-width: var(--g1p-cta-min);
+  min-height: var(--g1p-touch-min);
+  padding-inline: var(--g1p-pad-sm);
+  border-radius: var(--g1p-radius-sm);
+  background: var(--g1-surface);
+  border: var(--g1p-border-med) solid var(--g1-primary-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--g1-font-num);
+  font-size: var(--g1-text-xl);
+  font-weight: 900;
+  color: var(--g1-primary-active);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Full hairline border (never one-sided colored accent bar) */
+#g1-l5-cars-preview-view .g1z-visual-helper {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--g1p-gap-xs);
+  padding: var(--g1p-pad-sm);
+  border-radius: var(--g1p-radius-md);
+  background: var(--g1-hint-bg);
+  border: var(--g1p-border-med) solid var(--g1-hint-border);
+  color: var(--g1-hint-ink);
+  font-size: var(--g1-text-sm);
+  font-weight: 700;
+}
+
+#g1-l5-cars-preview-view .g1z-helper-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--g1p-gap-xs);
+}
+
+#g1-l5-cars-preview-view .g1z-helper-token {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--g1p-gap-xs);
+  padding-block: var(--g1p-gap-xs);
+  padding-inline: var(--g1p-pad-sm);
+  border-radius: var(--g1-radius-pill);
+  background: var(--g1-surface);
+  border: var(--g1p-border-hair) solid var(--g1-hint-border);
+  font-size: var(--g1-text-xs);
+  font-weight: 800;
+  color: var(--g1-ink);
+}
+
+#g1-l5-cars-preview-view .g1n-choice-dock {
+  width: 100%;
+  display: block;
+}
+
+#g1-l5-cars-preview-view .g1n-cards-row {
+  width: 100%;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--g1p-gap-sm);
+}
+
+#g1-l5-cars-preview-view .g1n-num-card {
+  flex: 1 1 0;
+  width: auto;
+  min-width: var(--g1p-touch-min);
+  min-height: var(--g1p-cta-min);
+}
+
+/* Worked Mini Warm-Up Showcase (book-simplify-examples) */
+#g1-l5-cars-preview-view .g1p-warmup-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--g1p-gap-md);
+  padding: var(--g1p-pad-md);
+  border-radius: var(--g1p-radius-lg);
+  background: var(--g1p-road-surface);
+  border: var(--g1p-border-med) solid var(--g1-border-strong);
+}
+
+#g1-l5-cars-preview-view .g1p-warmup-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--g1p-gap-sm);
+  direction: ltr;
+}
+
+#g1-l5-cars-preview-view .g1p-warmup-slot {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--g1p-gap-xs);
+  padding: var(--g1p-pad-xs);
+  border-radius: var(--g1p-radius-md);
+  background: var(--g1p-road-lane);
+  border: var(--g1p-border-med) solid var(--g1p-road-divider);
+  transition: opacity var(--g1p-dur-tile) ease, border-color var(--g1p-dur-tile) ease, background-color var(--g1p-dur-tile) ease;
+}
+
+#g1-l5-cars-preview-view .g1p-warmup-slot.is-warmup-focus {
+  background: var(--g1p-tile-counted-bg);
+  border-color: var(--g1p-tile-counted-border);
+}
+
+#g1-l5-cars-preview-view .g1p-warmup-slot.is-warmup-skip {
+  opacity: 0.54;
+}
+
+#g1-l5-cars-preview-view .g1p-warmup-tag {
+  font-size: var(--g1-text-xs);
+  font-weight: 800;
+  color: var(--g1-ink-muted);
+}
+
+#g1-l5-cars-preview-view .g1p-warmup-narration {
+  width: 100%;
+  padding: var(--g1p-pad-sm);
+  border-radius: var(--g1p-radius-md);
+  background: var(--g1-surface);
+  border: var(--g1p-border-med) solid var(--g1-border-subtle);
+  text-align: center;
+  font-size: var(--g1-text-base);
+  font-weight: 800;
+  color: var(--g1-ink);
+  margin: 0;
+}
+
+#g1-l5-cars-preview-view .g1p-warmup-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--g1p-gap-xs);
+}
+
+#g1-l5-cars-preview-view .g1p-warmup-dot {
+  width: var(--g1p-swatch-size);
+  height: var(--g1p-swatch-size);
+  border-radius: var(--g1-radius-pill);
+  background: var(--g1-border-strong);
+}
+
+#g1-l5-cars-preview-view .g1p-warmup-dot.is-active {
+  background: var(--g1-primary);
+}
+
+/* Completion Summary Card */
+#g1-l5-cars-preview-view .g1p-summary-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--g1p-gap-md);
+  padding: var(--g1p-pad-md);
+  border-radius: var(--g1p-radius-lg);
+  background: var(--g1-surface);
+  border: var(--g1p-border-med) solid var(--g1-success-border);
+}
+
+#g1-l5-cars-preview-view .g1p-summary-title {
+  margin: 0;
+  font-family: var(--g1-font-display);
+  font-size: var(--g1-text-xl);
+  font-weight: 900;
+  color: var(--g1-success-ink);
+}
+
+#g1-l5-cars-preview-view .g1p-summary-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--g1p-gap-sm);
+}
+
+#g1-l5-cars-preview-view .g1p-summary-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--g1p-gap-sm);
+  padding: var(--g1p-pad-sm);
+  border-radius: var(--g1p-radius-md);
+  background: var(--g1-surface-soft);
+  border: var(--g1p-border-hair) solid var(--g1-border-subtle);
+  font-weight: 800;
+}
+
+#g1-l5-cars-preview-view .g1p-summary-car {
+  width: var(--g1p-cta-min);
+  height: auto;
+  flex: 0 0 auto;
+}
+
+#g1-l5-cars-preview-view .g1p-summary-num {
+  font-family: var(--g1-font-num);
+  font-size: var(--g1-text-xl);
+  font-weight: 900;
+  color: var(--g1-primary-active);
+}
+
+#g1-l5-cars-preview-view .g1p-summary-actions {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--g1p-gap-sm);
+}
+
+#g1-l5-cars-preview-view .g1p-summary-btn {
+  min-width: var(--g1p-touch-min);
+  min-height: var(--g1p-cta-min);
+  padding-inline: var(--g1p-pad-md);
+  border-radius: var(--g1p-radius-md);
+  border: var(--g1p-border-med) solid var(--g1-border-strong);
+  background: var(--g1-surface);
+  color: var(--g1-ink);
+  font-family: var(--g1-font-body);
+  font-size: var(--g1-text-base);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+#g1-l5-cars-preview-view .g1n-primary-cta {
+  min-height: var(--g1p-cta-min);
+}
+
+@keyframes g1p-badge-pop {
+  0% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.16);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes g1p-nudge-x {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(calc(-1 * var(--g1p-nudge-x)));
+  }
+  75% {
+    transform: translateX(var(--g1p-nudge-x));
+  }
+}
+
+@keyframes g1p-halo-pulse {
+  0%,
+  100% {
+    opacity: 0.48;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Responsive Columns (Mobile-First min-width Scaling) */
+@media (min-width: 380px) {
+  #g1-l5-cars-preview-view .g1p-cars-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  #g1-l5-cars-preview-view .g1p-target-chip,
+  #g1-l5-cars-preview-view .g1p-count-pill {
+    font-size: var(--g1-text-sm);
+  }
+}
+
+@media (min-width: 560px) {
+  #g1-l5-cars-preview-view .g1-btn-back-label,
+  #g1-l5-cars-preview-view .g1-btn-speak-label,
+  #g1-l5-cars-preview-view .g1p-reset-label {
+    display: inline;
+  }
+
+  #g1-l5-cars-preview-view .g1p-cars-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  #g1-l5-cars-preview-view .g1p-summary-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  #g1-l5-cars-preview-view .g1p-stage {
+    padding: var(--g1p-pad-sm);
+    justify-content: center;
+  }
+
+  #g1-l5-cars-preview-view .g1p-cars-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    row-gap: var(--g1p-gap-md);
+  }
+
+  #g1-l5-cars-preview-view .g1p-car-tile {
+    min-height: var(--g1p-car-tile-h-lg);
+  }
+
+  #g1-l5-cars-preview-view .g1p-car-svg {
+    max-height: var(--g1p-car-svg-h-lg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #g1-l5-cars-preview-view .g1p-count-badge[data-visible="true"],
+  #g1-l5-cars-preview-view .g1p-car-tile[data-nudge="true"],
+  #g1-l5-cars-preview-view .g1p-helper-ring {
+    animation: none !important;
+  }
+
+  #g1-l5-cars-preview-view .g1p-car-tile {
+    transition: none !important;
+  }
+}

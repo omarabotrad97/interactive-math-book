@@ -1381,6 +1381,7 @@
       kind === 'l4_teach' ||
       kind === 'l5_teach' ||
       kind === 'u2l1_teach' ||
+      kind === 'u2l1_talk_example' ||
       kind === 'rapid_intro' ||
       kind === 'scratchpad'
     ) {
@@ -2290,6 +2291,9 @@
         break;
       case 'u2l1_reason_builder':
         renderU2L1ReasonBuilderStep(cur, bodyEl);
+        break;
+      case 'u2l1_talk_example':
+        renderU2L1TalkExampleStep(cur, bodyEl);
         break;
       default:
         setPrimaryButtonState('explanation', 'متابعة');
@@ -12743,14 +12747,195 @@
      Unit 2 Lesson 1 (lesson = 7): الضرب الذهني — Interactive Renderers & Session Flow
      ========================================================= */
 
+  function createU2TactileNumpad(cfg) {
+    const pad = document.createElement('div');
+    pad.className = 'u2-numpad';
+    pad.setAttribute('role', 'group');
+    pad.setAttribute('aria-label', 'لوحة الأرقام التفاعلية');
+
+    const digitsRow1 = ['1', '2', '3', '4', '5'];
+    const digitsRow2 = ['6', '7', '8', '9', '0'];
+
+    const makeDigitGrid = (digits) => {
+      const row = document.createElement('div');
+      row.className = 'u2-numpad-row';
+      digits.forEach((dg) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'u2-numpad-key';
+        btn.dataset.u2Key = dg;
+        btn.disabled = Boolean(cfg.disabled);
+        btn.innerHTML = '<bdi dir="ltr">' + dg + '</bdi>';
+        btn.addEventListener('click', () => {
+          if (typeof haptic === 'function') haptic(true);
+          if (typeof cfg.onDigit === 'function') cfg.onDigit(dg);
+        });
+        row.append(btn);
+      });
+      return row;
+    };
+
+    const actRow = document.createElement('div');
+    actRow.className = 'u2-numpad-actions';
+
+    const backBtn = document.createElement('button');
+    backBtn.type = 'button';
+    backBtn.className = 'u2-numpad-act';
+    backBtn.dataset.u2Key = 'back';
+    backBtn.disabled = Boolean(cfg.disabled);
+    backBtn.textContent = 'حذف رقم';
+    backBtn.addEventListener('click', () => {
+      if (typeof cfg.onBack === 'function') cfg.onBack();
+    });
+
+    const clrBtn = document.createElement('button');
+    clrBtn.type = 'button';
+    clrBtn.className = 'u2-numpad-act';
+    clrBtn.dataset.u2Key = 'clear';
+    clrBtn.disabled = Boolean(cfg.disabled);
+    clrBtn.textContent = 'مسح';
+    clrBtn.addEventListener('click', () => {
+      if (typeof cfg.onClear === 'function') cfg.onClear();
+    });
+
+    actRow.append(backBtn, clrBtn);
+
+    if (cfg.nextLabel && typeof cfg.onNext === 'function') {
+      const nxtBtn = document.createElement('button');
+      nxtBtn.type = 'button';
+      nxtBtn.className = 'u2-numpad-act is-primary';
+      nxtBtn.dataset.u2Key = 'next';
+      nxtBtn.disabled = Boolean(cfg.disabled);
+      nxtBtn.textContent = cfg.nextLabel;
+      nxtBtn.addEventListener('click', () => cfg.onNext());
+      actRow.append(nxtBtn);
+    }
+
+    pad.append(makeDigitGrid(digitsRow1), makeDigitGrid(digitsRow2), actRow);
+    return pad;
+  }
+
+  function buildU2AreaMorphSVG(rows) {
+    const first = rows[0] || { a: 35, b: 16 };
+    const last = rows[rows.length - 1] || first;
+    const stepCount = Math.min(3, Math.max(0, rows.length - 1));
+    const presets = [
+      { w: 48, h: 52 },
+      { w: 68, h: 37 },
+      { w: 94, h: 27 },
+      { w: 122, h: 21 }
+    ];
+    const p0 = presets[0];
+    const pN = presets[stepCount] || presets[presets.length - 1];
+
+    const wrap = document.createElement('div');
+    wrap.className = 'u2-area-mini-card';
+    const equalNote = stepCount === 0
+      ? 'اضغط على العامل الزوجي لتنصيفه (÷ 2) ومضاعفة الآخر (× 2) مع ثبات المساحة'
+      : ('المساحة ثابتة: ' + first.a + ' × ' + first.b + ' = ' + last.a + ' × ' + last.b);
+
+    wrap.innerHTML = ''
+      + '<svg class="u2-area-mini-svg" viewBox="0 0 320 76" direction="ltr" role="img" aria-label="مقارنة مساحة المستطيل قبل وبعد التنصيف والمضاعفة">'
+      + '<rect x="0" y="0" width="320" height="76" rx="8" fill="#f9fcf7"/>'
+      + '<rect x="' + Math.round(78 - p0.w / 2) + '" y="' + Math.round(41 - p0.h / 2) + '" width="' + p0.w + '" height="' + p0.h + '" rx="5" fill="#ffffff" stroke="#8ab89f" stroke-width="1.6"/>'
+      + '<text x="78" y="' + Math.max(13, Math.round(41 - p0.h / 2 - 4)) + '" text-anchor="middle" fill="#1c362d" font-size="10.5" font-weight="800">' + first.a + ' × ' + first.b + '</text>'
+      + '<text x="156" y="45" text-anchor="middle" fill="#9a6814" font-size="15" font-weight="800">=</text>'
+      + '<rect x="' + Math.round(238 - pN.w / 2) + '" y="' + Math.round(41 - pN.h / 2) + '" width="' + pN.w + '" height="' + pN.h + '" rx="5" fill="#e3f0d4" stroke="#3b6b18" stroke-width="2"/>'
+      + '<line x1="238" y1="' + Math.round(41 - pN.h / 2) + '" x2="238" y2="' + Math.round(41 + pN.h / 2) + '" stroke="#3b6b18" stroke-width="1.2" stroke-dasharray="3 2" opacity="' + (stepCount > 0 ? '0.7' : '0') + '"/>'
+      + '<text x="238" y="' + Math.max(13, Math.round(41 - pN.h / 2 - 4)) + '" text-anchor="middle" fill="#25450d" font-size="11" font-weight="800">' + last.a + ' × ' + last.b + '</text>'
+      + '</svg>'
+      + '<div class="u2-area-mini-caption">' + l2BidiTextHTML(equalNote) + '</div>';
+    return wrap;
+  }
+
+  function u2DecomposeQuickHint(n, op) {
+    const abs = Math.abs(Math.trunc(Number(n) || 0));
+    const h = Math.floor(abs / 100) * 100;
+    const t = Math.floor((abs % 100) / 10) * 10;
+    const o = abs % 10;
+    const pts = [h, t, o].filter(v => v > 0);
+    if (pts.length <= 1) {
+      return (op === 'half' ? 'نصف ' : 'ضعف ') + abs + ' = ' + (op === 'half' ? abs / 2 : abs * 2);
+    }
+    const res = pts.map(v => (op === 'half' ? v / 2 : v * 2));
+    const sum = res.reduce((s, v) => s + v, 0);
+    return abs + ' = ' + pts.join(' + ') + ' ← ' + res.join(' + ') + ' = ' + sum;
+  }
+
+  function createU2ScaffoldChoicesCard(cfg) {
+    const box = document.createElement('div');
+    box.className = 'u2-scaffold-choices-card';
+    box.setAttribute('role', 'region');
+    box.setAttribute('aria-label', 'خيارات مساعدة للوصول إلى الناتج');
+
+    const title = document.createElement('p');
+    title.className = 'u2-scaffold-title';
+    title.innerHTML = l2BidiTextHTML(cfg.label || 'لا تقلق! اختر الإجابة الصحيحة من هذه الخيارات المساعدة:');
+    box.append(title);
+
+    const bank = document.createElement('div');
+    bank.className = 'u2-choice-bank';
+    (cfg.choices || []).forEach((val) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.u2ScaffoldOpt = String(val);
+      const isSelected = String(cfg.currentVal ?? '') === String(val);
+      btn.className = 'u2-chip-btn' + (isSelected ? ' is-selected' : '');
+      btn.setAttribute('aria-pressed', String(isSelected));
+      btn.innerHTML = '<bdi dir="ltr">' + val + '</bdi>';
+      btn.addEventListener('click', () => {
+        if (typeof haptic === 'function') haptic(true);
+        if (typeof cfg.onPick === 'function') cfg.onPick(val);
+      });
+      bank.append(btn);
+    });
+    box.append(bank);
+    return box;
+  }
+
   function renderU2L1TeachStep(cur, root) {
+    const d = l2StepData(cur);
+    const passed = isL2StepPassed(cur);
+    const panels = Array.isArray(cur.panels) ? cur.panels : [];
+
+    if (!Array.isArray(d.pStates) || d.pStates.length !== panels.length) {
+      d.pStates = panels.map((_p, idx) => ({
+        revealed: idx === 0 ? 1 : 0,
+        solved: true
+      }));
+    }
+    if (passed) {
+      d.pStates.forEach((ps, i) => {
+        ps.revealed = (panels[i]?.steps || []).length;
+        ps.solved = true;
+      });
+    }
+
+    const computeAnimStepForPanel = (panel, revealedCount) => {
+      const steps = panel?.steps || [];
+      if (!steps.length) return 0;
+      const idx = Math.max(0, Math.min(steps.length - 1, revealedCount - 1));
+      if (Number.isInteger(steps[idx]?.animStep)) return steps[idx].animStep;
+      return Math.min(2, idx);
+    };
+
     const wrap = document.createElement('div');
     wrap.className = 'u2-teach-wrap';
 
+    let animCtrl = null;
     if (cur.animCfg) {
       const animMount = document.createElement('div');
       wrap.append(animMount);
-      mountStepConceptAnim(cur, animMount, { lesson: 7 });
+      const initAnimStep = panels[0] ? computeAnimStepForPanel(panels[0], d.pStates[0]?.revealed || 1) : 0;
+      if (window.BookConceptAnim && typeof window.BookConceptAnim.mount === 'function') {
+        animCtrl = window.BookConceptAnim.mount(cur.animCfg, animMount, {
+          lesson: 7,
+          hideControls: true,
+          initialStep: initAnimStep
+        });
+      } else {
+        mountStepConceptAnim(cur, animMount, { lesson: 7, hideControls: true, initialStep: initAnimStep });
+      }
     }
 
     if (cur.ruleNote) {
@@ -12760,44 +12945,92 @@
       wrap.append(ruleBar);
     }
 
-    if (Array.isArray(cur.panels) && cur.panels.length) {
-      const grid = document.createElement('div');
-      grid.className = 'u2-teach-grid';
-      cur.panels.forEach(panel => {
-        const card = document.createElement('section');
-        card.className = 'u2-teach-panel' + (panel.tone === 'half' ? ' is-half' : ' is-double');
-        const head = document.createElement('div');
-        head.className = 'u2-teach-panel-head';
-        head.innerHTML = ''
-          + '<h3 class="u2-teach-panel-title">' + l2BidiTextHTML(panel.title || '') + '</h3>'
-          + (panel.badge ? '<span class="u2-op-badge' + (panel.tone === 'half' ? ' is-half' : '') + '">' + l2BidiTextHTML(panel.badge) + '</span>' : '');
-        card.append(head);
-
-        const list = document.createElement('ul');
-        list.className = 'u2-teach-steps';
-        (panel.steps || []).forEach(st => {
-          const li = document.createElement('li');
-          li.className = 'u2-teach-step-row';
-          li.innerHTML = ''
-            + '<span>' + l2BidiTextHTML(st.label || '') + '</span>'
-            + '<span class="u2-teach-step-eq"><bdi dir="ltr">' + esc(st.eq || '') + '</bdi></span>';
-          list.append(li);
-        });
-        card.append(list);
-        grid.append(card);
-      });
-      wrap.append(grid);
-    }
-
-    if (cur.takeaway) {
-      const sum = document.createElement('div');
-      sum.className = 'u2-teach-summary';
-      sum.innerHTML = l2BidiTextHTML(cur.takeaway);
-      wrap.append(sum);
-    }
-
+    const panelsMount = document.createElement('div');
+    wrap.append(panelsMount);
     root.append(wrap);
-    setPrimaryButtonState('explanation', l2PassPrimaryLabel());
+
+    const isTeachComplete = () => panels.length === 0 || d.pStates.every((ps, i) => ps.revealed >= (panels[i]?.steps || []).length);
+
+    const syncTeachPrimary = () => {
+      if (passed || isTeachComplete()) {
+        setPrimaryButtonState('explanation', l2PassPrimaryLabel());
+      } else {
+        setPrimaryButtonState('incomplete', 'اكشف الخطوة التالية أعلاه أولًا');
+      }
+    };
+
+    const drawPanels = () => {
+      panelsMount.replaceChildren();
+      if (panels.length) {
+        const grid = document.createElement('div');
+        grid.className = 'u2-teach-grid' + (panels.length === 1 ? ' is-single' : '');
+
+        panels.forEach((panel, pIdx) => {
+          const ps = d.pStates[pIdx];
+          const steps = panel.steps || [];
+          const card = document.createElement('section');
+          card.className = 'u2-teach-panel' + (panel.tone === 'half' ? ' is-half' : ' is-double');
+
+          const head = document.createElement('div');
+          head.className = 'u2-teach-panel-head';
+          head.innerHTML = ''
+            + '<h3 class="u2-teach-panel-title">' + l2BidiTextHTML(panel.title || '') + '</h3>'
+            + (panel.badge ? '<span class="u2-op-badge' + (panel.tone === 'half' ? ' is-half' : '') + '">' + l2BidiTextHTML(panel.badge) + '</span>' : '');
+          card.append(head);
+
+          const list = document.createElement('ul');
+          list.className = 'u2-teach-steps';
+
+          const visibleCount = Math.min(steps.length, ps.revealed);
+          for (let sIdx = 0; sIdx < visibleCount; sIdx++) {
+            const st = steps[sIdx];
+            const isActiveRow = sIdx === visibleCount - 1;
+            const li = document.createElement('li');
+            li.className = 'u2-teach-step-row' + (isActiveRow ? ' is-solved' : '');
+            li.innerHTML = ''
+              + '<span>' + l2BidiTextHTML(st.label || '') + '</span>'
+              + '<span class="u2-teach-step-eq"><bdi dir="ltr">' + esc(st.eq || '') + '</bdi></span>';
+            list.append(li);
+          }
+          card.append(list);
+
+          if (ps.revealed < steps.length) {
+            const revBtn = document.createElement('button');
+            revBtn.type = 'button';
+            revBtn.dataset.teachNextStep = String(pIdx);
+            revBtn.className = 'u2-teach-reveal-btn' + (panel.tone === 'half' ? ' is-half' : '');
+            revBtn.innerHTML = '<span>اكشف الخطوة ' + ar(ps.revealed + 1) + ' من ' + ar(steps.length) + '</span>';
+            revBtn.addEventListener('click', () => {
+              ps.revealed = Math.min(steps.length, ps.revealed + 1);
+              if (animCtrl && typeof animCtrl.setStep === 'function') {
+                animCtrl.setStep(computeAnimStepForPanel(panel, ps.revealed));
+              }
+              if (typeof haptic === 'function') haptic(true);
+              if (ps.revealed >= steps.length && typeof sound === 'function') sound(true);
+              saveState();
+              drawPanels();
+            });
+            card.append(revBtn);
+          }
+
+          grid.append(card);
+        });
+
+        panelsMount.append(grid);
+      }
+
+      if (cur.takeaway && (passed || isTeachComplete())) {
+        const sum = document.createElement('div');
+        sum.className = 'u2-teach-summary';
+        sum.innerHTML = l2BidiTextHTML(cur.takeaway);
+        panelsMount.append(sum);
+      }
+
+      syncTeachPrimary();
+    };
+
+    drawPanels();
+
     stepUi.onNext = () => {
       if (!isL2StepPassed(cur)) {
         const rec = l2Record(session?.nodeId);
@@ -12817,13 +13050,23 @@
     const isHalf = cur.mode === 'half';
     const opTag = isHalf ? '÷ 2' : '× 2';
     const parts = Array.isArray(cur.parts) ? cur.parts : [];
-    const slotIds = parts.map((_, i) => 'p' + i).concat(['total']);
+    const partSlotIds = parts.map((_, i) => 'p' + i);
+    const slotIds = partSlotIds.concat(['total']);
+    const correctSplit = parts.map(pt => pt.base).join(' + ');
 
     if (!d.slots || typeof d.slots !== 'object') d.slots = {};
+    if (!Number.isFinite(d.wrongCount)) d.wrongCount = 0;
+    if (Object.keys(d.slots).length > 0 || passed) {
+      d.splitDone = true;
+    }
     if (passed) {
       parts.forEach((pt, i) => { d.slots['p' + i] = pt.expected; });
       d.slots.total = cur.expectedTotal;
+      d.sumUnlocked = true;
     }
+
+    const areBranchesFilled = () => partSlotIds.every(id => d.slots[id] !== undefined && d.slots[id] !== null && String(d.slots[id]) !== '');
+    if (areBranchesFilled()) d.sumUnlocked = true;
 
     let selectedSlot = slotIds.find(id => d.slots[id] === undefined || d.slots[id] === null) || slotIds[0];
     let errorSlots = new Set();
@@ -12836,20 +13079,111 @@
     root.append(hintMount);
     l2AppendHintWidget(hintMount, cur, d);
 
-    const allFilled = () => slotIds.every(id => d.slots[id] !== undefined && d.slots[id] !== null);
+    const allFilled = () => Boolean(d.splitDone) && slotIds.every(id => d.slots[id] !== undefined && d.slots[id] !== null && String(d.slots[id]) !== '');
+
+    const buildSplitChoices = () => {
+      const rawDigits = String(cur.number).split('').filter(ch => ch !== '0').join(' + ');
+      const altShift = parts.map((pt, idx) => (idx === 0 ? pt.base * 10 : pt.base)).join(' + ');
+      const uniq = [];
+      [correctSplit, rawDigits, altShift].forEach((s) => {
+        if (s && !uniq.includes(s)) uniq.push(s);
+      });
+      if (uniq.length < 3) uniq.push((parts[0]?.base || 10) + ' + ' + ((parts[1]?.base || 2) * 10));
+      return (cur.number % 2 === 0) ? [uniq[1], uniq[0], uniq[2]].filter(Boolean) : [uniq[0], uniq[1], uniq[2]].filter(Boolean);
+    };
 
     const draw = () => {
       wrap.replaceChildren();
       const locked = passed;
-      const splitStr = parts.map(pt => pt.base).join(' + ');
+      if (areBranchesFilled()) d.sumUnlocked = true;
+      const showSumRow = locked || Boolean(d.sumUnlocked);
+
+      // Phase 1: Interactive Place-Value Splitter before unlocking the tree!
+      if (!d.splitDone && !locked) {
+        const splitCard = document.createElement('div');
+        splitCard.className = 'u2-split-gate-card';
+        splitCard.innerHTML = ''
+          + '<div class="u2-split-gate-num' + (isHalf ? ' is-half' : '') + '"><bdi dir="ltr">' + cur.number + '</bdi></div>'
+          + '<p class="u2-bank-label">الخطوة 1: اختر التجزئة الصحيحة للعدد <bdi dir="ltr">' + cur.number + '</bdi> حسب القيمة المنزلية:</p>';
+
+        const optsRow = document.createElement('div');
+        optsRow.className = 'u2-choice-bank';
+        buildSplitChoices().forEach((spStr) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.dataset.splitChoice = spStr;
+          b.className = 'u2-chip-btn' + (d.wrongSplit === spStr ? ' is-error' : '');
+          b.innerHTML = '<bdi dir="ltr">' + spStr + '</bdi>';
+          b.addEventListener('click', () => {
+            if (spStr === correctSplit) {
+              d.splitDone = true;
+              d.wrongSplit = null;
+              selectedSlot = partSlotIds[0];
+              if (typeof sound === 'function') sound(true);
+              clearFeedback();
+              saveState();
+              draw();
+            } else {
+              d.wrongSplit = spStr;
+              if (typeof sound === 'function') sound(false);
+              showFeedback('bad', 'انتبه للقيمة المنزلية لكل رقم في العدد ' + cur.number + ' (قيمة العشرات أو المئات تحمل أصفارًا).');
+              draw();
+            }
+          });
+          optsRow.append(b);
+        });
+        splitCard.append(optsRow);
+        wrap.append(splitCard);
+        setPrimaryButtonState('incomplete', 'جزّئ العدد أولًا لفتح الشجرة');
+        return;
+      }
+
+      // Phase indicator pill so the student knows the single current step
+      if (!locked) {
+        const phaseBar = document.createElement('div');
+        phaseBar.className = 'u2-rule-bar' + (isHalf ? ' is-info' : '');
+        phaseBar.innerHTML = showSumRow
+          ? l2BidiTextHTML('الخطوة 3: اجمع نواتج الفروع للحصول على ' + (isHalf ? 'نصف ' : 'ضعف ') + cur.number + '.')
+          : l2BidiTextHTML('الخطوة 2: أوجد ' + (isHalf ? 'نصف' : 'ضعف') + ' كل منزلة على حدة أولًا.');
+        wrap.append(phaseBar);
+      }
 
       const board = document.createElement('div');
       board.className = 'u2-tree-board';
 
       const rootEl = document.createElement('div');
       rootEl.className = 'u2-tree-root' + (isHalf ? ' is-half' : '');
-      rootEl.innerHTML = '<bdi dir="ltr">' + cur.number + ' = ' + splitStr + '</bdi>';
+      rootEl.innerHTML = '<bdi dir="ltr">' + cur.number + ' = ' + correctSplit + '</bdi>';
       board.append(rootEl);
+
+      // Visual Place-Value Proportional Block Strip
+      const pvStrip = document.createElement('div');
+      pvStrip.className = 'u2-pv-strip';
+      const sumBase = parts.reduce((s, pt) => s + pt.base, 0) || 1;
+      parts.forEach((pt, idx) => {
+        const seg = document.createElement('div');
+        const filledVal = d.slots['p' + idx];
+        const isResolved = filledVal !== undefined && Number(filledVal) === Number(pt.expected);
+        seg.className = 'u2-pv-seg'
+          + (isHalf ? ' is-half' : '')
+          + (idx === 1 ? ' is-sec' : (idx === 2 ? ' is-ter' : ''))
+          + (isResolved ? ' is-resolved' : '');
+        seg.style.flexGrow = String(Math.max(2, Math.round((pt.base / sumBase) * 10)));
+        seg.innerHTML = isResolved
+          ? ('<bdi dir="ltr">' + pt.base + ' ' + opTag + ' = ' + pt.expected + '</bdi>')
+          : ('<bdi dir="ltr">' + pt.base + '</bdi>');
+        pvStrip.append(seg);
+      });
+      board.append(pvStrip);
+
+      // SVG Tree Connector Lines
+      const connTop = document.createElement('div');
+      connTop.className = 'u2-tree-svg-conn';
+      connTop.setAttribute('aria-hidden', 'true');
+      connTop.innerHTML = parts.length >= 3
+        ? '<svg viewBox="0 0 300 22" preserveAspectRatio="none"><line x1="150" y1="2" x2="50" y2="20" stroke="currentColor" stroke-width="2"/><line x1="150" y1="2" x2="150" y2="20" stroke="currentColor" stroke-width="2"/><line x1="150" y1="2" x2="250" y2="20" stroke="currentColor" stroke-width="2"/></svg>'
+        : '<svg viewBox="0 0 300 22" preserveAspectRatio="none"><line x1="150" y1="2" x2="78" y2="20" stroke="currentColor" stroke-width="2"/><line x1="150" y1="2" x2="222" y2="20" stroke="currentColor" stroke-width="2"/></svg>';
+      board.append(connTop);
 
       const branches = document.createElement('div');
       branches.className = 'u2-tree-branches' + (parts.length >= 3 ? ' is-three' : '');
@@ -12857,6 +13191,7 @@
       parts.forEach((pt, i) => {
         const sid = 'p' + i;
         const val = d.slots[sid];
+        const hasVal = val !== undefined && val !== null && String(val) !== '';
         const isSel = !locked && selectedSlot === sid;
         const isErr = errorSlots.has(sid);
 
@@ -12872,13 +13207,13 @@
         slotBtn.dataset.treeSlot = sid;
         slotBtn.disabled = locked;
         slotBtn.className = 'u2-slot-btn'
-          + (locked ? ' is-correct' : (isErr ? ' is-error' : (val !== undefined ? ' is-filled' : '')))
+          + (locked ? ' is-correct' : (isErr ? ' is-error' : (hasVal ? ' is-filled' : '')))
           + (isSel ? ' is-selected' : '');
-        slotBtn.setAttribute('aria-label', (isHalf ? 'نصف ' : 'ضعف ') + pt.base + (val !== undefined ? '، القيمة المختارة ' + val : '، خانة فارغة'));
-        slotBtn.innerHTML = '<bdi dir="ltr">' + (val !== undefined ? val : '؟') + '</bdi>';
+        slotBtn.setAttribute('aria-label', (isHalf ? 'نصف ' : 'ضعف ') + pt.base + (hasVal ? '، القيمة المختارة ' + val : '، خانة فارغة'));
+        slotBtn.innerHTML = '<bdi dir="ltr">' + (hasVal ? val : '؟') + '</bdi>';
         slotBtn.addEventListener('click', () => {
           if (locked) return;
-          if (d.slots[sid] !== undefined && selectedSlot === sid) {
+          if (hasVal && selectedSlot === sid && !d.useNumpad) {
             delete d.slots[sid];
           }
           selectedSlot = sid;
@@ -12891,80 +13226,166 @@
       });
       board.append(branches);
 
-      // Final sum row
-      const sumRow = document.createElement('div');
-      sumRow.className = 'u2-tree-sum-row';
-      const sumExpr = parts.map((_, i) => (d.slots['p' + i] !== undefined ? d.slots['p' + i] : '□')).join(' + ');
-      const totalVal = d.slots.total;
-      const isTotalSel = !locked && selectedSlot === 'total';
-      const isTotalErr = errorSlots.has('total');
+      // Phase 3: Final sum row only appears once branch parts are filled!
+      if (showSumRow) {
+        const sumRow = document.createElement('div');
+        sumRow.className = 'u2-tree-sum-row';
+        const sumExpr = parts.map((_, i) => {
+          const v = d.slots['p' + i];
+          return (v !== undefined && v !== null && String(v) !== '') ? v : '□';
+        }).join(' + ');
+        const totalVal = d.slots.total;
+        const hasTot = totalVal !== undefined && totalVal !== null && String(totalVal) !== '';
+        const isTotalSel = !locked && selectedSlot === 'total';
+        const isTotalErr = errorSlots.has('total');
 
-      const sumLbl = document.createElement('span');
-      sumLbl.textContent = 'المجموع:';
-      sumRow.append(sumLbl);
+        const sumLbl = document.createElement('span');
+        sumLbl.textContent = 'المجموع:';
+        sumRow.append(sumLbl);
 
-      const sumEq = document.createElement('div');
-      sumEq.className = 'u2-tree-sum-eq';
-      const sumPartsEl = document.createElement('span');
-      sumPartsEl.textContent = sumExpr + ' =';
-      sumEq.append(sumPartsEl);
+        const sumEq = document.createElement('div');
+        sumEq.className = 'u2-tree-sum-eq';
+        const sumPartsEl = document.createElement('span');
+        sumPartsEl.textContent = sumExpr + ' =';
+        sumEq.append(sumPartsEl);
 
-      const totBtn = document.createElement('button');
-      totBtn.type = 'button';
-      totBtn.dataset.treeSlot = 'total';
-      totBtn.disabled = locked;
-      totBtn.className = 'u2-slot-btn'
-        + (locked ? ' is-correct' : (isTotalErr ? ' is-error' : (totalVal !== undefined ? ' is-filled' : '')))
-        + (isTotalSel ? ' is-selected' : '');
-      totBtn.setAttribute('aria-label', 'الناتج النهائي' + (totalVal !== undefined ? '، ' + totalVal : '، خانة فارغة'));
-      totBtn.innerHTML = '<bdi dir="ltr">' + (totalVal !== undefined ? totalVal : '؟') + '</bdi>';
-      totBtn.addEventListener('click', () => {
-        if (locked) return;
-        if (d.slots.total !== undefined && selectedSlot === 'total') {
-          delete d.slots.total;
-        }
-        selectedSlot = 'total';
-        errorSlots.delete('total');
-        clearFeedback();
-        draw();
-      });
-      sumEq.append(totBtn);
-      sumRow.append(sumEq);
-      board.append(sumRow);
+        const totBtn = document.createElement('button');
+        totBtn.type = 'button';
+        totBtn.dataset.treeSlot = 'total';
+        totBtn.disabled = locked;
+        totBtn.className = 'u2-slot-btn'
+          + (locked ? ' is-correct' : (isTotalErr ? ' is-error' : (hasTot ? ' is-filled' : '')))
+          + (isTotalSel ? ' is-selected' : '');
+        totBtn.setAttribute('aria-label', 'الناتج النهائي' + (hasTot ? '، ' + totalVal : '، خانة فارغة'));
+        totBtn.innerHTML = '<bdi dir="ltr">' + (hasTot ? totalVal : '؟') + '</bdi>';
+        totBtn.addEventListener('click', () => {
+          if (locked) return;
+          if (hasTot && selectedSlot === 'total' && !d.useNumpad) {
+            delete d.slots.total;
+          }
+          selectedSlot = 'total';
+          errorSlots.delete('total');
+          clearFeedback();
+          draw();
+        });
+        sumEq.append(totBtn);
+        sumRow.append(sumEq);
+        board.append(sumRow);
+      }
+
       wrap.append(board);
 
-      if (!locked) {
-        const bankLbl = document.createElement('p');
-        bankLbl.className = 'u2-bank-label';
-        bankLbl.textContent = 'اختر العدد المناسب للخانة المحددة (أو اضغط على أي خانة لتعديلها):';
-        wrap.append(bankLbl);
+      // Auto-scaffolding Level 1: gentle diagnostic helper after 1st mistake
+      if (!locked && d.wrongCount >= 1) {
+        const helpBar = document.createElement('div');
+        helpBar.className = 'u2-rule-bar is-gold';
+        const helpText = selectedSlot === 'total'
+          ? ('اجمع نواتج الفروع: ' + parts.map(pt => pt.expected).join(' + '))
+          : (() => {
+              const pIdx = Number(String(selectedSlot).replace('p', ''));
+              const pt = parts[pIdx];
+              if (!pt) return u2DecomposeQuickHint(cur.number, cur.mode);
+              return isHalf
+                ? ('تلميح: نقسم ' + pt.base + ' إلى نصفين متساويين (' + pt.base + ' ÷ 2).')
+                : ('تلميح: نكرر ' + pt.base + ' مرتين (' + pt.base + ' + ' + pt.base + ').');
+            })();
+        helpBar.innerHTML = l2BidiTextHTML(helpText);
+        wrap.append(helpBar);
+      }
 
-        const bank = document.createElement('div');
-        bank.className = 'u2-choice-bank';
-        const usedVals = new Set(Object.values(d.slots));
-        (cur.choices || []).forEach(ch => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.dataset.treeChoice = String(ch);
-          btn.className = 'u2-chip-btn' + (usedVals.has(ch) ? ' is-used' : '');
-          btn.innerHTML = '<bdi dir="ltr">' + ch + '</bdi>';
-          btn.addEventListener('click', () => {
-            if (locked) return;
-            d.slots[selectedSlot] = ch;
-            errorSlots.delete(selectedSlot);
-            const nextEmpty = slotIds.find(id => d.slots[id] === undefined);
-            if (nextEmpty) selectedSlot = nextEmpty;
-            clearFeedback();
-            draw();
-          });
-          bank.append(btn);
+      if (!locked) {
+        const modeHeader = document.createElement('div');
+        modeHeader.className = 'u2-input-mode-bar';
+        const bankLbl = document.createElement('span');
+        bankLbl.className = 'u2-bank-label';
+        bankLbl.textContent = d.useNumpad
+          ? 'اكتب قيمة الخانة المحددة عبر لوحة الأرقام:'
+          : 'اختر العدد المناسب للخانة المحددة:';
+        const togglePadBtn = document.createElement('button');
+        togglePadBtn.type = 'button';
+        togglePadBtn.className = 'u2-lab-preset-btn' + (d.useNumpad ? ' is-active' : '');
+        togglePadBtn.textContent = d.useNumpad ? 'اختيار البطاقات' : 'لوحة الأرقام';
+        togglePadBtn.addEventListener('click', () => {
+          d.useNumpad = !d.useNumpad;
+          draw();
         });
-        wrap.append(bank);
+        modeHeader.append(bankLbl, togglePadBtn);
+        wrap.append(modeHeader);
+
+        if (d.useNumpad) {
+          const pad = createU2TactileNumpad({
+            onDigit: (dg) => {
+              const curStr = d.slots[selectedSlot] !== undefined ? String(d.slots[selectedSlot]) : '';
+              if (curStr.length >= 4) return;
+              d.slots[selectedSlot] = Number(curStr + dg);
+              errorSlots.delete(selectedSlot);
+              clearFeedback();
+              draw();
+            },
+            onBack: () => {
+              const curStr = d.slots[selectedSlot] !== undefined ? String(d.slots[selectedSlot]) : '';
+              if (curStr.length <= 1) delete d.slots[selectedSlot];
+              else d.slots[selectedSlot] = Number(curStr.slice(0, -1));
+              draw();
+            },
+            onClear: () => {
+              delete d.slots[selectedSlot];
+              draw();
+            },
+            nextLabel: 'الخانة التالية',
+            onNext: () => {
+              const activeIds = showSumRow ? slotIds : partSlotIds;
+              const idx = activeIds.indexOf(selectedSlot);
+              selectedSlot = activeIds[(idx + 1) % activeIds.length];
+              draw();
+            }
+          });
+          wrap.append(pad);
+        } else {
+          const bank = document.createElement('div');
+          bank.className = 'u2-choice-bank';
+          const usedVals = new Set(Object.values(d.slots).map(Number));
+          // Auto-scaffolding Level 2: on 2+ errors, narrow choices to essential values + 1 distractor
+          let displayChoices = Array.isArray(cur.choices) ? cur.choices.slice() : [];
+          if (d.wrongCount >= 2) {
+            const essential = new Set(parts.map(pt => Number(pt.expected)).concat([Number(cur.expectedTotal)]));
+            const firstExtra = displayChoices.find(c => !essential.has(Number(c)));
+            displayChoices = displayChoices.filter(c => essential.has(Number(c)) || c === firstExtra);
+          }
+          displayChoices.forEach(ch => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.treeChoice = String(ch);
+            btn.className = 'u2-chip-btn' + (usedVals.has(Number(ch)) ? ' is-used' : '');
+            btn.innerHTML = '<bdi dir="ltr">' + ch + '</bdi>';
+            btn.addEventListener('click', () => {
+              if (locked) return;
+              d.slots[selectedSlot] = ch;
+              errorSlots.delete(selectedSlot);
+              if (!d.sumUnlocked && areBranchesFilled()) {
+                d.sumUnlocked = true;
+                selectedSlot = 'total';
+              } else {
+                const activeIds = d.sumUnlocked ? slotIds : partSlotIds;
+                const nextEmpty = activeIds.find(id => d.slots[id] === undefined || d.slots[id] === null || String(d.slots[id]) === '');
+                if (nextEmpty) selectedSlot = nextEmpty;
+              }
+              clearFeedback();
+              draw();
+            });
+            bank.append(btn);
+          });
+          wrap.append(bank);
+        }
       }
 
       if (locked) {
         showFeedback('good', cur.explainRight || 'أحسنت!');
         setPrimaryButtonState('explanation', l2PassPrimaryLabel());
+      } else if (errorSlots.size > 0 && stepUi.phase === 'wrong') {
+        // Preserve wrong/retry CTA until user edits or taps Retry
+      } else if (!showSumRow) {
+        setPrimaryButtonState('incomplete', 'أكمل فروع التجزئة أولًا');
       } else {
         setPrimaryButtonState(allFilled() ? 'ready' : 'incomplete', 'تحقّق');
       }
@@ -12986,6 +13407,8 @@
         setPrimaryButtonState('correct', l2PassPrimaryLabel());
       } else {
         markL2StepError();
+        d.wrongCount = (d.wrongCount || 0) + 1;
+        if (d.wrongCount >= 2) d.useNumpad = false;
         selectedSlot = [...errorSlots][0];
         draw();
         const onlyTotalWrong = errorSlots.size === 1 && errorSlots.has('total');
@@ -13012,8 +13435,10 @@
     if (!Array.isArray(d.rows) || !d.rows.length) {
       d.rows = [{ a: cur.startA, b: cur.startB, opA: '', opB: '' }];
     }
+    if (!Number.isFinite(d.wrongCount)) d.wrongCount = 0;
     if (passed) {
       d.answerVal = String(cur.targetProduct);
+      d.pending = null;
     }
 
     const wrap = document.createElement('div');
@@ -13027,19 +13452,105 @@
     let inputEl = null;
     let inputErr = false;
 
-    const applyStep = (side) => {
+    const buildSmartStepChips = (expA, expB, origA, origB) => {
+      const pool = [expA, expB];
+      const d1 = expA + 10;
+      const d2 = Math.max(2, expB + (expB < origB ? 2 : -10));
+      [d1, d2, origA, origB + 4].forEach((v) => {
+        if (v > 0 && !pool.includes(v) && pool.length < 4) pool.push(v);
+      });
+      return pool.sort((x, y) => x - y);
+    };
+
+    const getFallbackChoices = (target) => {
+      if (Array.isArray(cur.scaffoldChoices) && cur.scaffoldChoices.length) return cur.scaffoldChoices;
+      const step = target >= 500 ? 60 : 20;
+      return [Math.max(10, target - step), target, target + step, target + step * 2];
+    };
+
+    const startStepBuilder = (side) => {
       if (passed) return;
       const last = d.rows[d.rows.length - 1];
       if (!last || d.rows.length >= 5) return;
+      let expA = last.a;
+      let expB = last.b;
+      let opA = '';
+      let opB = '';
       if (side === 'A' && last.a % 2 === 0 && last.a >= 2) {
-        d.rows.push({ a: last.a / 2, b: last.b * 2, opA: '÷ 2', opB: '× 2' });
+        expA = last.a / 2;
+        expB = last.b * 2;
+        opA = '÷ 2';
+        opB = '× 2';
       } else if (side === 'B' && last.b % 2 === 0 && last.b >= 2) {
-        d.rows.push({ a: last.a * 2, b: last.b / 2, opA: '× 2', opB: '÷ 2' });
+        expA = last.a * 2;
+        expB = last.b / 2;
+        opA = '× 2';
+        opB = '÷ 2';
+      } else {
+        return;
       }
-      if (typeof sound === 'function') sound(true);
+      d.pending = {
+        side,
+        origA: last.a,
+        origB: last.b,
+        expA,
+        expB,
+        opA,
+        opB,
+        valA: null,
+        valB: null,
+        focus: 'A',
+        wrongSlot: null,
+        showSplitHelp: false,
+        chips: buildSmartStepChips(expA, expB, last.a, last.b)
+      };
+      if (typeof haptic === 'function') haptic(true);
       clearFeedback();
       inputErr = false;
       draw();
+    };
+
+    const commitPendingIfReady = () => {
+      const p = d.pending;
+      if (!p || p.valA === null || p.valB === null) return;
+      if (Number(p.valA) === p.expA && Number(p.valB) === p.expB) {
+        d.rows.push({ a: p.expA, b: p.expB, opA: p.opA, opB: p.opB });
+        d.pending = null;
+        if (typeof sound === 'function') sound(true);
+        clearFeedback();
+        saveState();
+        draw();
+      } else {
+        p.wrongSlot = Number(p.valA) !== p.expA ? 'A' : 'B';
+        // Auto-open place-value split helper immediately on step error for weak students!
+        p.showSplitHelp = true;
+        if (typeof sound === 'function') sound(false);
+        const badPart = p.wrongSlot === 'A'
+          ? ((p.opA === '÷ 2' ? 'نصف ' : 'ضعف ') + p.origA)
+          : ((p.opB === '÷ 2' ? 'نصف ' : 'ضعف ') + p.origB);
+        showFeedback('bad', 'تحقّق من ' + badPart + ' في الخطوة الجديدة (فتحنا لك مساعد التجزئة أدناه).');
+        if (p.wrongSlot === 'A') { p.valA = null; p.focus = 'A'; }
+        else { p.valB = null; p.focus = 'B'; }
+        draw();
+      }
+    };
+
+    const buildBasicFactBridge = (a, b) => {
+      if (a === 1) return 'الضرب في 1 يحفظ العدد كما هو: 1 × ' + b + ' = ' + b;
+      if (b === 1) return 'الضرب في 1 يحفظ العدد كما هو: ' + a + ' × 1 = ' + a;
+      if (a % 100 === 0) return 'حقيقة الضرب الأساسية: ' + (a / 100) + ' × ' + b + ' = ' + ((a / 100) * b) + ' ثم أضف صفري المئة!';
+      if (b % 100 === 0) return 'حقيقة الضرب الأساسية: ' + a + ' × ' + (b / 100) + ' = ' + (a * (b / 100)) + ' ثم أضف صفري المئة!';
+      if (a % 10 === 0) return 'حقيقة الضرب الأساسية: ' + (a / 10) + ' × ' + b + ' = ' + ((a / 10) * b) + ' ثم أضف صفر العشرات!';
+      if (b % 10 === 0) return 'حقيقة الضرب الأساسية: ' + a + ' × ' + (b / 10) + ' = ' + (a * (b / 10)) + ' ثم أضف صفر العشرات!';
+      return 'يمكنك تجزئة الضرب: ' + a + ' × ' + b + '.';
+    };
+
+    const isStage2Ready = () => {
+      const reqSteps = cur.minSteps || 1;
+      const stepsDone = d.rows.length - 1;
+      const last = d.rows[d.rows.length - 1] || { a: cur.startA, b: cur.startB };
+      const noEvenLeft = (last.a % 2 !== 0 || last.a < 2) && (last.b % 2 !== 0 || last.b < 2);
+      return passed || (!d.pending && (stepsDone >= reqSteps || (stepsDone >= 1 && noEvenLeft)));
     };
 
     const syncPrimary = () => {
@@ -13047,12 +13558,18 @@
         setPrimaryButtonState('explanation', l2PassPrimaryLabel());
         return;
       }
+      if (inputErr && stepUi.phase === 'wrong') return;
+      const reqSteps = cur.minSteps || 1;
       const stepsDone = d.rows.length - 1;
       const parsed = l2ParseIntInput(d.answerVal || '');
-      if (stepsDone >= 1 && parsed !== null) {
+      if (d.pending) {
+        setPrimaryButtonState('incomplete', 'أكمل خانتي الخطوة الحالية أولًا');
+      } else if (!isStage2Ready()) {
+        setPrimaryButtonState('incomplete', 'نفّذ خطوة التبسيط (' + ar(stepsDone) + ' من ' + ar(reqSteps) + ')');
+      } else if (parsed !== null) {
         setPrimaryButtonState('ready', 'تحقّق');
       } else {
-        setPrimaryButtonState('incomplete', stepsDone < 1 ? 'نفّذ خطوة تنصيف ومضاعفة أولاً' : 'اكتب الناتج ثم تحقّق');
+        setPrimaryButtonState('incomplete', 'اكتب الناتج النهائي ثم تحقّق');
       }
     };
 
@@ -13061,6 +13578,21 @@
       const locked = passed;
       const last = d.rows[d.rows.length - 1];
       const stepsDone = d.rows.length - 1;
+      const reqSteps = cur.minSteps || 1;
+      const inStage2 = isStage2Ready();
+
+      // Clear single-focus stage indicator bar
+      if (!locked) {
+        const stagePill = document.createElement('div');
+        stagePill.className = 'u2-rule-bar' + (inStage2 ? ' is-gold' : '');
+        stagePill.innerHTML = inStage2
+          ? l2BidiTextHTML('المرحلة 2 من 2: ممتاز! الآن احسب ناتج السطر السهل (' + last.a + ' × ' + last.b + ').')
+          : l2BidiTextHTML('المرحلة 1 من 2: بسّط المسألة بالتنصيف (÷ 2) والمضاعفة (× 2) — خطوة ' + ar(stepsDone) + ' من ' + ar(reqSteps) + '.');
+        wrap.append(stagePill);
+      }
+
+      // Live Geometric Area-Balance Visualizer
+      wrap.append(buildU2AreaMorphSVG(d.rows));
 
       const list = document.createElement('div');
       list.className = 'u2-chain-list';
@@ -13069,28 +13601,170 @@
           const conn = document.createElement('div');
           conn.className = 'u2-chain-connector';
           conn.innerHTML = ''
-            + '<span class="u2-op-badge' + (row.opA === '÷ 2' ? ' is-half' : '') + '"><bdi dir="ltr">↓ ' + row.opA + '</bdi></span>'
-            + '<span class="u2-op-badge' + (row.opB === '÷ 2' ? ' is-half' : '') + '"><bdi dir="ltr">↓ ' + row.opB + '</bdi></span>';
+            + '<span class="u2-op-badge' + (row.opA === '÷ 2' ? ' is-half' : '') + '"><bdi dir="ltr">' + row.opA + '</bdi></span>'
+            + '<span class="u2-op-badge' + (row.opB === '÷ 2' ? ' is-half' : '') + '"><bdi dir="ltr">' + row.opB + '</bdi></span>';
           list.append(conn);
         }
-        const isLast = idx === d.rows.length - 1;
+        const isLast = idx === d.rows.length - 1 && !d.pending;
+        const allowDirectTap = !locked && isLast && !inStage2 && d.rows.length < 5;
+        const canTapA = allowDirectTap && row.a % 2 === 0 && row.a >= 2;
+        const canTapB = allowDirectTap && row.b % 2 === 0 && row.b >= 2;
+
         const rEl = document.createElement('div');
         rEl.className = 'u2-chain-row' + (locked ? ' is-done' : (isLast ? ' is-active' : ''));
-        rEl.innerHTML = ''
-          + '<div class="u2-chain-factor' + (isLast && row.a % 2 === 0 ? ' is-even-choice' : '') + '">'
-          + '<span class="u2-chain-val"><bdi dir="ltr">' + row.a + '</bdi></span>'
-          + '<span class="u2-tree-part-lbl">' + (row.a % 2 === 0 ? 'زوجي' : 'فردي') + '</span>'
-          + '</div>'
-          + '<span class="u2-chain-mul-sign" aria-hidden="true">×</span>'
-          + '<div class="u2-chain-factor' + (isLast && row.b % 2 === 0 ? ' is-even-choice' : '') + '">'
-          + '<span class="u2-chain-val"><bdi dir="ltr">' + row.b + '</bdi></span>'
-          + '<span class="u2-tree-part-lbl">' + (row.b % 2 === 0 ? 'زوجي' : 'فردي') + '</span>'
-          + '</div>';
+
+        const facA = document.createElement(canTapA ? 'button' : 'div');
+        if (canTapA) {
+          facA.type = 'button';
+          facA.title = 'اضغط لتنصيف ' + row.a + ' ومضاعفة ' + row.b;
+          facA.addEventListener('click', () => startStepBuilder('A'));
+        }
+        facA.className = 'u2-chain-factor' + (canTapA ? ' is-even-choice is-tappable' : '');
+        facA.innerHTML = '<span class="u2-chain-val"><bdi dir="ltr">' + row.a + '</bdi></span>'
+          + '<span class="u2-tree-part-lbl">' + (row.a % 2 === 0 ? (canTapA ? 'زوجي · نصّفني' : 'زوجي') : 'فردي') + '</span>';
+
+        const mulSign = document.createElement('span');
+        mulSign.className = 'u2-chain-mul-sign';
+        mulSign.setAttribute('aria-hidden', 'true');
+        mulSign.textContent = '×';
+
+        const facB = document.createElement(canTapB ? 'button' : 'div');
+        if (canTapB) {
+          facB.type = 'button';
+          facB.title = 'اضغط لتنصيف ' + row.b + ' ومضاعفة ' + row.a;
+          facB.addEventListener('click', () => startStepBuilder('B'));
+        }
+        facB.className = 'u2-chain-factor' + (canTapB ? ' is-even-choice is-tappable' : '');
+        facB.innerHTML = '<span class="u2-chain-val"><bdi dir="ltr">' + row.b + '</bdi></span>'
+          + '<span class="u2-tree-part-lbl">' + (row.b % 2 === 0 ? (canTapB ? 'زوجي · نصّفني' : 'زوجي') : 'فردي') + '</span>';
+
+        rEl.append(facA, mulSign, facB);
         list.append(rEl);
       });
+
+      // Interactive Pending Step Builder
+      if (d.pending && !locked) {
+        const p = d.pending;
+        const conn = document.createElement('div');
+        conn.className = 'u2-chain-connector';
+        conn.innerHTML = ''
+          + '<span class="u2-op-badge' + (p.opA === '÷ 2' ? ' is-half' : '') + '"><bdi dir="ltr">' + p.opA + '</bdi></span>'
+          + '<span class="u2-op-badge' + (p.opB === '÷ 2' ? ' is-half' : '') + '"><bdi dir="ltr">' + p.opB + '</bdi></span>';
+        list.append(conn);
+
+        const builderCard = document.createElement('div');
+        builderCard.className = 'u2-chain-builder-card';
+
+        const slotsRow = document.createElement('div');
+        slotsRow.className = 'u2-chain-row is-active';
+
+        const btnSlotA = document.createElement('button');
+        btnSlotA.type = 'button';
+        btnSlotA.dataset.dhPendingSlot = 'A';
+        btnSlotA.className = 'u2-slot-btn'
+          + (p.valA !== null ? ' is-filled' : '')
+          + (p.focus === 'A' ? ' is-selected' : '');
+        btnSlotA.innerHTML = '<bdi dir="ltr">' + (p.valA !== null ? p.valA : '؟') + '</bdi>';
+        btnSlotA.addEventListener('click', () => {
+          if (p.valA !== null && p.focus === 'A') p.valA = null;
+          p.focus = 'A';
+          draw();
+        });
+
+        const mul = document.createElement('span');
+        mul.className = 'u2-chain-mul-sign';
+        mul.textContent = '×';
+
+        const btnSlotB = document.createElement('button');
+        btnSlotB.type = 'button';
+        btnSlotB.dataset.dhPendingSlot = 'B';
+        btnSlotB.className = 'u2-slot-btn'
+          + (p.valB !== null ? ' is-filled' : '')
+          + (p.focus === 'B' ? ' is-selected' : '');
+        btnSlotB.innerHTML = '<bdi dir="ltr">' + (p.valB !== null ? p.valB : '؟') + '</bdi>';
+        btnSlotB.addEventListener('click', () => {
+          if (p.valB !== null && p.focus === 'B') p.valB = null;
+          p.focus = 'B';
+          draw();
+        });
+
+        slotsRow.append(btnSlotA, mul, btnSlotB);
+        builderCard.append(slotsRow);
+
+        const promptLbl = document.createElement('p');
+        promptLbl.className = 'u2-bank-label';
+        const targetFactorTxt = p.focus === 'A'
+          ? ((p.opA === '÷ 2' ? 'نصف ' : 'ضعف ') + p.origA)
+          : ((p.opB === '÷ 2' ? 'نصف ' : 'ضعف ') + p.origB);
+        promptLbl.innerHTML = l2BidiTextHTML('اختر ' + targetFactorTxt + ' لإكمال السطر الجديد:');
+        builderCard.append(promptLbl);
+
+        const chipBank = document.createElement('div');
+        chipBank.className = 'u2-choice-bank';
+        p.chips.forEach((ch) => {
+          const cb = document.createElement('button');
+          cb.type = 'button';
+          cb.dataset.dhChip = String(ch);
+          const isUsed = p.valA === ch || p.valB === ch;
+          cb.className = 'u2-chip-btn' + (isUsed ? ' is-used' : '');
+          cb.innerHTML = '<bdi dir="ltr">' + ch + '</bdi>';
+          cb.addEventListener('click', () => {
+            if (p.focus === 'A') {
+              p.valA = ch;
+              if (p.valB === null) p.focus = 'B';
+            } else {
+              p.valB = ch;
+              if (p.valA === null) p.focus = 'A';
+            }
+            if (p.valA !== null && p.valB !== null) {
+              commitPendingIfReady();
+            } else {
+              draw();
+            }
+          });
+          chipBank.append(cb);
+        });
+        builderCard.append(chipBank);
+
+        if (p.showSplitHelp) {
+          const helpBox = document.createElement('div');
+          helpBox.className = 'u2-rule-bar is-info';
+          helpBox.innerHTML = ''
+            + '<div>' + l2BidiTextHTML(u2DecomposeQuickHint(p.origA, p.opA === '÷ 2' ? 'half' : 'double')) + '</div>'
+            + '<div>' + l2BidiTextHTML(u2DecomposeQuickHint(p.origB, p.opB === '÷ 2' ? 'half' : 'double')) + '</div>';
+          builderCard.append(helpBox);
+        }
+
+        const subActs = document.createElement('div');
+        subActs.className = 'u2-builder-subactions';
+
+        const splitHelpBtn = document.createElement('button');
+        splitHelpBtn.type = 'button';
+        splitHelpBtn.className = 'u2-lab-preset-btn' + (p.showSplitHelp ? ' is-active' : '');
+        splitHelpBtn.textContent = p.showSplitHelp ? 'إخفاء التجزئة' : 'مساعد التجزئة';
+        splitHelpBtn.addEventListener('click', () => {
+          p.showSplitHelp = !p.showSplitHelp;
+          draw();
+        });
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'u2-lab-preset-btn';
+        cancelBtn.textContent = 'إلغاء الخطوة';
+        cancelBtn.addEventListener('click', () => {
+          d.pending = null;
+          draw();
+        });
+
+        subActs.append(splitHelpBtn, cancelBtn);
+        builderCard.append(subActs);
+        list.append(builderCard);
+      }
+
       wrap.append(list);
 
-      if (!locked) {
+      // Stage 1 controls: ONLY shown while simplifying factors (before Stage 2)
+      if (!locked && !d.pending && !inStage2) {
         const canA = last.a % 2 === 0 && last.a >= 2 && d.rows.length < 5;
         const canB = last.b % 2 === 0 && last.b >= 2 && d.rows.length < 5;
         const ctrls = document.createElement('div');
@@ -13102,7 +13776,7 @@
         btnA.className = 'u2-action-btn' + (cur.recommendedHalveSide === 'A' && canA ? ' is-primary' : ' is-info');
         btnA.disabled = !canA;
         btnA.innerHTML = 'نصّف <bdi dir="ltr">' + last.a + '</bdi> · ضاعف <bdi dir="ltr">' + last.b + '</bdi>';
-        btnA.addEventListener('click', () => applyStep('A'));
+        btnA.addEventListener('click', () => startStepBuilder('A'));
 
         const btnB = document.createElement('button');
         btnB.type = 'button';
@@ -13110,7 +13784,7 @@
         btnB.className = 'u2-action-btn' + (cur.recommendedHalveSide === 'B' && canB ? ' is-primary' : ' is-info');
         btnB.disabled = !canB;
         btnB.innerHTML = 'ضاعف <bdi dir="ltr">' + last.a + '</bdi> · نصّف <bdi dir="ltr">' + last.b + '</bdi>';
-        btnB.addEventListener('click', () => applyStep('B'));
+        btnB.addEventListener('click', () => startStepBuilder('B'));
 
         ctrls.append(btnA, btnB);
         wrap.append(ctrls);
@@ -13131,46 +13805,144 @@
         }
       }
 
-      const finalBox = document.createElement('div');
-      finalBox.className = 'u2-chain-final-box';
-      const hintLine = stepsDone < (cur.minSteps || 1) && !locked
-        ? 'طبّق خطوة «تنصيف ومضاعفة» أعلاه أولاً لتبسيط الضرب، ثم اكتب الناتج النهائي:'
-        : 'الآن احسب ناتج السطر الأخير ذهنيًا (<bdi dir="ltr">' + last.a + ' × ' + last.b + '</bdi>):';
-      finalBox.innerHTML = '<p class="u2-bank-label">' + hintLine + '</p>';
+      // Stage 2: ONLY revealed once simplification steps are complete (Zero distraction during Stage 1!)
+      if (inStage2) {
+        const finalBox = document.createElement('div');
+        finalBox.className = 'u2-chain-final-box';
 
-      const row = document.createElement('div');
-      row.className = 'u2-chain-final-row';
-      const lbl = document.createElement('label');
-      lbl.htmlFor = 'u2-chain-ans-input';
-      lbl.innerHTML = '<strong><bdi dir="ltr">' + last.a + ' × ' + last.b + ' =</bdi></strong>';
+        const headBar = document.createElement('div');
+        headBar.className = 'u2-input-mode-bar';
+        headBar.innerHTML = '<span class="u2-bank-label">احسب ناتج السطر الأخير ذهنيًا (<bdi dir="ltr">' + last.a + ' × ' + last.b + '</bdi>):</span>';
 
-      inputEl = document.createElement('input');
-      inputEl.type = 'text';
-      inputEl.id = 'u2-chain-ans-input';
-      inputEl.className = 'u2-num-input' + (locked ? ' is-correct' : (inputErr ? ' is-error' : ''));
-      inputEl.setAttribute('inputmode', 'numeric');
-      inputEl.setAttribute('autocomplete', 'off');
-      inputEl.placeholder = 'الناتج';
-      inputEl.maxLength = 6;
-      inputEl.disabled = locked;
-      inputEl.value = d.answerVal || '';
-      inputEl.addEventListener('input', () => {
-        d.answerVal = inputEl.value;
-        inputErr = false;
-        inputEl.classList.remove('is-error');
-        clearFeedback();
-        syncPrimary();
-      });
-      inputEl.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && stepUi.phase === 'ready' && typeof stepUi.onCheck === 'function') {
-          e.preventDefault();
-          stepUi.onCheck();
+        if (!locked) {
+          const quickBtns = document.createElement('div');
+          quickBtns.className = 'u2-builder-subactions';
+
+          // Optional extra simplification step only if neither factor is already 1, 10, or 100
+          const alreadySimple = last.a === 1 || last.b === 1 || last.a === 10 || last.b === 10 || last.a === 100 || last.b === 100;
+          const canExtraA = !alreadySimple && last.a % 2 === 0 && last.a >= 2 && d.rows.length < 5;
+          const canExtraB = !alreadySimple && last.b % 2 === 0 && last.b >= 2 && d.rows.length < 5;
+          if (canExtraA || canExtraB) {
+            const prefSide = cur.recommendedHalveSide === 'A' && canExtraA
+              ? 'A'
+              : (cur.recommendedHalveSide === 'B' && canExtraB ? 'B' : (canExtraA ? 'A' : 'B'));
+            const extraBtn = document.createElement('button');
+            extraBtn.type = 'button';
+            extraBtn.dataset.dhExtraStep = prefSide;
+            extraBtn.className = 'u2-lab-preset-btn';
+            extraBtn.textContent = 'تبسيط إضافي';
+            extraBtn.addEventListener('click', () => startStepBuilder(prefSide));
+            quickBtns.append(extraBtn);
+          }
+
+          const padToggle = document.createElement('button');
+          padToggle.type = 'button';
+          const padOpen = d.showChainPad !== false;
+          padToggle.className = 'u2-lab-preset-btn' + (padOpen ? ' is-active' : '');
+          padToggle.textContent = padOpen ? 'إخفاء الأرقام' : 'لوحة الأرقام';
+          padToggle.addEventListener('click', () => {
+            d.showChainPad = !padOpen;
+            draw();
+          });
+          quickBtns.append(padToggle);
+          headBar.append(quickBtns);
         }
-      });
+        finalBox.append(headBar);
 
-      row.append(lbl, inputEl);
-      finalBox.append(row);
-      wrap.append(finalBox);
+        const bridgeTxt = buildBasicFactBridge(last.a, last.b);
+        if (bridgeTxt && !locked) {
+          if (d.showFactBridge || d.wrongCount >= 1) {
+            const brEl = document.createElement('div');
+            brEl.className = 'u2-rule-bar is-gold';
+            brEl.innerHTML = l2BidiTextHTML(bridgeTxt);
+            finalBox.append(brEl);
+          } else {
+            const brBtn = document.createElement('button');
+            brBtn.type = 'button';
+            brBtn.className = 'u2-lab-preset-btn';
+            brBtn.textContent = 'اكشف حقيقة الضرب المساعدة';
+            brBtn.addEventListener('click', () => {
+              d.showFactBridge = true;
+              draw();
+            });
+            finalBox.append(brBtn);
+          }
+        }
+
+        const row = document.createElement('div');
+        row.className = 'u2-chain-final-row';
+        const lbl = document.createElement('label');
+        lbl.htmlFor = 'u2-chain-ans-input';
+        lbl.innerHTML = '<strong><bdi dir="ltr">' + last.a + ' × ' + last.b + ' =</bdi></strong>';
+
+        inputEl = document.createElement('input');
+        inputEl.type = 'text';
+        inputEl.id = 'u2-chain-ans-input';
+        inputEl.className = 'u2-num-input' + (locked ? ' is-correct' : (inputErr ? ' is-error' : ''));
+        inputEl.setAttribute('inputmode', 'numeric');
+        inputEl.setAttribute('autocomplete', 'off');
+        inputEl.placeholder = 'الناتج';
+        inputEl.maxLength = 6;
+        inputEl.disabled = locked;
+        inputEl.value = d.answerVal || '';
+        inputEl.addEventListener('input', () => {
+          d.answerVal = inputEl.value;
+          inputErr = false;
+          inputEl.classList.remove('is-error');
+          clearFeedback();
+          syncPrimary();
+        });
+        inputEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && stepUi.phase === 'ready' && typeof stepUi.onCheck === 'function') {
+            e.preventDefault();
+            stepUi.onCheck();
+          }
+        });
+
+        row.append(lbl, inputEl);
+        finalBox.append(row);
+
+        // Auto-scaffolding Level 2: on 2+ errors, offer guided answer choice chips!
+        if (!locked && d.wrongCount >= 2) {
+          finalBox.append(createU2ScaffoldChoicesCard({
+            label: 'اختر الناتج الصحيح لـ ' + last.a + ' × ' + last.b + ' من الخيارات المساعدة:',
+            choices: getFallbackChoices(cur.targetProduct),
+            currentVal: d.answerVal,
+            onPick: (val) => {
+              d.answerVal = String(val);
+              inputErr = false;
+              clearFeedback();
+              draw();
+            }
+          }));
+        }
+
+        if (!locked && d.showChainPad !== false) {
+          finalBox.append(createU2TactileNumpad({
+            onDigit: (dg) => {
+              const curVal = inputErr ? '' : String(d.answerVal || '');
+              if (curVal.length >= 6) return;
+              d.answerVal = curVal + dg;
+              inputErr = false;
+              clearFeedback();
+              draw();
+            },
+            onBack: () => {
+              const curVal = String(d.answerVal || '');
+              d.answerVal = curVal.slice(0, -1);
+              clearFeedback();
+              draw();
+            },
+            onClear: () => {
+              d.answerVal = '';
+              clearFeedback();
+              draw();
+            }
+          }));
+        }
+
+        wrap.append(finalBox);
+      }
 
       if (locked) {
         showFeedback('good', cur.explainRight || 'ممتاز!');
@@ -13189,6 +13961,9 @@
         setPrimaryButtonState('correct', l2PassPrimaryLabel());
       } else {
         markL2StepError();
+        d.wrongCount = (d.wrongCount || 0) + 1;
+        d.showFactBridge = true;
+        if (d.wrongCount === 2) d.showChainPad = false;
         inputErr = true;
         draw();
         let msg = cur.explainWrong || 'راجع ناتج ضرب السطر الأخير.';
@@ -13216,12 +13991,34 @@
     const passed = isL2StepPassed(cur);
     const isHalf = cur.mode === 'half';
     const items = Array.isArray(cur.items) ? cur.items : [];
+    const isSingle = items.length === 1;
     if (!d.answers || typeof d.answers !== 'object') d.answers = {};
+    if (!d.splitOpen || typeof d.splitOpen !== 'object') d.splitOpen = {};
+    if (!d.flippedParts || typeof d.flippedParts !== 'object') d.flippedParts = {};
+    if (!Number.isFinite(d.wrongCount)) d.wrongCount = 0;
     if (passed) {
       items.forEach(it => { d.answers[it.qNum] = String(it.expected); });
     }
+    if (!d.activeQ && items[0]) d.activeQ = items[0].qNum;
     let showSplitHelper = Boolean(d.showSplitHelper);
     let wrongNums = new Set();
+
+    const parseSplitParts = (it) => {
+      const lhs = String(it.splitText || '').split('←')[0] || '';
+      const nums = lhs.split('+').map(s => Number(s.trim())).filter(n => Number.isFinite(n) && n > 0);
+      if (nums.length >= 2) return nums;
+      const n = it.num;
+      const h = Math.floor(n / 100) * 100;
+      const t = Math.floor((n % 100) / 10) * 10;
+      const o = n % 10;
+      return [h, t, o].filter(v => v > 0);
+    };
+
+    const getDrillScaffoldChoices = (it) => {
+      if (Array.isArray(it.scaffoldChoices) && it.scaffoldChoices.length) return it.scaffoldChoices;
+      const delta = it.expected >= 100 ? 10 : 4;
+      return [Math.max(2, it.expected - delta), it.expected, it.expected + delta, it.expected + delta * 2];
+    };
 
     const wrap = document.createElement('div');
     wrap.className = 'u2-drill-wrap';
@@ -13236,8 +14033,11 @@
     const syncPrimary = () => {
       if (passed) {
         setPrimaryButtonState('explanation', l2PassPrimaryLabel());
+      } else if (wrongNums.size > 0 && stepUi.phase === 'wrong') {
+        // Preserve wrong/retry CTA while user explores visual split chips
       } else {
-        setPrimaryButtonState(allEntered() ? 'ready' : 'incomplete', 'تحقّق من الإجابات الثلاث');
+        const checkLabel = isSingle ? 'تحقّق' : 'تحقّق من الإجابات';
+        setPrimaryButtonState(allEntered() ? 'ready' : 'incomplete', checkLabel);
       }
     };
 
@@ -13245,44 +14045,123 @@
       wrap.replaceChildren();
       const locked = passed;
 
-      const helperBar = document.createElement('div');
-      helperBar.className = 'u2-rule-bar has-action' + (isHalf ? ' is-info' : '');
-      helperBar.innerHTML = '<span>إرشاد الكتاب: استعمل القيمة المنزلية ' + (isHalf ? 'لتنصيف' : 'لمضاعفة') + ' كل عدد.</span>';
-      if (!locked) {
-        const toggleBtn = document.createElement('button');
-        toggleBtn.type = 'button';
-        toggleBtn.className = 'u2-lab-preset-btn' + (showSplitHelper ? ' is-active' : '');
-        toggleBtn.textContent = showSplitHelper ? 'إخفاء التجزئة' : 'مساعدة التجزئة';
-        toggleBtn.addEventListener('click', () => {
-          showSplitHelper = !showSplitHelper;
-          d.showSplitHelper = showSplitHelper;
-          draw();
-        });
-        helperBar.append(toggleBtn);
+      // Only show multi-card toolbar when > 1 item; for single-problem slides keep screen ultra clean!
+      if (!isSingle) {
+        const helperBar = document.createElement('div');
+        helperBar.className = 'u2-rule-bar has-action' + (isHalf ? ' is-info' : '');
+        helperBar.innerHTML = '<span>اضغط «جزّئ» على أي بطاقة لتفكيك العدد ولمس كل منزلة لحساب ' + (isHalf ? 'نصفها' : 'ضعفها') + '.</span>';
+        if (!locked) {
+          const actionsWrap = document.createElement('div');
+          actionsWrap.className = 'u2-builder-subactions';
+
+          const toggleBtn = document.createElement('button');
+          toggleBtn.type = 'button';
+          toggleBtn.className = 'u2-lab-preset-btn' + (showSplitHelper ? ' is-active' : '');
+          toggleBtn.textContent = showSplitHelper ? 'إخفاء التجزئة' : 'جزّئ الكل';
+          toggleBtn.addEventListener('click', () => {
+            showSplitHelper = !showSplitHelper;
+            d.showSplitHelper = showSplitHelper;
+            items.forEach(it => { d.splitOpen[it.qNum] = showSplitHelper; });
+            draw();
+          });
+
+          const padBtn = document.createElement('button');
+          padBtn.type = 'button';
+          const padVis = d.showDrillPad !== false;
+          padBtn.className = 'u2-lab-preset-btn' + (padVis ? ' is-active' : '');
+          padBtn.textContent = padVis ? 'إخفاء الأرقام' : 'لوحة الأرقام';
+          padBtn.addEventListener('click', () => {
+            d.showDrillPad = !padVis;
+            draw();
+          });
+
+          actionsWrap.append(toggleBtn, padBtn);
+          helperBar.append(actionsWrap);
+        }
+        wrap.append(helperBar);
       }
-      wrap.append(helperBar);
 
       const grid = document.createElement('div');
-      grid.className = 'u2-drill-list';
+      grid.className = 'u2-drill-list' + (isSingle ? ' is-single' : '');
 
       items.forEach(it => {
         const isErr = wrongNums.has(it.qNum);
+        const isAct = !locked && Number(d.activeQ) === Number(it.qNum);
+        const isSplitVis = Boolean(d.splitOpen[it.qNum] || showSplitHelper || locked);
         const card = document.createElement('div');
-        card.className = 'u2-drill-card' + (locked ? ' is-correct' : (isErr ? ' is-error' : ''));
+        card.className = 'u2-drill-card'
+          + (isSingle ? ' is-single-focus' : '')
+          + (locked ? ' is-correct' : (isErr ? ' is-error' : (isAct ? ' is-active' : '')));
+        card.addEventListener('click', (ev) => {
+          if (locked || ev.target.closest('button')) return;
+          if (d.activeQ !== it.qNum) {
+            d.activeQ = it.qNum;
+            draw();
+          }
+        });
 
         const head = document.createElement('div');
         head.className = 'u2-drill-head';
         head.innerHTML = ''
           + '<span class="u2-drill-qnum' + (isHalf ? ' is-half' : '') + '"><bdi dir="ltr">' + it.qNum + '</bdi></span>'
-          + '<span class="u2-drill-expr"><bdi dir="ltr">' + it.num + '</bdi></span>'
-          + '<span class="u2-op-badge' + (isHalf ? ' is-half' : '') + '"><bdi dir="ltr">' + (isHalf ? '÷ 2' : '× 2') + '</bdi></span>';
+          + '<span class="u2-drill-expr"><bdi dir="ltr">' + it.num + '</bdi></span>';
+
+        const rightBadges = document.createElement('div');
+        rightBadges.className = 'u2-builder-subactions';
+        if (!locked) {
+          const spBtn = document.createElement('button');
+          spBtn.type = 'button';
+          spBtn.dataset.drillSplitToggle = String(it.qNum);
+          spBtn.className = 'u2-mini-pill-btn' + (isSplitVis ? ' is-active' : '');
+          spBtn.textContent = isSplitVis ? 'إخفاء التجزئة' : 'مساعد التجزئة';
+          spBtn.addEventListener('click', () => {
+            d.splitOpen[it.qNum] = !isSplitVis;
+            d.activeQ = it.qNum;
+            draw();
+          });
+          rightBadges.append(spBtn);
+        }
+        const opBadge = document.createElement('span');
+        opBadge.className = 'u2-op-badge' + (isHalf ? ' is-half' : '');
+        opBadge.innerHTML = '<bdi dir="ltr">' + (isHalf ? '÷ 2' : '× 2') + '</bdi>';
+        rightBadges.append(opBadge);
+        head.append(rightBadges);
         card.append(head);
 
-        if (showSplitHelper || locked) {
-          const sp = document.createElement('div');
-          sp.className = 'u2-drill-split-hint';
-          sp.innerHTML = l2BidiTextHTML(it.splitText);
-          card.append(sp);
+        if (isSplitVis) {
+          const splitWrap = document.createElement('div');
+          splitWrap.className = 'u2-drill-split-zone';
+          if (!locked && d.wrongCount >= 1) {
+            const note = document.createElement('p');
+            note.className = 'u2-bank-label';
+            note.innerHTML = l2BidiTextHTML('المس كل جزء لحساب ' + (isHalf ? 'نصفه (÷ 2)' : 'ضعفه (× 2)') + ' ثم اجمع الناتجين:');
+            splitWrap.append(note);
+          }
+          const partsRow = document.createElement('div');
+          partsRow.className = 'u2-drill-parts-row';
+          const pVals = parseSplitParts(it);
+          pVals.forEach((pv, pIdx) => {
+            const fKey = it.qNum + '_' + pIdx;
+            const flipped = Boolean(d.flippedParts[fKey] || locked);
+            const resVal = isHalf ? pv / 2 : pv * 2;
+            const pBtn = document.createElement('button');
+            pBtn.type = 'button';
+            pBtn.disabled = locked;
+            pBtn.dataset.drillFlip = fKey;
+            pBtn.className = 'u2-part-flip-chip' + (flipped ? ' is-flipped' : '') + (isHalf ? ' is-half' : '');
+            pBtn.innerHTML = flipped
+              ? ('<bdi dir="ltr">' + pv + (isHalf ? ' ÷ 2 = ' : ' × 2 = ') + resVal + '</bdi>')
+              : ('<span>المس لحساب ' + (isHalf ? 'نصف ' : 'ضعف ') + '</span><bdi dir="ltr">' + pv + '</bdi>');
+            pBtn.addEventListener('click', () => {
+              d.flippedParts[fKey] = !d.flippedParts[fKey];
+              d.activeQ = it.qNum;
+              if (typeof haptic === 'function') haptic(true);
+              draw();
+            });
+            partsRow.append(pBtn);
+          });
+          splitWrap.append(partsRow);
+          card.append(splitWrap);
         }
 
         const inpRow = document.createElement('div');
@@ -13304,6 +14183,13 @@
         inp.disabled = locked;
         inp.placeholder = '؟';
         inp.value = d.answers[it.qNum] || '';
+        inp.addEventListener('focus', () => {
+          if (d.activeQ !== it.qNum) {
+            d.activeQ = it.qNum;
+            grid.querySelectorAll('.u2-drill-card').forEach(c => c.classList.remove('is-active'));
+            card.classList.add('is-active');
+          }
+        });
         inp.addEventListener('input', () => {
           d.answers[it.qNum] = inp.value;
           wrongNums.delete(it.qNum);
@@ -13312,12 +14198,84 @@
           clearFeedback();
           syncPrimary();
         });
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && stepUi.phase === 'ready' && typeof stepUi.onCheck === 'function') {
+            e.preventDefault();
+            stepUi.onCheck();
+          }
+        });
         inpRow.append(lbl, inp);
         card.append(inpRow);
         grid.append(card);
       });
 
       wrap.append(grid);
+
+      // Auto-scaffolding Level 2: after 2+ errors on single-problem drill, show guided choice chips!
+      if (!locked && isSingle && d.wrongCount >= 2 && items[0]) {
+        const it = items[0];
+        wrap.append(createU2ScaffoldChoicesCard({
+          label: 'لا تقلق! استعن بالتجزئة أعلاه ثم اختر ' + (isHalf ? 'نصف ' : 'ضعف ') + it.num + ':',
+          choices: getDrillScaffoldChoices(it),
+          currentVal: d.answers[it.qNum],
+          onPick: (val) => {
+            d.answers[it.qNum] = String(val);
+            wrongNums.delete(it.qNum);
+            clearFeedback();
+            draw();
+          }
+        }));
+      }
+
+      if (!locked && items.length > 0) {
+        const padVis = d.showDrillPad !== false;
+        if (isSingle) {
+          const padBar = document.createElement('div');
+          padBar.className = 'u2-input-mode-bar';
+          padBar.innerHTML = '<span class="u2-bank-label">' + (padVis ? 'أدخل الإجابة بلوحة الأرقام أو الكتابة المباشرة:' : 'يمكنك إظهار لوحة الأرقام اللمسية:') + '</span>';
+          const padBtn = document.createElement('button');
+          padBtn.type = 'button';
+          padBtn.className = 'u2-lab-preset-btn' + (padVis ? ' is-active' : '');
+          padBtn.textContent = padVis ? 'إخفاء الأرقام' : 'لوحة الأرقام';
+          padBtn.addEventListener('click', () => {
+            d.showDrillPad = !padVis;
+            draw();
+          });
+          padBar.append(padBtn);
+          wrap.append(padBar);
+        }
+
+        if (padVis) {
+          const curQ = d.activeQ || items[0].qNum;
+          wrap.append(createU2TactileNumpad({
+            onDigit: (dg) => {
+              const prev = wrongNums.has(curQ) ? '' : String(d.answers[curQ] || '');
+              if (prev.length >= 5) return;
+              d.answers[curQ] = prev + dg;
+              wrongNums.delete(curQ);
+              clearFeedback();
+              draw();
+            },
+            onBack: () => {
+              const prev = String(d.answers[curQ] || '');
+              d.answers[curQ] = prev.slice(0, -1);
+              draw();
+            },
+            onClear: () => {
+              d.answers[curQ] = '';
+              draw();
+            },
+            nextLabel: isSingle ? null : 'البطاقة التالية',
+            onNext: isSingle ? null : () => {
+              const idx = items.findIndex(x => Number(x.qNum) === Number(curQ));
+              const nextIt = items[(idx + 1) % items.length];
+              if (nextIt) d.activeQ = nextIt.qNum;
+              draw();
+            }
+          }));
+        }
+      }
+
       if (locked) {
         showFeedback('good', cur.explainRight || 'أحسنت!');
       }
@@ -13329,33 +14287,53 @@
     stepUi.onCheck = () => {
       wrongNums = new Set();
       let swappedOp = false;
+      let offByTen = false;
       items.forEach(it => {
         const val = l2ParseIntInput(d.answers[it.qNum]);
         if (val !== it.expected) {
           wrongNums.add(it.qNum);
           if (isHalf && val === it.num * 2) swappedOp = true;
           if (!isHalf && val === it.num / 2) swappedOp = true;
+          if (val !== null && Math.abs(val - it.expected) === 10) offByTen = true;
         }
       });
 
       if (wrongNums.size === 0) {
         recordL2StepPass(cur, d);
         draw();
-        showFeedback('good', cur.explainRight || 'أحسنت! جميع الإجابات صحيحة.');
+        showFeedback('good', cur.explainRight || 'أحسنت! إجابة صحيحة.');
         setPrimaryButtonState('correct', l2PassPrimaryLabel());
       } else {
         markL2StepError();
+        d.wrongCount = (d.wrongCount || 0) + 1;
+        // Level 1 auto-scaffolding: open visual split helper for any wrong card
+        wrongNums.forEach(q => { d.splitOpen[q] = true; });
+        // Level 2 auto-scaffolding: collapse tactile numpad when guided choice chips appear so everything stays in view
+        if (isSingle && d.wrongCount === 2) d.showDrillPad = false;
+        d.activeQ = [...wrongNums][0];
         draw();
-        const msg = swappedOp
-          ? (isHalf ? 'انتبه! المطلوب «نصف» العدد (÷ 2) وليس ضعفه (× 2).' : 'انتبه! المطلوب «ضعف» العدد (× 2) وليس نصفه (÷ 2).')
-          : 'تحقق من البطاقات المحددة باللون الأحمر (' + [...wrongNums].map(n => 'س' + n).join('، ') + ') ثم أعد المحاولة.';
+        let msg = '';
+        if (swappedOp) {
+          msg = isHalf
+            ? 'انتبه! المطلوب «نصف» العدد (÷ 2) وليس ضعفه (× 2). فتحنا لك مساعد التجزئة أعلاه.'
+            : 'انتبه! المطلوب «ضعف» العدد (× 2) وليس نصفه (÷ 2). فتحنا لك مساعد التجزئة أعلاه.';
+        } else if (offByTen) {
+          msg = 'قريب جدًا! انتبه لإعادة التجميع عند جمع الأجزاء. المس بطاقات التجزئة أعلاه للتأكد.';
+        } else if (isSingle) {
+          msg = d.wrongCount >= 2
+            ? 'لا بأس! استعن ببطاقات التجزئة والخيارات المساعدة أعلاه لتصل إلى الإجابة الصحيحة.'
+            : 'فتحنا لك «مساعد التجزئة» أعلاه؛ المس كل جزء لحساب ناتجه ثم اجمعهما.';
+        } else {
+          msg = 'تحقق من البطاقات المحددة باللون الأحمر (' + [...wrongNums].map(n => 'س' + n).join('، ') + ') ثم أعد المحاولة.';
+        }
         showFeedback('bad', msg);
-        setPrimaryButtonState('wrong', stepUi.needsRecharge ? 'اشحن قلوبك للمتابعة' : 'تصحيح الإجابات');
+        setPrimaryButtonState('wrong', stepUi.needsRecharge ? 'اشحن قلوبك للمتابعة' : 'حاول مجددًا');
       }
     };
 
     stepUi.onRetry = () => {
       wrongNums.forEach(q => { d.answers[q] = ''; });
+      d.activeQ = [...wrongNums][0] || items[0]?.qNum;
       wrongNums.clear();
       clearFeedback();
       draw();
@@ -13365,9 +14343,11 @@
   function renderU2L1BalloonsStep(cur, root) {
     const d = l2StepData(cur);
     const passed = isL2StepPassed(cur);
+    const pickOnly = Boolean(cur.pickOnly);
+    if (!d.testedIds || typeof d.testedIds !== 'object') d.testedIds = {};
     if (passed) {
       d.balloonId = cur.correctBalloonId;
-      d.reasonId = cur.correctReasonId;
+      if (!pickOnly) d.reasonId = cur.correctReasonId;
     }
     let showErr = false;
 
@@ -13379,13 +14359,34 @@
     root.append(hintMount);
     l2AppendHintWidget(hintMount, cur, d);
 
+    const buildBalloonTestResult = (bl) => {
+      const aEven = bl.a % 2 === 0;
+      const bEven = bl.b % 2 === 0;
+      if (!aEven && !bEven) {
+        return {
+          oddBoth: true,
+          text: 'فحص البالون (' + bl.expr + '): ' + bl.a + ' ÷ 2 = ' + Math.floor(bl.a / 2) + ' والباقي 1! كلا العددين فرديان فلا يقبلان التنصيف لعدد كلي.'
+        };
+      }
+      const ev = aEven ? bl.a : bl.b;
+      const oth = aEven ? bl.b : bl.a;
+      return {
+        oddBoth: false,
+        text: 'فحص البالون (' + bl.expr + '): العدد ' + ev + ' زوجي ← نصفه ' + (ev / 2) + ' وضعف ' + oth + ' هو ' + (oth * 2) + ' (تنجح الاستراتيجية!).'
+      };
+    };
+
     const syncPrimary = () => {
       if (passed) {
         setPrimaryButtonState('explanation', l2PassPrimaryLabel());
+      } else if (showErr && stepUi.phase === 'wrong') {
+        // Keep wrong/retry CTA while student tests balloons in parity bar
+      } else if (pickOnly) {
+        setPrimaryButtonState(d.balloonId ? 'ready' : 'incomplete', d.balloonId ? 'تحقّق من البالون المختلف' : 'اختر البالون المختلف أولًا');
       } else if (d.balloonId && d.reasonId) {
         setPrimaryButtonState('ready', 'تحقّق من الاختيار والتبرير');
       } else {
-        setPrimaryButtonState('incomplete', d.balloonId ? 'اختر التبرير الصحيح أدناه' : 'اختر البالون المختلف أولاً');
+        setPrimaryButtonState('incomplete', d.balloonId ? 'اختر التبرير الصحيح أدناه' : 'اختبر البالونات واختر المختلف أولًا');
       }
     };
 
@@ -13393,11 +14394,25 @@
       wrap.replaceChildren();
       const locked = passed;
 
+      const testerBox = document.createElement('div');
+      const activeTestBalloon = (cur.balloons || []).find(b => b.id === d.lastTestedId);
+      const testRes = activeTestBalloon ? buildBalloonTestResult(activeTestBalloon) : null;
+      testerBox.className = 'u2-rule-bar' + (testRes ? (testRes.oddBoth ? ' is-gold' : ' is-info') : '');
+      testerBox.innerHTML = testRes
+        ? ('<strong>آلة فحص التنصيف (÷ 2):</strong> ' + l2BidiTextHTML(testRes.text))
+        : '<span><strong>آلة فحص التنصيف (÷ 2):</strong> اضغط «افحص ÷ 2» تحت أي بالون لتجربة تنصيف عوامله عمليًا قبل اختيار المختلف!</span>';
+      wrap.append(testerBox);
+
       const grid = document.createElement('div');
       grid.className = 'u2-balloons-grid';
       (cur.balloons || []).forEach(bl => {
         const isSel = d.balloonId === bl.id;
         const isRight = bl.id === cur.correctBalloonId;
+        const wasTested = Boolean(d.testedIds[bl.id]);
+
+        const cell = document.createElement('div');
+        cell.className = 'u2-balloon-cell';
+
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.dataset.balloonId = bl.id;
@@ -13406,9 +14421,14 @@
           + (locked && isRight ? ' is-correct' : (showErr && isSel && !isRight ? ' is-error' : (isSel ? ' is-selected' : '')));
         btn.setAttribute('aria-pressed', String(isSel));
         btn.innerHTML = ''
-          + '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c-4 0-7 3-7 7 0 4.5 3.5 8 7 10 3.5-2 7-5.5 7-10 0-4-3-7-7-7z"/><path d="M12 19v3"/></svg>'
+          + '<svg class="u2-balloon-svg" viewBox="0 0 64 76" aria-hidden="true">'
+          + '<ellipse cx="32" cy="28" rx="22" ry="25" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.4"/>'
+          + '<path d="M22 16c2-5 6-8 11-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.65"/>'
+          + '<polygon points="29,53 35,53 37,57 27,57" fill="currentColor"/>'
+          + '<path d="M32 57 Q 28 65 34 73" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
+          + '</svg>'
           + '<span><bdi dir="ltr">' + esc(bl.expr) + '</bdi></span>'
-          + (locked ? '<span class="u2-balloon-parity">' + esc(bl.parity) + '</span>' : '');
+          + ((locked || wasTested) ? '<span class="u2-balloon-parity">' + esc(bl.parity) + '</span>' : '');
         btn.addEventListener('click', () => {
           if (locked) return;
           d.balloonId = bl.id;
@@ -13416,11 +14436,28 @@
           clearFeedback();
           draw();
         });
-        grid.append(btn);
+        cell.append(btn);
+
+        if (!locked) {
+          const testBtn = document.createElement('button');
+          testBtn.type = 'button';
+          testBtn.dataset.testBalloon = bl.id;
+          testBtn.className = 'u2-mini-pill-btn' + (d.lastTestedId === bl.id ? ' is-active' : '');
+          testBtn.innerHTML = wasTested ? 'تم الفحص' : 'افحص <bdi dir="ltr">÷ 2</bdi>';
+          testBtn.addEventListener('click', () => {
+            d.testedIds[bl.id] = true;
+            d.lastTestedId = bl.id;
+            if (typeof haptic === 'function') haptic(true);
+            draw();
+          });
+          cell.append(testBtn);
+        }
+
+        grid.append(cell);
       });
       wrap.append(grid);
 
-      if (d.balloonId || locked) {
+      if (!pickOnly && (d.balloonId || locked)) {
         const reasonBox = document.createElement('div');
         reasonBox.className = 'u2-card';
         const heading = document.createElement('p');
@@ -13458,18 +14495,23 @@
 
     stepUi.onCheck = () => {
       const okBalloon = d.balloonId === cur.correctBalloonId;
-      const okReason = d.reasonId === cur.correctReasonId;
+      const okReason = pickOnly ? true : (d.reasonId === cur.correctReasonId);
       if (okBalloon && okReason) {
         recordL2StepPass(cur, d);
         draw();
-        showFeedback('good', cur.explainRight || 'أحسنت! اكتشفت المختلف وبرّرت بدقة.');
+        showFeedback('good', cur.explainRight || 'أحسنت! اكتشفت المختلف بدقة.');
         setPrimaryButtonState('correct', l2PassPrimaryLabel());
       } else {
         markL2StepError();
         showErr = true;
+        // Auto-scaffolding: immediately test the picked balloon in the parity machine!
+        if (!okBalloon && d.balloonId) {
+          d.testedIds[d.balloonId] = true;
+          d.lastTestedId = d.balloonId;
+        }
         draw();
         const msg = !okBalloon
-          ? 'هذا البالون يحتوي على عدد زوجي فيمكن تنصيفه! ابحث عن البالون الذي كلا عدديه فردي.'
+          ? 'انظر إلى آلة الفحص أعلاه: هذا البالون فيه عدد زوجي فيقبل التنصيف! ابحث عن البالون الذي كلا عدديه فردي.'
           : 'اخترت البالون الصحيح (29 × 29)، لكن راجع سبب عدم صلاحية التنصيف والمضاعفة له.';
         showFeedback('bad', msg);
         setPrimaryButtonState('wrong', stepUi.needsRecharge ? 'اشحن قلوبك للمتابعة' : 'حاول مجددًا');
@@ -13486,12 +14528,86 @@
   function renderU2L1TrainStoryStep(cur, root) {
     const d = l2StepData(cur);
     const passed = isL2StepPassed(cur);
-    const stops = Array.isArray(cur.stops) ? cur.stops : [];
+    const allStops = Array.isArray(cur.stops) ? cur.stops : [];
+    const isSingleStop = Number.isInteger(cur.singleStopIndex) && Boolean(allStops[cur.singleStopIndex]);
+    const activeStops = isSingleStop ? [allStops[cur.singleStopIndex]] : allStops;
+    const prevVals = (cur.prevVals && typeof cur.prevVals === 'object') ? cur.prevVals : {};
+
     if (!d.stopVals || typeof d.stopVals !== 'object') d.stopVals = {};
+    if (!d.stopSplitOpen || typeof d.stopSplitOpen !== 'object') d.stopSplitOpen = {};
+    if (!Number.isFinite(d.wrongCount)) d.wrongCount = 0;
     if (passed) {
-      stops.forEach(st => { d.stopVals[st.id] = String(st.expected); });
+      activeStops.forEach(st => { d.stopVals[st.id] = String(st.expected); });
     }
+    if (!d.activeStopId && activeStops[0]) d.activeStopId = activeStops[0].id;
     let wrongStops = new Set();
+
+    const getStopDisplayVal = (stopId) => {
+      if (d.stopVals[stopId] !== undefined && String(d.stopVals[stopId]).trim() !== '') {
+        return l2ParseIntInput(d.stopVals[stopId]);
+      }
+      if (prevVals[stopId] !== undefined) return Number(prevVals[stopId]);
+      return null;
+    };
+
+    const buildTrainSceneSVG = () => {
+      const s0 = getStopDisplayVal(allStops[0]?.id);
+      const s1 = getStopDisplayVal(allStops[1]?.id);
+      const s2 = getStopDisplayVal(allStops[2]?.id);
+
+      // Station X coordinates flowing RTL: Start (274) -> Stop 1a (200) -> Stop 1b (122) -> Stop 2 (46)
+      const stationXs = [274, 200, 122, 46];
+      let trainIdx = isSingleStop ? Math.min(3, cur.singleStopIndex + (passed ? 1 : 0)) : 0;
+      let livePassengers = cur.startPassengers || 78;
+      if (s2 !== null) {
+        trainIdx = 3;
+        livePassengers = s2;
+      } else if (s1 !== null) {
+        trainIdx = 2;
+        livePassengers = s1;
+      } else if (s0 !== null) {
+        trainIdx = 1;
+        livePassengers = s0;
+      }
+      const tx = stationXs[trainIdx];
+
+      const labels = ['الانطلاق', 'النزول', 'الصعود', 'التضاعف'];
+      const vals = [
+        String(cur.startPassengers || 78),
+        s0 !== null ? String(s0) : '؟',
+        s1 !== null ? String(s1) : '؟',
+        s2 !== null ? String(s2) : '؟'
+      ];
+
+      let pinsSvg = '';
+      stationXs.forEach((sx, i) => {
+        const donePin = i <= trainIdx;
+        pinsSvg += ''
+          + '<circle cx="' + sx + '" cy="64" r="6.5" fill="' + (donePin ? '#3b6b18' : '#ffffff') + '" stroke="' + (donePin ? '#3b6b18' : '#94a3b8') + '" stroke-width="2"/>'
+          + '<text x="' + sx + '" y="82" text-anchor="middle" fill="' + (donePin ? '#25450d' : '#64748b') + '" font-size="9.5" font-weight="800" direction="rtl">' + labels[i] + '</text>'
+          + '<text x="' + sx + '" y="16" text-anchor="middle" fill="' + (donePin ? '#3b6b18' : '#94a3b8') + '" font-size="10" font-weight="800">' + vals[i] + '</text>';
+      });
+
+      const box = document.createElement('div');
+      box.className = 'u2-train-scene-card';
+      box.innerHTML = ''
+        + '<svg class="u2-train-svg" viewBox="0 0 320 92" direction="ltr" role="img" aria-label="مسار قطار الركاب عبر المحطات">'
+        + '<rect x="0" y="0" width="320" height="92" rx="9" fill="#f8fbf5"/>'
+        + '<line x1="26" y1="64" x2="294" y2="64" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>'
+        + '<line x1="' + tx + '" y1="64" x2="274" y2="64" stroke="#3b6b18" stroke-width="4" stroke-linecap="round"/>'
+        + pinsSvg
+        + '<g transform="translate(' + (tx - 24) + ', 24)">'
+        + '<rect x="0" y="6" width="48" height="24" rx="6" fill="#3b6b18" stroke="#25450d" stroke-width="1.5"/>'
+        + '<rect x="6" y="10" width="10" height="8" rx="2" fill="#eef6e6"/>'
+        + '<rect x="19" y="10" width="10" height="8" rx="2" fill="#eef6e6"/>'
+        + '<rect x="32" y="10" width="10" height="8" rx="2" fill="#fcf5e3"/>'
+        + '<circle cx="12" cy="32" r="4.5" fill="#1c362d" stroke="#ffffff" stroke-width="1.2"/>'
+        + '<circle cx="36" cy="32" r="4.5" fill="#1c362d" stroke="#ffffff" stroke-width="1.2"/>'
+        + '</g>'
+        + '</svg>'
+        + '<div class="u2-train-live-pill"><span>عدد الركاب على متن القطار الآن:</span><strong><bdi dir="ltr">' + livePassengers + '</bdi></strong></div>';
+      return box;
+    };
 
     const wrap = document.createElement('div');
     wrap.className = 'u2-train-wrap';
@@ -13501,40 +14617,76 @@
     root.append(hintMount);
     l2AppendHintWidget(hintMount, cur, d);
 
-    const allEntered = () => stops.every(st => l2ParseIntInput(d.stopVals[st.id]) !== null);
+    const allEntered = () => activeStops.every(st => l2ParseIntInput(d.stopVals[st.id]) !== null);
 
     const syncPrimary = () => {
       if (passed) setPrimaryButtonState('explanation', l2PassPrimaryLabel());
-      else setPrimaryButtonState(allEntered() ? 'ready' : 'incomplete', 'تحقّق من خطوات القطار');
+      else if (wrongStops.size > 0 && stepUi.phase === 'wrong') return;
+      else setPrimaryButtonState(allEntered() ? 'ready' : 'incomplete', isSingleStop ? 'تحقّق' : 'تحقّق من خطوات القطار');
     };
 
     const draw = () => {
       wrap.replaceChildren();
       const locked = passed;
 
-      const startBar = document.createElement('div');
-      startBar.className = 'u2-rule-bar is-gold';
-      startBar.innerHTML = '<span>نقطة البداية: على متن القطار <strong><bdi dir="ltr">' + cur.startPassengers + '</bdi></strong> راكبًا.</span>';
-      wrap.append(startBar);
+      wrap.append(buildTrainSceneSVG());
+
+      if (cur.prevSummary && !locked) {
+        const recap = document.createElement('div');
+        recap.className = 'u2-train-recap-pill';
+        recap.innerHTML = l2BidiTextHTML(cur.prevSummary);
+        wrap.append(recap);
+      }
 
       const track = document.createElement('div');
-      track.className = 'u2-train-track';
+      track.className = 'u2-train-track' + (isSingleStop ? ' is-single' : '');
 
-      stops.forEach((st, idx) => {
+      activeStops.forEach((st) => {
+        const stopIdx = allStops.findIndex(x => x.id === st.id);
         const isErr = wrongStops.has(st.id);
+        const isAct = !locked && d.activeStopId === st.id;
         const card = document.createElement('section');
-        card.className = 'u2-train-stop' + (locked ? ' is-done' : (isErr ? ' is-error' : (idx === 0 ? ' is-current' : '')));
+        card.className = 'u2-train-stop' + (locked ? ' is-done' : (isErr ? ' is-error' : (isAct ? ' is-current' : '')));
+        card.addEventListener('click', (ev) => {
+          if (locked || ev.target.closest('button')) return;
+          if (d.activeStopId !== st.id) {
+            d.activeStopId = st.id;
+            draw();
+          }
+        });
 
+        const badgeCls = st.badgeTone !== undefined ? st.badgeTone : (stopIdx === 0 ? 'is-half' : (stopIdx === 1 ? 'is-gold' : ''));
+        const badgeTxt = st.opBadge || (stopIdx === 0 ? '÷ 2' : (stopIdx === 1 ? '+ 218' : '× 2'));
         const head = document.createElement('div');
         head.className = 'u2-train-stop-head';
         head.innerHTML = '<span class="u2-train-stop-title">' + esc(st.title) + '</span>'
-          + '<span class="u2-op-badge' + (idx === 0 ? ' is-half' : '') + '"><bdi dir="ltr">' + (idx === 0 ? '÷ 2' : (idx === 1 ? '+ 218' : '× 2')) + '</bdi></span>';
+          + '<span class="u2-op-badge' + (badgeCls ? ' ' + badgeCls : '') + '"><bdi dir="ltr">' + esc(badgeTxt) + '</bdi></span>';
         card.append(head);
 
         const desc = document.createElement('p');
         desc.className = 'u2-train-stop-desc';
         desc.innerHTML = l2BidiTextHTML(st.desc);
         card.append(desc);
+
+        if (!locked && st.formula) {
+          const spOpen = Boolean(d.stopSplitOpen[st.id]);
+          const helpBtn = document.createElement('button');
+          helpBtn.type = 'button';
+          helpBtn.className = 'u2-mini-pill-btn' + (spOpen ? ' is-active' : '');
+          helpBtn.textContent = spOpen ? 'إخفاء طريقة الحساب' : 'مساعد التجزئة';
+          helpBtn.addEventListener('click', () => {
+            d.stopSplitOpen[st.id] = !spOpen;
+            d.activeStopId = st.id;
+            draw();
+          });
+          card.append(helpBtn);
+          if (spOpen) {
+            const fBox = document.createElement('div');
+            fBox.className = 'u2-drill-split-hint';
+            fBox.innerHTML = l2BidiTextHTML(st.formula);
+            card.append(fBox);
+          }
+        }
 
         const calcRow = document.createElement('div');
         calcRow.className = 'u2-train-calc-row';
@@ -13555,12 +14707,23 @@
         inp.disabled = locked;
         inp.placeholder = '؟';
         inp.value = d.stopVals[st.id] || '';
+        inp.addEventListener('focus', () => {
+          d.activeStopId = st.id;
+        });
         inp.addEventListener('input', () => {
           d.stopVals[st.id] = inp.value;
           wrongStops.delete(st.id);
           inp.classList.remove('is-error');
           clearFeedback();
+          const oldScene = wrap.querySelector('.u2-train-scene-card');
+          if (oldScene) oldScene.replaceWith(buildTrainSceneSVG());
           syncPrimary();
+        });
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && stepUi.phase === 'ready' && typeof stepUi.onCheck === 'function') {
+            e.preventDefault();
+            stepUi.onCheck();
+          }
         });
         calcRow.append(lbl, inp);
         card.append(calcRow);
@@ -13568,6 +14731,72 @@
       });
 
       wrap.append(track);
+
+      // Auto-scaffolding Level 2: on 2+ errors, offer guided choice chips!
+      if (!locked && isSingleStop && d.wrongCount >= 2 && activeStops[0]) {
+        const st = activeStops[0];
+        if (Array.isArray(st.scaffoldChoices) && st.scaffoldChoices.length) {
+          wrap.append(createU2ScaffoldChoicesCard({
+            label: 'استعن بطريقة التجزئة أعلاه واختر عدد الركاب الصحيح:',
+            choices: st.scaffoldChoices,
+            currentVal: d.stopVals[st.id],
+            onPick: (val) => {
+              d.stopVals[st.id] = String(val);
+              wrongStops.delete(st.id);
+              clearFeedback();
+              draw();
+            }
+          }));
+        }
+      }
+
+      if (!locked && activeStops.length > 0) {
+        const curSid = d.activeStopId || activeStops[0].id;
+        const padToggleRow = document.createElement('div');
+        padToggleRow.className = 'u2-input-mode-bar';
+        padToggleRow.innerHTML = '<span class="u2-bank-label">أدخل عدد الركاب عبر لوحة الأرقام أو الكتابة المباشرة:</span>';
+        const padVis = d.showTrainPad !== false;
+        const tBtn = document.createElement('button');
+        tBtn.type = 'button';
+        tBtn.className = 'u2-lab-preset-btn' + (padVis ? ' is-active' : '');
+        tBtn.textContent = padVis ? 'إخفاء الأرقام' : 'لوحة الأرقام';
+        tBtn.addEventListener('click', () => {
+          d.showTrainPad = !padVis;
+          draw();
+        });
+        padToggleRow.append(tBtn);
+        wrap.append(padToggleRow);
+
+        if (padVis) {
+          wrap.append(createU2TactileNumpad({
+            onDigit: (dg) => {
+              const prev = wrongStops.has(curSid) ? '' : String(d.stopVals[curSid] || '');
+              if (prev.length >= 4) return;
+              d.stopVals[curSid] = prev + dg;
+              wrongStops.delete(curSid);
+              clearFeedback();
+              draw();
+            },
+            onBack: () => {
+              const prev = String(d.stopVals[curSid] || '');
+              d.stopVals[curSid] = prev.slice(0, -1);
+              draw();
+            },
+            onClear: () => {
+              d.stopVals[curSid] = '';
+              draw();
+            },
+            nextLabel: isSingleStop ? null : 'المحطة التالية',
+            onNext: isSingleStop ? null : () => {
+              const idx = activeStops.findIndex(s => s.id === curSid);
+              const nxt = activeStops[(idx + 1) % activeStops.length];
+              if (nxt) d.activeStopId = nxt.id;
+              draw();
+            }
+          }));
+        }
+      }
+
       if (locked) showFeedback('good', cur.explainRight || 'أحسنت!');
       syncPrimary();
     };
@@ -13576,28 +14805,35 @@
 
     stepUi.onCheck = () => {
       wrongStops = new Set();
-      stops.forEach(st => {
+      activeStops.forEach(st => {
         if (l2ParseIntInput(d.stopVals[st.id]) !== st.expected) wrongStops.add(st.id);
       });
       if (wrongStops.size === 0) {
         recordL2StepPass(cur, d);
         draw();
-        showFeedback('good', cur.explainRight || 'ممتاز! أصبح في القطار 514 راكبًا.');
+        showFeedback('good', cur.explainRight || 'ممتاز! إجابة صحيحة.');
         setPrimaryButtonState('correct', l2PassPrimaryLabel());
       } else {
         markL2StepError();
+        d.wrongCount = (d.wrongCount || 0) + 1;
+        wrongStops.forEach(sid => { d.stopSplitOpen[sid] = true; });
+        if (isSingleStop && d.wrongCount === 2) d.showTrainPad = false;
+        d.activeStopId = activeStops.find(st => wrongStops.has(st.id))?.id || activeStops[0]?.id;
         draw();
-        const firstWrong = stops.find(st => wrongStops.has(st.id));
-        const msg = firstWrong
-          ? 'راجع «' + firstWrong.title + '»: ' + firstWrong.formula
-          : (cur.explainWrong || 'راجع الحسابات خطوة بخطوة.');
+        const firstWrong = activeStops.find(st => wrongStops.has(st.id));
+        const msg = d.wrongCount >= 2
+          ? 'لا تقلق! استعن بالتجزئة والخيارات المساعدة أعلاه لتصل إلى عدد الركاب الصحيح.'
+          : (firstWrong
+            ? 'فتحنا لك طريقة التجزئة لـ «' + firstWrong.title + '» أعلاه؛ راجعها وحاول مجددًا.'
+            : (cur.explainWrong || 'راجع الحساب خطوة بخطوة.'));
         showFeedback('bad', msg);
-        setPrimaryButtonState('wrong', stepUi.needsRecharge ? 'اشحن قلوبك للمتابعة' : 'تصحيح الخطوات');
+        setPrimaryButtonState('wrong', stepUi.needsRecharge ? 'اشحن قلوبك للمتابعة' : 'حاول مجددًا');
       }
     };
 
     stepUi.onRetry = () => {
       wrongStops.forEach(id => { d.stopVals[id] = ''; });
+      d.activeStopId = activeStops.find(st => wrongStops.has(st.id))?.id || activeStops[0]?.id;
       wrongStops.clear();
       clearFeedback();
       draw();
@@ -13690,25 +14926,26 @@
         wrap.append(bank);
       }
 
-      // Optional student example note box
-      const noteCard = document.createElement('div');
-      noteCard.className = 'u2-card';
-      const noteLbl = document.createElement('label');
-      noteLbl.htmlFor = 'u2-talk-note';
-      noteLbl.className = 'u2-bank-label';
-      noteLbl.textContent = 'مساحة اختيارية: اكتب مثالاً من عندك أو اشرح بطريقتك (يمكنك أيضًا مشاركته مع المعلم الذكي):';
-      const ta = document.createElement('textarea');
-      ta.id = 'u2-talk-note';
-      ta.className = 'u2-reason-note-area';
-      ta.placeholder = cur.notePlaceholder || '';
-      ta.maxLength = 250;
-      ta.value = d.studentNote || '';
-      ta.addEventListener('input', () => {
-        d.studentNote = ta.value;
-        saveState();
-      });
-      noteCard.append(noteLbl, ta);
-      wrap.append(noteCard);
+      if (!cur.hideNote) {
+        const noteCard = document.createElement('div');
+        noteCard.className = 'u2-card';
+        const noteLbl = document.createElement('label');
+        noteLbl.htmlFor = 'u2-talk-note';
+        noteLbl.className = 'u2-bank-label';
+        noteLbl.textContent = 'مساحة اختيارية: اكتب مثالًا من عندك أو اشرح بطريقتك (يمكنك أيضًا مشاركته مع المعلم الذكي):';
+        const ta = document.createElement('textarea');
+        ta.id = 'u2-talk-note';
+        ta.className = 'u2-reason-note-area';
+        ta.placeholder = cur.notePlaceholder || '';
+        ta.maxLength = 250;
+        ta.value = d.studentNote || '';
+        ta.addEventListener('input', () => {
+          d.studentNote = ta.value;
+          saveState();
+        });
+        noteCard.append(noteLbl, ta);
+        wrap.append(noteCard);
+      }
 
       if (locked) {
         showFeedback('good', cur.explainRight || 'أحسنت!');
@@ -13745,6 +14982,82 @@
       errorSlots.clear();
       clearFeedback();
       draw();
+    };
+  }
+
+  function renderU2L1TalkExampleStep(cur, root) {
+    const d = l2StepData(cur);
+    const wrap = document.createElement('div');
+    wrap.className = 'u2-reason-wrap';
+    root.append(wrap);
+
+    const draw = () => {
+      wrap.replaceChildren();
+
+      if (Array.isArray(cur.starters) && cur.starters.length) {
+        const sCard = document.createElement('div');
+        sCard.className = 'u2-card is-tint';
+        const sLbl = document.createElement('p');
+        sLbl.className = 'u2-bank-label';
+        sLbl.textContent = 'أمثلة جاهزة يمكنك اختيار أحدها باللمس:';
+        sCard.append(sLbl);
+
+        const list = document.createElement('div');
+        list.className = 'u2-talk-starters';
+        cur.starters.forEach((stTxt) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isSel = d.studentNote === stTxt;
+          btn.className = 'u2-talk-starter-btn' + (isSel ? ' is-selected' : '');
+          btn.setAttribute('aria-pressed', String(isSel));
+          btn.innerHTML = '<bdi dir="ltr">' + esc(stTxt) + '</bdi>';
+          btn.addEventListener('click', () => {
+            d.studentNote = stTxt;
+            if (typeof haptic === 'function') haptic(true);
+            saveState();
+            draw();
+          });
+          list.append(btn);
+        });
+        sCard.append(list);
+        wrap.append(sCard);
+      }
+
+      const noteCard = document.createElement('div');
+      noteCard.className = 'u2-card';
+      const noteLbl = document.createElement('label');
+      noteLbl.htmlFor = 'u2-talk-example-note';
+      noteLbl.className = 'u2-bank-label';
+      noteLbl.textContent = 'أو اكتب مثالًا من عندك (اختياري):';
+      const ta = document.createElement('textarea');
+      ta.id = 'u2-talk-example-note';
+      ta.className = 'u2-reason-note-area';
+      ta.setAttribute('dir', 'auto');
+      ta.placeholder = cur.notePlaceholder || '';
+      ta.maxLength = 250;
+      ta.value = d.studentNote || '';
+      ta.addEventListener('input', () => {
+        d.studentNote = ta.value;
+        saveState();
+      });
+      noteCard.append(noteLbl, ta);
+      wrap.append(noteCard);
+
+      setPrimaryButtonState('explanation', l2PassPrimaryLabel());
+    };
+
+    draw();
+
+    stepUi.onNext = () => {
+      if (!isL2StepPassed(cur)) {
+        const rec = l2Record(session?.nodeId);
+        if (rec) {
+          rec.passed.add(session.index);
+          rec.independentSteps.add(cur.key);
+          saveState();
+        }
+      }
+      advanceStep();
     };
   }
 

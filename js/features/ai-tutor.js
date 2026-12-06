@@ -211,12 +211,19 @@
   function fallbackBrowserSpeak(text, btn, myToken) {
     try {
       if ('speechSynthesis' in window) {
+        const spokenText =
+          typeof window.normalizeArabicSpeech === 'function' ? window.normalizeArabicSpeech(text) : text;
+        if (!spokenText) return;
         window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
+        const u = new SpeechSynthesisUtterance(spokenText);
         u.lang = 'ar-SA';
         u.rate = 0.95;
-        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-        const arV = (voices || []).find(v => v.lang && v.lang.toLowerCase().startsWith('ar'));
+        const arV =
+          typeof window.pickArabicVoice === 'function'
+            ? window.pickArabicVoice()
+            : (window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : []).find(
+                (v) => v.lang && /^(?:ar(?:[-_]|$)|ara\b)/i.test(v.lang)
+              );
         if (arV) u.voice = arV;
         if (btn) {
           activeSpeakBtn = btn;
@@ -274,7 +281,9 @@
       stopGeminiAudio();
       return;
     }
-    const clean = stripEmojisClean(String(rawText || '').replace(/\s+/g, ' ').trim());
+    const rawClean = stripEmojisClean(String(rawText || '').replace(/\s+/g, ' ').trim());
+    const clean =
+      typeof window.normalizeArabicSpeech === 'function' ? window.normalizeArabicSpeech(rawClean) : rawClean;
     if (!clean || (typeof state !== 'undefined' && state.muted)) return;
     stopGeminiAudio();
     const myToken = ++ttsRequestToken;
@@ -3241,7 +3250,9 @@
   }
 
   function speakInBrowserVoiceSession(text, sessionToken, onDone) {
-    const clean = stripEmojisClean(String(text || '').replace(/\s+/g, ' ').trim());
+    const rawClean = stripEmojisClean(String(text || '').replace(/\s+/g, ' ').trim());
+    const clean =
+      typeof window.normalizeArabicSpeech === 'function' ? window.normalizeArabicSpeech(rawClean) : rawClean;
     if (!clean || !liveActive || !liveBrowserMode || sessionToken !== liveBrowserToken) {
       if (typeof onDone === 'function') onDone();
       return;
@@ -3255,8 +3266,12 @@
       const u = new SpeechSynthesisUtterance(clean);
       u.lang = 'ar-SA';
       u.rate = 0.95;
-      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      const arV = (voices || []).find(v => v.lang && v.lang.toLowerCase().startsWith('ar'));
+      const arV =
+        typeof window.pickArabicVoice === 'function'
+          ? window.pickArabicVoice()
+          : (window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : []).find(
+              (v) => v.lang && /^(?:ar(?:[-_]|$)|ara\b)/i.test(v.lang)
+            );
       if (arV) u.voice = arV;
       setLiveUiState('speaking', 'المعلم يشرح لك صوتياً الآن…');
       let finished = false;

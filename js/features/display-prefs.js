@@ -36,24 +36,53 @@
   _uvd();
   if(popping)return;
   try{
-   const sess=(typeof L1Runner!=='undefined'&&typeof L1Runner.getSession==='function')?L1Runner.getSession():null;
-   const curLesson=sess?.lesson||state.runnerStep?.lesson||(state.viewMode==='u2_lesson1'?7:(state.viewMode==='lesson5'?5:(state.viewMode==='lesson4'?4:(state.viewMode==='lesson3'?3:(state.viewMode==='lesson2'?2:1)))));
-   const curNode=Number.isInteger(sess?.nodeId)?sess.nodeId:(Number.isInteger(state.runnerStep?.nodeId)?state.runnerStep.nodeId:state.activeNode);
-   if(state.viewMode!=='map'){
+   const reg=typeof G1LessonRegistry!=='undefined'?G1LessonRegistry:null;
+   const g1Entry=reg?reg.findByViewMode(state.viewMode):null;
+   if(g1Entry){
+    const h='#'+g1Entry.viewMode;
+    if(!inStation){history.pushState({g1View:g1Entry.viewMode},'',h);inStation=true;}
+    else history.replaceState({g1View:g1Entry.viewMode},'',h);
+   }else if(state.viewMode!=='map'){
+    const sess=(typeof L1Runner!=='undefined'&&typeof L1Runner.getSession==='function')?L1Runner.getSession():null;
+    const curLesson=sess?.lesson||state.runnerStep?.lesson||(state.viewMode==='u2_lesson1'?7:(state.viewMode==='lesson5'?5:(state.viewMode==='lesson4'?4:(state.viewMode==='lesson3'?3:(state.viewMode==='lesson2'?2:1)))));
+    const curNode=Number.isInteger(sess?.nodeId)?sess.nodeId:(Number.isInteger(state.runnerStep?.nodeId)?state.runnerStep.nodeId:state.activeNode);
     const h=(curLesson>1?'#l'+curLesson+'-station-':'#station-')+curNode;
     if(!inStation){history.pushState({st:curNode,lesson:curLesson},'',h);inStation=true;}
     else history.replaceState({st:curNode,lesson:curLesson},'',h);
    }else{
     inStation=false;
     const mapHash=(state.mapSubView==='lesson2'||state.mapSubView==='lesson3'||state.mapSubView==='lesson4'||state.mapSubView==='lesson5'||state.mapSubView==='u2_lesson1'||state.mapSubView==='u2_sections')?('#'+state.mapSubView):'#map';
-    if(hasSt()||/^#(station-|l[23457]-station-)/.test(location.hash)){
+    const curHashG1=Boolean(reg&&location.hash&&reg.isGrade1ViewMode(location.hash.slice(1)));
+    if(hasSt()||(history.state&&history.state.g1View!==undefined)||curHashG1||/^#(station-|l[23457]-station-)/.test(location.hash)){
      history.replaceState(null,'',mapHash);
     }
    }
   }catch{}
  };
+ function isG1EntryActive(entry){
+  if(!entry||typeof G1LessonRegistry==='undefined')return false;
+  const eng=G1LessonRegistry.getEngine(entry);
+  return Boolean(state.viewMode===entry.viewMode&&eng&&typeof eng.isOpen==='function'&&eng.isOpen());
+ }
  function applyHashRoute(isInit){
   try{
+   const rawHash=(location.hash||'').replace(/^#/,'').trim();
+   if((rawHash==='g1_u0_l5_cars_preview'||rawHash==='l5_cars_preview'||rawHash==='g1_l5_cars_preview')&&typeof G1L5CarsPreview!=='undefined'&&typeof G1L5CarsPreview.open==='function'){
+    if(!G1L5CarsPreview.isOpen()){
+     G1L5CarsPreview.open({fromUserGesture:false});
+    }
+    inStation=true;
+    return true;
+   }
+   const regHash=typeof G1LessonRegistry!=='undefined'?G1LessonRegistry:null;
+   const g1HashEntry=rawHash&&regHash?(regHash.findByViewMode(rawHash)||regHash.findByRoute(rawHash)):null;
+   if(g1HashEntry){
+    if(!isG1EntryActive(g1HashEntry)&&typeof openGrade1Lesson==='function'){
+     openGrade1Lesson(g1HashEntry,{fromUserGesture:false});
+    }
+    inStation=true;
+    return true;
+   }
    const lm=location.hash.match(/^#(lesson([1-5])|u2_lesson1|u2_sections|map)$/);
    const m=location.hash.match(/^#station-(\d+)/);
    if(lm){
@@ -66,7 +95,7 @@
      }
      return true;
     }
-    if(lm[1]==='map'&&isInit){
+    if(lm[1]==='map'){
      return false;
     }
     const n=lm[2]?+lm[2]:null;
@@ -87,7 +116,14 @@
  window.addEventListener('popstate',e=>{
   popping=true;
   try{
-   if(e.state&&e.state.st!==undefined){
+   const regPop=typeof G1LessonRegistry!=='undefined'?G1LessonRegistry:null;
+   const g1PopEntry=e.state&&e.state.g1View&&regPop?regPop.get(e.state.g1View):null;
+   if(e.state&&e.state.g1View&&typeof openGrade1Lesson==='function'){
+    if(!g1PopEntry||!isG1EntryActive(g1PopEntry)){
+     openGrade1Lesson(e.state.g1View,{fromUserGesture:false});
+    }
+    inStation=true;
+   }else if(e.state&&e.state.st!==undefined){
     const l=e.state.lesson||1;
     if(l===7&&typeof L1Runner!=='undefined'&&L1Runner.openU2L1Node){L1Runner.openU2L1Node(e.state.st,{preserveProgress:true});inStation=true;}
     else if(l===5&&typeof L1Runner!=='undefined'&&L1Runner.openLesson5Node){L1Runner.openLesson5Node(e.state.st,{preserveProgress:true});inStation=true;}
@@ -101,7 +137,15 @@
   }catch{}
   popping=false;
  });
- window.addEventListener('hashchange',()=>{popping=true;applyHashRoute(false);popping=false;});
+ window.addEventListener('hashchange',()=>{
+  popping=true;
+  const regHc=typeof G1LessonRegistry!=='undefined'?G1LessonRegistry:null;
+  const isG1OpenView=Boolean((regHc&&regHc.isGrade1ViewMode(state.viewMode))||state.viewMode==='g1_l5_cars_preview');
+  if(!applyHashRoute(false)&&(location.hash==='#map'||(location.hash===''&&isG1OpenView))&&state.viewMode!=='map'&&typeof showDuolingoMap==='function'){
+   showDuolingoMap();inStation=false;
+  }
+  popping=false;
+ });
  if(!applyHashRoute(true)){
   try{
    if(_uvd!==undefined)updateViewDom();
@@ -122,14 +166,16 @@
   t=(t||'').replace(/\s+/g,' ').trim();if(!t)return;
   if(state.muted){guide('الصوت مكتوم الآن. اضغط زر الصوت في أعلى الصفحة لتشغيله.',3500);return;}
   stopSpeech();
+  const spoken=typeof window.normalizeArabicSpeech==='function'?window.normalizeArabicSpeech(t):t;
+  if(!spoken)return;
   if(window.speakWithGeminiFirst){
-   window.speakWithGeminiFirst(t);
+   window.speakWithGeminiFirst(spoken);
    return;
   }
   if(!('speechSynthesis' in window)){guide('متصفحك لا يدعم القراءة الصوتية. اقرأ النص أمامك.',3500);return;}
   try{
-   const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.9;
-   const v=(speechSynthesis.getVoices()||[]).find(x=>x.lang&&x.lang.toLowerCase().startsWith('ar'));if(v)u.voice=v;
+   const u=new SpeechSynthesisUtterance(spoken);u.lang='ar-SA';u.rate=.9;
+   const v=typeof window.pickArabicVoice==='function'?window.pickArabicVoice():(speechSynthesis.getVoices()||[]).find(x=>x.lang&&/^(?:ar(?:[-_]|$)|ara\b)/i.test(x.lang));if(v)u.voice=v;
    speechSynthesis.speak(u);
   }catch{}
  }

@@ -1353,10 +1353,23 @@ function updateViewDom(){
  if($('l4-open-lab-btn')) $('l4-open-lab-btn').hidden = !(state.viewMode === 'lesson4' || (state.viewMode === 'map' && state.mapSubView === 'lesson4'));
  if($('l5-open-lab-btn')) $('l5-open-lab-btn').hidden = !(state.viewMode === 'lesson5' || (state.viewMode === 'map' && state.mapSubView === 'lesson5'));
  if($('u2l1-open-lab-btn')) $('u2l1-open-lab-btn').hidden = !(state.viewMode === 'u2_lesson1' || (state.viewMode === 'map' && state.mapSubView === 'u2_lesson1'));
- if($('station-topbar'))$('station-topbar').hidden=(state.viewMode==='map'||state.viewMode==='exit_ticket'||state.viewMode==='lesson2'||state.viewMode==='lesson3'||state.viewMode==='lesson4'||state.viewMode==='lesson5'||state.viewMode==='u2_lesson1'||state.viewMode==='unit1_exam');
+ const reg=typeof G1LessonRegistry!=='undefined'?G1LessonRegistry:null;
+ const isG1View=reg?reg.isGrade1ViewMode(state.viewMode):(state.viewMode==='g1_lesson'||state.viewMode==='g1_lesson2'||state.viewMode==='g1_lesson3');
+ const isG1PreviewView = state.viewMode === 'g1_l5_cars_preview';
+ if($('station-topbar'))$('station-topbar').hidden=(state.viewMode==='map'||isG1View||isG1PreviewView||state.viewMode==='exit_ticket'||state.viewMode==='lesson2'||state.viewMode==='lesson3'||state.viewMode==='lesson4'||state.viewMode==='lesson5'||state.viewMode==='u2_lesson1'||state.viewMode==='unit1_exam');
  if($('exit-ticket-view'))$('exit-ticket-view').hidden=state.viewMode!=='exit_ticket';
  if($('unit1-exam-view'))$('unit1-exam-view').hidden=state.viewMode!=='unit1_exam';
-
+ if($('g1-l5-cars-preview-view'))$('g1-l5-cars-preview-view').hidden=!isG1PreviewView;
+ if(reg){
+  reg.list().forEach(entry=>{
+   const host=entry.hostId?$(entry.hostId):null;
+   if(host)host.hidden=state.viewMode!==entry.viewMode;
+  });
+ }else{
+  if($('g1-position-view'))$('g1-position-view').hidden=state.viewMode!=='g1_lesson';
+  if($('g1-numbers123-view'))$('g1-numbers123-view').hidden=state.viewMode!=='g1_lesson2';
+  if($('g1-numbers45-view'))$('g1-numbers45-view').hidden=state.viewMode!=='g1_lesson3';
+ }
 
  if($('duolingo-map'))$('duolingo-map').hidden=state.viewMode!=='map';
  if($('duo-jump-current')&&state.viewMode!=='map')$('duo-jump-current').hidden=true;

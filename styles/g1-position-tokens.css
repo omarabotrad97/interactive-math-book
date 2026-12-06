@@ -1,0 +1,679 @@
+/* ==========================================================================
+   Design Tokens — Grade 1 Unit 0 Lesson 1: الموقع والاتجاه (Storybook Warm)
+   Single source of truth for colors, typography, spacing, radii & motion.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Typography */
+  --g1-font-body: 'Book Arabic', Tahoma, sans-serif;
+  --g1-font-display: 'Book Head', 'Book Arabic', Tahoma, sans-serif;
+  --g1-font-num: 'Segoe UI', Tahoma, sans-serif;
+
+  /* Warm Morning Storybook Surfaces */
+  --g1-canvas: #faf6ee;
+  --g1-canvas-warm: #f3ecde;
+  --g1-surface: #fffdf8;
+  --g1-surface-soft: #f6f0e4;
+  --g1-surface-hover: #efe6d5;
+  --g1-surface-active: #e6dac3;
+
+  /* Crisp Borders (Full Hairline Only — Never One-Sided Accent Bars) */
+  --g1-border-subtle: #e4dac8;
+  --g1-border-strong: #c9bca5;
+  --g1-border-stage: #d9ceb9;
+
+  /* High-Contrast Ink Hierarchy (Off-Black Tinted Espresso-Forest) */
+  --g1-ink: #1f2d24;
+  --g1-ink-muted: #4b5d52;
+  --g1-ink-on-primary: #fffdf8;
+
+  /* Semantic Action: Primary Emerald (Duolingo Tactile) */
+  --g1-primary: #1b734c;
+  --g1-primary-hover: #145c3c;
+  --g1-primary-active: #0f472e;
+  --g1-primary-depth: #104a30;
+  --g1-primary-wash: #e6f6ec;
+  --g1-primary-border: #78bd96;
+
+  /* Semantic Concept Keyword Highlight (Warm Honey) */
+  --g1-keyword-bg: #fdf0c8;
+  --g1-keyword-ink: #6b4200;
+  --g1-keyword-border: #dfbc62;
+
+  /* Semantic Feedback: Calm Hint (Warm Sunlit Amber) */
+  --g1-hint-bg: #fef6e0;
+  --g1-hint-ink: #5e3b00;
+  --g1-hint-border: #dcb963;
+  --g1-hint-glow: #f5b935;
+
+  /* Semantic Feedback: Success (Fresh Botanical Green) */
+  --g1-success-bg: #e6f6ec;
+  --g1-success-ink: #124c33;
+  --g1-success-border: #78bd96;
+  --g1-success-glow: #38a86b;
+
+  /* Semantic Feedback: Error / Invalid Input Reserve */
+  --g1-error-bg: #fdece9;
+  --g1-error-ink: #7d231d;
+  --g1-error-border: #df968f;
+
+  /* Focus Ring (WCAG AA High Visibility) */
+  --g1-focus: #0e6b58;
+  --g1-focus-halo: rgba(14, 107, 88, 0.24);
+
+  /* Progress Track */
+  --g1-track-bg: #e6dfd0;
+  --g1-track-fill: #248a5b;
+  --g1-track-shine: #58b887;
+
+  /* Cartoon Illustration Palette (Reusable Across All Lesson Slides) */
+  --g1-art-sky-top: #def2fa;
+  --g1-art-sky-mid: #edf8fc;
+  --g1-art-sky-bot: #f6fbf1;
+  --g1-art-sun-halo: #fff7d4;
+  --g1-art-sun-core: #fff1b5;
+  --g1-art-cloud: #ffffff;
+  --g1-art-hill-far: #d2e8c0;
+  --g1-art-hill-near: #b8dc9e;
+  --g1-art-grass-top: #86c45f;
+  --g1-art-grass-bot: #6dae4a;
+  --g1-art-grass-tuft: #5d9b3c;
+  --g1-art-shadow: rgba(45, 72, 34, 0.22);
+
+  /* Tree Palette */
+  --g1-art-bark: #8e5630;
+  --g1-art-bark-light: #a86c40;
+  --g1-art-bark-dark: #683c1e;
+  --g1-art-branch-top: #b67a4c;
+  --g1-art-leaf-dark: #3f8f3b;
+  --g1-art-leaf-mid: #56ad4c;
+  --g1-art-leaf-light: #76c563;
+  --g1-art-leaf-highlight: #97d97e;
+
+  /* Monkey Character Palette (Consistent Across Slides) */
+  --g1-monkey-fur: #9c5b34;
+  --g1-monkey-fur-dark: #7a4222;
+  --g1-monkey-fur-light: #b67146;
+  --g1-monkey-cream: #f5d6b2;
+  --g1-monkey-cream-shade: #e7be93;
+  --g1-monkey-cheek: #ee9787;
+  --g1-monkey-eye: #231610;
+  --g1-monkey-eye-shine: #ffffff;
+  --g1-monkey-nose: #5e331b;
+  --g1-monkey-mouth: #6b2b1d;
+  --g1-monkey-tongue: #e26d6d;
+  --g1-monkey-outline: #5a3118;
+
+  /* Storybook Bird & 3D Blue Box Palette (Reusable Across Bird/Box Slides) */
+  --g1-bird-body: #d96b2b;
+  --g1-bird-body-dark: #b34d18;
+  --g1-bird-body-light: #ef8a48;
+  --g1-bird-belly: #fbe3c4;
+  --g1-bird-eye-ring: #fffaf0;
+  --g1-bird-beak: #f4a524;
+  --g1-bird-beak-dark: #c97c10;
+  --g1-bird-outline: #6c2f10;
+  --g1-bird-cheek: #f19684;
+
+  --g1-box-top: #9bc5f8;
+  --g1-box-front: #689ef0;
+  --g1-box-side: #4d80d6;
+  --g1-box-rim: #c4dffc;
+  --g1-box-outline: #335ca3;
+
+  --g1-patio-top: #ede6d4;
+  --g1-patio-bot: #ddd3ba;
+  --g1-patio-line: #cfc3a5;
+
+  /* Directional Arrows & Meadow Footpath Palette (Right / Left Slides) */
+  --g1-arrow-fill: #ef8a24;
+  --g1-arrow-fill-light: #fba848;
+  --g1-arrow-stroke: #9c4c08;
+  --g1-arrow-pad-bg: #fffdf5;
+  --g1-arrow-pad-border: #d9c59e;
+  --g1-path-base: #ebdcb9;
+  --g1-path-edge: #ccb68c;
+  --g1-stone-fill: #f7f0e1;
+  --g1-stone-stroke: #c4b08b;
+  --g1-drop-ring: #b79c6d;
+  --g1-drop-fill: rgba(255, 250, 232, 0.56);
+  --g1-drop-hover-ring: #4d80d6;
+  --g1-drop-hover-fill: rgba(155, 197, 248, 0.36);
+
+  /* Cozy Room, Wooden Table & Storybook Animals Palette (Check Understanding Slides 7-10) */
+  --g1-room-wall-top: #f7f3e8;
+  --g1-room-wall-bot: #efe7d5;
+  --g1-room-sunbeam: rgba(255, 249, 224, 0.65);
+  --g1-room-trim: #d9cbb1;
+  --g1-room-floor-top: #e8d9be;
+  --g1-room-floor-bot: #dcc9a8;
+  --g1-room-rug: #f5eedf;
+  --g1-room-rug-border: #d7c7a9;
+
+  --g1-table-top: #c88746;
+  --g1-table-top-light: #da9c5a;
+  --g1-table-front: #a3652c;
+  --g1-table-leg: #925824;
+  --g1-table-leg-back: #774418;
+  --g1-table-outline: #5a3110;
+  --g1-table-under-shadow: rgba(65, 42, 18, 0.16);
+
+  --g1-cat-fur: #eb8a38;
+  --g1-cat-fur-light: #f8b366;
+  --g1-cat-fur-deep: #d26c20;
+  --g1-cat-stripe: #b95314;
+  --g1-cat-cream: #fff1dc;
+  --g1-cat-ear-inner: #f5a49b;
+  --g1-cat-iris: #4d9a57;
+  --g1-cat-nose: #e2787d;
+  --g1-cat-cheek: #f39689;
+  --g1-cat-collar: #2b8a78;
+  --g1-cat-collar-dark: #195c4f;
+  --g1-cat-bell: #f6c445;
+  --g1-cat-bell-shine: #fff3b0;
+  --g1-cat-outline: #642e0e;
+
+  --g1-rooster-red: #d94136;
+  --g1-rooster-red-light: #f06a5c;
+  --g1-rooster-red-dark: #9c241b;
+  --g1-rooster-gold: #ee9e2b;
+  --g1-rooster-gold-light: #fbd068;
+  --g1-rooster-teal: #217a6b;
+  --g1-rooster-teal-light: #38a390;
+  --g1-rooster-teal-dark: #134c43;
+  --g1-rooster-cream: #fff4df;
+  --g1-rooster-beak: #f4a524;
+  --g1-rooster-outline: #552812;
+
+  --g1-rabbit-fur: #c88d58;
+  --g1-rabbit-fur-light: #e3b282;
+  --g1-rabbit-fur-deep: #9e6839;
+  --g1-rabbit-cream: #fff8ee;
+  --g1-rabbit-tail: #ffffff;
+  --g1-rabbit-ear-inner: #f5b3b1;
+  --g1-rabbit-nose: #e47d86;
+  --g1-rabbit-outline: #5c361a;
+
+  --g1-chick-body-light: #fff08a;
+  --g1-chick-body: #fbd148;
+  --g1-chick-body-deep: #e6a822;
+  --g1-chick-belly: #fff9d2;
+  --g1-chick-beak: #ef8224;
+  --g1-chick-outline: #6c4312;
+
+  /* Flower-Path Garden Grid Palette (Solve the Problem #5, p. 9 — Slides 11-13) */
+  --g1-maze-lawn-top: #9bd05c;
+  --g1-maze-lawn-bot: #7eb844;
+  --g1-maze-lawn-patch: rgba(255, 250, 214, 0.22);
+  --g1-maze-board-bg: #88be4d;
+  --g1-maze-board-border: #5a8c2e;
+  --g1-tile-fill: #f7f4eb;
+  --g1-tile-stroke: #8da56c;
+  --g1-tile-done-fill: #dff3e6;
+  --g1-tile-done-stroke: #38a86b;
+  --g1-tile-shadow: rgba(45, 76, 22, 0.22);
+  --g1-bush-fill: #2f9642;
+  --g1-bush-light: #4db85c;
+  --g1-bush-dark: #1d662b;
+  --g1-bush-berry: #e24a3b;
+  --g1-flower-petal: #ec5a8e;
+  --g1-flower-petal-light: #f98db3;
+  --g1-flower-stroke: #9e2956;
+  --g1-flower-center: #f9c835;
+  --g1-footprint-fill: #6a8a58;
+
+  /* Home Movement Activity Room Palette (Slide 16, p. 9) */
+  --g1-home-floor-top: #f7ebd4;
+  --g1-home-floor-bot: #eedbb8;
+  --g1-home-floor-grain: #e2caa0;
+  --g1-home-mat-fill: #dff3e6;
+  --g1-home-mat-ring: #2d8a5e;
+  --g1-home-pad-fill: #fbf8f1;
+  --g1-home-pad-stroke: #c7b596;
+  --g1-home-star-off: #e7decb;
+  --g1-home-star-stroke: #baa783;
+
+  /* Spacing Scale */
+  --g1-space-1: 4px;
+  --g1-space-2: 8px;
+  --g1-space-3: 12px;
+  --g1-space-4: 16px;
+  --g1-space-5: 20px;
+  --g1-space-6: 24px;
+  --g1-space-8: 32px;
+
+  /* Type Scale (Mobile-First Fluid & Classroom Legible) */
+  --g1-text-xs: 0.8125rem;
+  --g1-text-sm: 0.9375rem;
+  --g1-text-base: 1.0625rem;
+  --g1-text-lg: clamp(1.125rem, 3.2vw, 1.375rem);
+  --g1-text-prompt: clamp(1.45rem, 4.6vw, 2.35rem);
+  --g1-text-prompt-wide: clamp(1.85rem, 2.8vw, 2.55rem);
+  --g1-text-feedback: clamp(1.0625rem, 3.1vw, 1.4rem);
+  --g1-text-btn: clamp(1.02rem, 2.6vw, 1.2rem);
+  --g1-text-choice: clamp(1.125rem, 3.4vw, 1.45rem);
+
+  /* Radii (Varied Intentionally by Component Scale) */
+  --g1-radius-mark: 10px;
+  --g1-radius-btn: 15px;
+  --g1-radius-card: 18px;
+  --g1-radius-stage: 24px;
+  --g1-radius-pill: 999px;
+
+  /* Borders & Tactile Depths */
+  --g1-border-thin: 1.5px;
+  --g1-border-med: 2px;
+  --g1-border-focus: 3px;
+  --g1-depth-sm: 3px;
+  --g1-depth-md: 4px;
+
+  /* Touch Targets & Layout Dimensions */
+  --g1-touch-min: 44px;
+  --g1-touch-child: 48px;
+  --g1-track-h: 11px;
+  --g1-dock-min-h: 108px;
+  --g1-dock-min-h-wide: 88px;
+  --g1-shell-max-w: 1040px;
+  --g1-icon-sm: 20px;
+  --g1-icon-md: 24px;
+
+  /* Subtle Warm Shadows (Tinted Ink, Varied by Elevation) */
+  --g1-shadow-stage: 0 8px 26px rgba(31, 45, 36, 0.08);
+  --g1-shadow-card: 0 3px 10px rgba(31, 45, 36, 0.06);
+  --g1-shadow-btn-primary: 0 4px 0 var(--g1-primary-depth);
+  --g1-shadow-btn-primary-active: 0 1px 0 var(--g1-primary-depth);
+  --g1-shadow-btn-soft: 0 2px 0 var(--g1-border-strong);
+
+  /* Motion Timing, Curves & Pedagogical Choreography Offsets */
+  --g1-dur-instant: 1ms;
+  --g1-dur-fast: 160ms;
+  --g1-dur-base: 260ms;
+  --g1-dur-pop: 360ms;
+  --g1-dur-nudge: 560ms;
+  --g1-dur-intro: 1180ms;
+  --g1-dur-bird-intro: 1280ms;
+  --g1-dur-wave: 1320ms;
+  --g1-dur-walk: 1120ms;
+  --g1-dur-glow: 1200ms;
+  --g1-dur-pulse: 1350ms;
+  --g1-dur-grab-sway: 680ms;
+  --g1-dur-grab-kick: 360ms;
+  --g1-dur-grab-tail: 400ms;
+  --g1-dur-land: 460ms;
+  --g1-delay-stagger-1: 80ms;
+  --g1-delay-stagger-2: 150ms;
+  --g1-delay-stagger-3: 220ms;
+
+  --g1-enter-y: 8px;
+  --g1-bounce-y: -9px;
+  --g1-bounce-y-sm: -5px;
+  --g1-grab-lift: -22px;
+  --g1-grab-hover-y: -4px;
+  --g1-land-hop-y: -8px;
+  --g1-wiggle-x: 4px;
+  --g1-wiggle-x-neg: -4px;
+  --g1-wiggle-x-sm: 2px;
+  --g1-wiggle-x-sm-neg: -2px;
+  --g1-paw-lift: -10px;
+  --g1-cat-hop-y: -14px;
+  --g1-cat-hop-y-sm: -8px;
+  --g1-rooster-crow-y: -12px;
+  --g1-rooster-crow-y-sm: -6px;
+  --g1-rabbit-hop-y: -18px;
+  --g1-rabbit-hop-y-sm: -10px;
+  --g1-nose-twitch-y: -1.5px;
+  --g1-chick-hop-y: -10px;
+  --g1-chick-hop-y-sm: -5px;
+  --g1-peek-y-high: -18px;
+  --g1-peek-y-rest: -12px;
+  --g1-peek-y-dip: -6px;
+  --g1-spark-drift: -10px;
+  --g1-walk-r-1: 24px;
+  --g1-walk-r-2: 46px;
+  --g1-walk-r-3: 70px;
+  --g1-walk-r-4: 92px;
+  --g1-walk-r-5: 116px;
+  --g1-walk-r-end: 136px;
+  --g1-walk-l-1: -24px;
+  --g1-walk-l-2: -46px;
+  --g1-walk-l-3: -70px;
+  --g1-walk-l-4: -92px;
+  --g1-walk-l-5: -116px;
+  --g1-walk-l-end: -136px;
+  --g1-walk-hop: -10px;
+  --g1-walk-hop-sm: -7px;
+  --g1-hop-x-start: 94px;
+  --g1-hop-x-mid-1: 68px;
+  --g1-hop-x-land-1: 46px;
+  --g1-hop-x-mid-2: 22px;
+  --g1-hop-x-start-neg: -94px;
+  --g1-hop-x-mid-1-neg: -68px;
+  --g1-hop-x-land-1-neg: -46px;
+  --g1-hop-x-mid-2-neg: -22px;
+  --g1-hop-y-peak: -18px;
+  --g1-hop-y-peak-2: -14px;
+  --g1-flower-bloom-x: 11px;
+  --g1-flower-bloom-y: 2px;
+  --g1-dash-sweep: 260;
+
+  --g1-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --g1-ease-spring: cubic-bezier(0.34, 1.48, 0.64, 1);
+  --g1-ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ========================================================================
+     Grade 1 Unit 0 Lesson 2 Tokens (الأعداد: 1، 2، 3)
+     Shared Storybook Warm source of truth — zero hardcoded colors/px in CSS
+     ======================================================================== */
+  --g1n-butterfly-yellow: #f5c831;
+  --g1n-butterfly-yellow-hi: #fff0a8;
+  --g1n-butterfly-yellow-deep: #d6960c;
+  --g1n-butterfly-yellow-ink: #6a4400;
+  --g1n-butterfly-blue: #3f93e6;
+  --g1n-butterfly-blue-hi: #b8e0ff;
+  --g1n-butterfly-blue-deep: #1e62ab;
+  --g1n-butterfly-blue-ink: #114378;
+  --g1n-butterfly-red: #e5493a;
+  --g1n-butterfly-red-hi: #ffc0b8;
+  --g1n-butterfly-red-deep: #ad261b;
+  --g1n-butterfly-red-ink: #7d1a12;
+  --g1n-butterfly-body: #3d2b22;
+  --g1n-butterfly-cheek: #f5928c;
+  --g1n-shadow-bf: rgba(31, 45, 36, 0.16);
+
+  --g1n-daisy-petal: #fffdf8;
+  --g1n-daisy-petal-back: #f2ecdc;
+  --g1n-daisy-stroke: #c6beab;
+  --g1n-daisy-center: #f5ba2e;
+  --g1n-daisy-center-hi: #ffe680;
+  --g1n-daisy-center-deep: #c9860d;
+  --g1n-daisy-halo: rgba(27, 115, 76, 0.22);
+  --g1n-daisy-leaf-vein: #5aa36d;
+  --g1n-meadow-mini-petal: rgba(255, 253, 246, 0.9);
+
+  --g1n-shell-red: #ea6c52;
+  --g1n-shell-red-light: #f9a58f;
+  --g1n-shell-red-deep: #a53421;
+  --g1n-shell-orange: #f4a431;
+  --g1n-shell-orange-light: #fdd076;
+  --g1n-shell-orange-deep: #b8670e;
+  --g1n-shell-blue: #3e93db;
+  --g1n-shell-blue-light: #89c8f9;
+  --g1n-shell-blue-deep: #1c5b94;
+  --g1n-cord: #b8844c;
+  --g1n-cord-dark: #7d5226;
+  --g1n-hole-rim: #fff5e4;
+  --g1n-hole-inner: #402614;
+  --g1n-spark-gold: #ffd44d;
+
+  --g1n-ant-body: #a85c2d;
+  --g1n-ant-light: #cc7d48;
+  --g1n-ant-belly: #e69e66;
+  --g1n-ant-stripe: #7d3c16;
+  --g1n-ant-deep: #6b3414;
+  --g1n-mega-blue: #3b88d6;
+  --g1n-mega-hi: #7ec2ff;
+  --g1n-mega-rim: #dbeeff;
+  --g1n-mega-dark: #1d4f85;
+
+  --g1n-pigeon-body: #8b9eb2;
+  --g1n-pigeon-light: #b8c7d6;
+  --g1n-pigeon-hi: #d4e0eb;
+  --g1n-pigeon-neck: #4d8f88;
+  --g1n-pigeon-irid: #9a6fb0;
+  --g1n-pigeon-cere: #e8ddd0;
+  --g1n-pigeon-feet: #d46b72;
+  --g1n-pigeon-feet-dark: #943d44;
+  --g1n-pigeon-deep: #55687a;
+  --g1n-sparrow-body: #a9754d;
+  --g1n-sparrow-light: #d3a77d;
+  --g1n-sparrow-belly: #f5e6d2;
+  --g1n-sparrow-cap: #7c4928;
+  --g1n-sparrow-deep: #6d4628;
+  --g1n-duck-head: #247c4f;
+  --g1n-duck-head-hi: #3ea871;
+  --g1n-duck-collar: #ffffff;
+  --g1n-duck-body: #9e7550;
+  --g1n-duck-chest: #7e4b2c;
+  --g1n-duck-light: #cbb092;
+  --g1n-duck-speculum: #1e88b8;
+  --g1n-duck-bill-hi: #ffd159;
+  --g1n-duck-deep: #5e3e24;
+  --g1n-bird-blush: #f49a96;
+  --g1n-house-wall: #f4dfba;
+  --g1n-house-interior: #ead4aa;
+  --g1n-house-interior-deep: #d6b681;
+  --g1n-house-perch: #9d6d3b;
+  --g1n-house-straw: #f3c85c;
+  --g1n-house-straw-deep: #c99622;
+  --g1n-house-roof: #c95d3d;
+  --g1n-house-roof-deep: #8b351d;
+  --g1n-house-door: #6d4727;
+
+  --g1n-guide-line: #8f9ba3;
+  --g1n-guide-mid: #d65b5b;
+  --g1n-guide-track: #ced7de;
+  --g1n-guide-arrow: #1e73be;
+  --g1n-guide-dot: #1b734c;
+  --g1n-ink-stroke: #1b5e42;
+  --g1n-ink-model: rgba(30, 115, 190, 0.36);
+  --g1n-firefly: #f5b935;
+  --g1n-firefly-halo: rgba(245, 185, 53, 0.34);
+
+  --g1n-table-head-bg: #fae588;
+  --g1n-table-head-border: #d4b23c;
+  --g1n-table-cell-bg: #fffdf4;
+  --g1n-table-active-bg: #eef8f2;
+
+  --g1n-tray-wood: #d7a66a;
+  --g1n-tray-inner: #f7ead1;
+  --g1n-tray-border: #9a6933;
+  --g1n-basket-wicker: #c98d4b;
+  --g1n-basket-wicker-hi: #e7b575;
+  --g1n-basket-wicker-deep: #8a521f;
+  --g1n-basket-rim: #b37536;
+  --g1n-basket-inside: #613917;
+  --g1n-basket-inside-deep: #41240c;
+  --g1n-basket-handle: #9b612a;
+  --g1n-shelf-bg: #f6e7cb;
+  --g1n-shelf-edge: #c4965b;
+  --g1n-shelf-slot: rgba(155, 105, 51, 0.16);
+  --g1n-spoon-metal: #cfd8df;
+  --g1n-spoon-shine: #f4f8fa;
+  --g1n-spoon-edge: #6b7d8b;
+  --g1n-spoon-deep: #9eb0bd;
+  --g1n-tray-cloth: #fbf4e4;
+  --g1n-tray-hem: #d2b687;
+
+  --g1n-stamp-apple: #df4b3e;
+  --g1n-stamp-apple-deep: #9c241b;
+  --g1n-stamp-star: #f3b522;
+  --g1n-stamp-star-deep: #b37807;
+
+  /* Lesson 2 Layout & Typography Tokens */
+  --g1n-text-num-card: clamp(1.7rem, 5.4vw, 2.35rem);
+  --g1n-text-word-big: clamp(1.35rem, 4.2vw, 1.95rem);
+  --g1n-text-step: 0.875rem;
+  --g1n-card-min-h: 58px;
+  --g1n-card-min-w: 68px;
+  --g1n-card-max-w: 112px;
+  --g1n-tracer-size: clamp(148px, 34dvh, 236px);
+  --g1n-tracer-size-wide: 264px;
+  --g1n-ant-size: clamp(74px, 18vw, 118px);
+  --g1n-flashcard-svg: clamp(72px, 15dvh, 108px);
+  --g1n-stage-pad: 10px;
+  --g1n-stage-gap: 8px;
+  --g1n-dot-size: 10px;
+  --g1n-dot-active-w: 24px;
+  --g1n-swatch-size: 20px;
+  --g1n-track-min-w: 8px;
+  --g1n-micro-gap: 3px;
+  --g1n-pill-pad-y: 3px;
+  --g1n-dock-min-h: 92px;
+  --g1n-primary-cta-h: 48px;
+  --g1n-primary-cta-max-w: 360px;
+  --g1n-table-max-w: 520px;
+  --g1n-tray-min-h: clamp(74px, 20dvh, 168px);
+  --g1n-full-body-min-h: clamp(68px, 16dvh, 112px);
+  --g1n-stamp-size: 46px;
+  --g1n-scene-pill-bg: rgba(255, 253, 248, 0.94);
+  --g1n-scene-overlay-shadow: 0 2px 10px rgba(31, 45, 36, 0.12);
+  --g1n-dur-flutter: 1500ms;
+  --g1n-dur-flap: 420ms;
+  --g1n-dur-flap-fast: 210ms;
+  --g1n-dur-flap-rest: 2400ms;
+  --g1n-dur-bf-float: 2800ms;
+  --g1n-dur-flower-sway: 4400ms;
+  --g1n-dur-flower-pop: 480ms;
+  --g1n-dur-pierce: 440ms;
+  --g1n-dur-shell-pop: 420ms;
+  --g1n-dur-cloud-drift: 16000ms;
+  --g1n-delay-bf-1: 0ms;
+  --g1n-delay-bf-2: -620ms;
+  --g1n-delay-bf-3: -1240ms;
+  --g1n-delay-bf-4: -380ms;
+  --g1n-delay-bf-5: -980ms;
+  --g1n-delay-bf-6: -1620ms;
+  --g1n-delay-fl-1: 0ms;
+  --g1n-delay-fl-2: -1350ms;
+  --g1n-delay-fl-3: -2700ms;
+  --g1n-float-y: -2.5px;
+  --g1n-float-y-down: 1.5px;
+  --g1n-dur-bird-bob: 2100ms;
+  --g1n-dur-bird-head: 2800ms;
+  --g1n-dur-bird-wing: 2000ms;
+  --g1n-dur-bird-fly: 185ms;
+  --g1n-dur-bird-land: 440ms;
+  --g1n-dur-bird-rest: 3000ms;
+  --g1n-bird-hop-y: -2.4px;
+  --g1n-bird-hop-hi: -5.5px;
+  --g1n-dur-chick-hop: 1650ms;
+  --g1n-dur-chick-wing: 1350ms;
+  --g1n-chick-hop-y: -4px;
+  --g1n-dur-pigeon-strut: 1950ms;
+  --g1n-dur-duck-waddle: 1800ms;
+  --g1n-dur-duck-tail: 1200ms;
+  --g1n-dur-blink: 4400ms;
+  --g1n-dur-ant-bob: 2300ms;
+  --g1n-dur-ant-antenna: 1950ms;
+  --g1n-dur-ant-wave: 1800ms;
+  --g1n-dur-ant-wave-fast: 950ms;
+  --g1n-ant-bob-y: -2px;
+  --g1n-delay-bird-1: 0ms;
+  --g1n-delay-bird-2: -680ms;
+  --g1n-delay-bird-3: -1360ms;
+  --g1n-dur-fly: 520ms;
+  --g1n-dur-firefly: 2100ms;
+
+  /* Lesson 3: الأعداد 4 و 5 (Meadow Flowers, Ceramic Vase, Cars, Bears, Fruits, Notebook Sheets) */
+  --g1n3-fl-yellow-petal: #ffd43b;
+  --g1n3-fl-yellow-hi: #fff2a8;
+  --g1n3-fl-yellow-deep: #d48c09;
+  --g1n3-fl-yellow-core: #b96008;
+  --g1n3-fl-red-petal: #ee483d;
+  --g1n3-fl-red-hi: #ff9c94;
+  --g1n3-fl-red-deep: #9f1f19;
+  --g1n3-fl-red-core: #4a1c17;
+  --g1n3-fl-red-dot: #ffd66b;
+  --g1n3-vase-body: #6ab5cf;
+  --g1n3-vase-hi: #b9e4f2;
+  --g1n3-vase-deep: #397b96;
+  --g1n3-vase-rim: #eaf6fb;
+  --g1n3-vase-band: #f4b740;
+  --g1n3-vase-water: rgba(142, 214, 240, 0.42);
+  --g1n3-vase-halo: rgba(27, 115, 76, 0.24);
+
+  --g1n3-car-red: #df3b35;
+  --g1n3-car-red-hi: #ff8e88;
+  --g1n3-car-red-deep: #961916;
+  --g1n3-car-yellow: #f4bd28;
+  --g1n3-car-yellow-hi: #ffe68e;
+  --g1n3-car-yellow-deep: #b37806;
+  --g1n3-car-blue: #2e78cb;
+  --g1n3-car-blue-hi: #80bcfa;
+  --g1n3-car-blue-deep: #174986;
+  --g1n3-car-orange: #f08328;
+  --g1n3-car-orange-hi: #ffc27b;
+  --g1n3-car-orange-deep: #aa4c0b;
+  --g1n3-car-glass: #d7eefc;
+  --g1n3-car-glass-hi: #ffffff;
+  --g1n3-tire: #2f3840;
+  --g1n3-tire-rim: #dce3ea;
+  --g1n3-headlight: #ffe784;
+  --g1n3-road-fill: #e7eef2;
+  --g1n3-road-lane: #d6e2e8;
+  --g1n3-road-stripe: #f5b935;
+  --g1n3-stall-border: #8fa9b8;
+  --g1n3-stall-done: #dff3e6;
+
+  --g1n3-bear-fur: #9c6239;
+  --g1n3-bear-fur-hi: #bf8357;
+  --g1n3-bear-fur-deep: #6b3d1e;
+  --g1n3-bear-muzzle: #e8c7a3;
+  --g1n3-bear-belly: #e6bf96;
+  --g1n3-bear-paw: #d6a479;
+  --g1n3-bear-nose: #3d2213;
+  --g1n3-bear-ribbon: #d94645;
+  --g1n3-rug-bg: #f6e7c8;
+  --g1n3-rug-check: #e8cfa1;
+  --g1n3-rug-border: #b88346;
+  --g1n3-cushion-fill: #fff8ea;
+  --g1n3-cushion-rim: #c49354;
+  --g1n3-cushion-done: #e3f5eb;
+
+  --g1n3-straw-body: #e53935;
+  --g1n3-straw-hi: #ff867e;
+  --g1n3-straw-deep: #a01717;
+  --g1n3-straw-seed: #ffe07d;
+  --g1n3-leaf-green: #3d9a4a;
+  --g1n3-leaf-deep: #22662c;
+  --g1n3-pine-body: #efb43a;
+  --g1n3-pine-hi: #ffe08a;
+  --g1n3-pine-deep: #b87712;
+  --g1n3-pine-grid: #c9861b;
+  --g1n3-pine-crown: #2f9952;
+  --g1n3-pine-crown-hi: #58c279;
+  --g1n3-grape-main: #843fa8;
+  --g1n3-grape-hi: #bd7ce0;
+  --g1n3-grape-deep: #531e73;
+  --g1n3-grape-stem: #6b4725;
+  --g1n3-crate-wood: #d19655;
+  --g1n3-crate-hi: #eab97f;
+  --g1n3-crate-deep: #8b5521;
+  --g1n3-crate-back: #5d3514;
+  --g1n3-crate-straw: #f3d589;
+
+  --g1n3-apple-green: #5eb842;
+  --g1n3-apple-green-hi: #9ae37d;
+  --g1n3-apple-green-deep: #2f7d1c;
+  --g1n3-apple-stem: #6e4624;
+  --g1n3-sheet-paper: #fcfaf4;
+  --g1n3-sheet-edge: #c9c0ae;
+  --g1n3-sheet-line: #dbe5ec;
+  --g1n3-sheet-margin: #eab1b1;
+  --g1n3-sheet-ring: #7c8b96;
+  --g1n3-sheet-desk: #efe4cf;
+
+  --g1n3-cup-teal: #3498a6;
+  --g1n3-cup-teal-hi: #7fd4e0;
+  --g1n3-cup-teal-deep: #1b6570;
+  --g1n3-block-coral: #e56b55;
+  --g1n3-block-coral-hi: #ffab9a;
+  --g1n3-block-coral-deep: #9e3523;
+  --g1n3-block-gold: #eeb22e;
+  --g1n3-block-gold-hi: #ffdc82;
+  --g1n3-block-gold-deep: #ad7609;
+  --g1n3-pencil-wood: #f2d0a4;
+  --g1n3-pencil-eraser: #eb7882;
+
+  --g1n3-dur-car-roll: 480ms;
+  --g1n3-dur-bear-hop: 1750ms;
+  --g1n3-dur-sheet-pop: 380ms;
+  --g1n3-dur-crate-tilt: 420ms;
+  --g1n3-car-hop-y: -2.2px;
+  --g1n3-bear-hop-y: -3.2px;
+  --g1n3-card-compact-h: 52px;
+  --g1n3-sheet-min-h: 92px;
+  --g1n3-compare-gap: 10px;
+}

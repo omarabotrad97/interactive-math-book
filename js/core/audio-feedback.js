@@ -249,14 +249,20 @@ function speakNumber(n, contextRoot){
   }
 
   const part = parts[currentCycleIdx];
-  const phrase = part.spokenText;
+  const phrase =
+    typeof window.normalizeArabicSpeech === 'function'
+      ? window.normalizeArabicSpeech(part.spokenText)
+      : part.spokenText;
+  if (!phrase) return;
 
   const u = new SpeechSynthesisUtterance(phrase);
   u.lang = 'ar-SA';
   u.rate = state.speechRate || 0.95;
 
-  const voices = window.speechSynthesis.getVoices?.() || [];
-  const arVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ar'));
+  const arVoice =
+    typeof window.pickArabicVoice === 'function'
+      ? window.pickArabicVoice()
+      : (window.speechSynthesis.getVoices?.() || []).find((v) => v.lang && /^(?:ar(?:[-_]|$)|ara\b)/i.test(v.lang));
   if (arVoice) u.voice = arVoice;
 
   let started = false;

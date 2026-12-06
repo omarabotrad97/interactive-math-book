@@ -260,10 +260,13 @@ function playComparisonStepAudio(text, onEnded) {
   }
   if ('speechSynthesis' in window) {
     try {
-      const u = new SpeechSynthesisUtterance(text);
+      const spoken = typeof window.normalizeArabicSpeech === 'function' ? window.normalizeArabicSpeech(text) : text;
+      const u = new SpeechSynthesisUtterance(spoken);
       u.lang = 'ar-SA';
       u.rate = 0.95;
-      const v = (speechSynthesis.getVoices() || []).find(x => x.lang && x.lang.toLowerCase().startsWith('ar'));
+      const v = typeof window.pickArabicVoice === 'function'
+        ? window.pickArabicVoice()
+        : (speechSynthesis.getVoices() || []).find(x => x.lang && /^(?:ar(?:[-_]|$)|ara\b)/i.test(x.lang));
       if (v) u.voice = v;
       u.onend = () => { if (token === cmpSpeechToken && onEnded) onEnded(); };
       u.onerror = () => { if (token === cmpSpeechToken && onEnded) onEnded(); };

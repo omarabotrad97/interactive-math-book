@@ -53,7 +53,7 @@ if($('back-to-map'))$('back-to-map').addEventListener('click',()=>{
  state.mapSubView='lesson1';
  showDuolingoMap(true);
 });
-if($('hud-brand'))$('hud-brand').addEventListener('click',e=>{e.preventDefault();state.mapSubView='sections';showDuolingoMap(false);});
+if($('hud-brand'))$('hud-brand').addEventListener('click',e=>{e.preventDefault();state.mapSubView='grades';state.activeGrade='grades';showDuolingoMap(false);});
 if($('duo-tab-sections'))$('duo-tab-sections').addEventListener('click',()=>setMapSubView('sections',true));
 if($('duo-tab-lesson1'))$('duo-tab-lesson1').addEventListener('click',()=>setMapSubView('lesson1',true));
 if($('duo-tab-lesson2'))$('duo-tab-lesson2').addEventListener('click',()=>{
@@ -105,22 +105,21 @@ if($('duo-back-sections'))$('duo-back-sections').addEventListener('click',()=>{
 });
 if($('bc-to-units'))$('bc-to-units').addEventListener('click',()=>setMapSubView('units',true));
 if($('compact-brand-home'))$('compact-brand-home').addEventListener('click',()=>{
- if(state.mapSubView==='sections')setMapSubView('units',true);
- else setMapSubView('sections',true);
+ setMapSubView('grades',true);
 });
 if($('bt-rail-brand')){
- const goSections=()=>{
+ const goHomeGrade=()=>{
   if(state.viewMode!=='map')showDuolingoMap(false);
-  if(state.mapSubView==='sections')setMapSubView('units',true);
-  else setMapSubView('sections',true);
+  setMapSubView('grades',true);
  };
- $('bt-rail-brand').addEventListener('click',goSections);
+ $('bt-rail-brand').addEventListener('click',goHomeGrade);
  $('bt-rail-brand').addEventListener('keydown',e=>{
-  if(e.key==='Enter'||e.key===' '){e.preventDefault();goSections();}
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();goHomeGrade();}
  });
 }
 if($('duo-rail-all-units'))$('duo-rail-all-units').addEventListener('click',()=>{
- if(state.mapSubView==='units')setMapSubView('sections',true);
+ if(state.mapSubView==='grades')setMapSubView('g1_units',true);
+ else if(state.mapSubView==='g1_units'||state.mapSubView==='g1_u0_sections'||state.mapSubView==='units')setMapSubView('grades',true);
  else setMapSubView('units',true);
 });
 if($('duo-rail-open-tutor'))$('duo-rail-open-tutor').addEventListener('click',()=>{
@@ -218,7 +217,9 @@ if($('st-sheet-start-btn')){
   $('station-sheet')?.close();
   if(curItem){
    currentSheetCurriculumId=null;
-   if(curItem==='project'){
+   if(String(curItem).startsWith('g1_')){
+    return;
+   }else if(curItem==='project'){
     state.unitProjectDone=true;
     sound(true);
     renderHUD();renderDuolingoMap();saveState();
@@ -352,12 +353,56 @@ $('finish-review').addEventListener('click',()=>$('finish-dialog').close());$('f
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseRapid();stopStory();stopSpeech();cancelDigitGestures();dragController?.cancel();}else if(currentStep().type==='rapid')drawRapid();});
 window.addEventListener('blur',()=>{cancelDigitGestures();dragController?.cancel();});
 const resumed=loadState();
-updateSoundButton();
-renderExperiments();initPlayground();applyScene();
-if(state.viewMode==='unit1_exam'&&typeof Unit1ExamEngine!=='undefined'&&Unit1ExamEngine.resumeFromSavedState){
- Unit1ExamEngine.resumeFromSavedState();
-}else if(typeof L1Runner!=='undefined'&&(state.viewMode!=='map'||(state.runnerStep&&Number.isInteger(state.runnerStep.nodeId)))){
- L1Runner.resumeFromSavedState();
-}else if(resumed){
- guide('مرحبًا بعودتك! استعدنا تقدّمك ومحطتك المحفوظة تلقائيًا.',4800);
+let urlRouteHandled=false;
+try{
+ const params=new URLSearchParams(window.location.search);
+ const reqView=(params.get('view')||'').trim();
+ const reqGrade=(params.get('grade')||'').trim();
+ const reqSlide=Number(params.get('slide'));
+ const g1Reg=typeof G1LessonRegistry!=='undefined'?G1LessonRegistry:null;
+ const reqG1Entry=g1Reg?g1Reg.findByRoute(reqView):null;
+ if((reqView==='g1_u0_l5_cars_preview'||reqView==='l5_cars_preview'||reqView==='g1_l5_cars_preview')&&typeof G1L5CarsPreview!=='undefined'&&typeof G1L5CarsPreview.open==='function'){
+  urlRouteHandled=true;
+  updateSoundButton();
+  renderExperiments();initPlayground();applyScene();
+  G1L5CarsPreview.open({fromUserGesture:false,fresh:params.get('fresh')==='1',skipWarmup:params.get('step')==='cars'});
+ }else if(reqG1Entry){
+  urlRouteHandled=true;
+  updateSoundButton();
+  renderExperiments();initPlayground();applyScene();
+  const maxSlides=g1Reg.getTotalSlides(reqG1Entry);
+  const g1SlideIdx=(Number.isInteger(reqSlide)&&reqSlide>=1&&reqSlide<=maxSlides)?reqSlide-1:undefined;
+  if(typeof openGrade1Lesson==='function'){
+   openGrade1Lesson(reqG1Entry,{slideIndex:g1SlideIdx,fromUserGesture:false});
+  }
+ }else if(reqView==='grades'){
+  state.viewMode='map';state.activeGrade='grades';state.mapSubView='grades';urlRouteHandled=true;
+ }else if(reqView==='g1_units'||reqGrade==='1'){
+  state.viewMode='map';state.activeGrade='grade1';state.mapSubView='g1_units';urlRouteHandled=true;
+ }else if(reqView==='g1_u0_sections'){
+  state.viewMode='map';state.activeGrade='grade1';state.mapSubView='g1_u0_sections';urlRouteHandled=true;
+ }else if(reqView==='units'||reqGrade==='5'){
+  state.viewMode='map';state.activeGrade='grade5';state.mapSubView='units';urlRouteHandled=true;
+ }else if(reqView==='sections'){
+  state.viewMode='map';state.activeGrade='grade5';state.mapSubView='sections';urlRouteHandled=true;
+ }else if(reqView==='u2_sections'){
+  state.viewMode='map';state.activeGrade='grade5';state.mapSubView='u2_sections';urlRouteHandled=true;
+ }
+}catch{}
+if(!urlRouteHandled){
+ updateSoundButton();
+ renderExperiments();initPlayground();applyScene();
+ const savedG1Entry=typeof G1LessonRegistry!=='undefined'?G1LessonRegistry.findByViewMode(state.viewMode):null;
+ if(savedG1Entry&&typeof openGrade1Lesson==='function'){
+  openGrade1Lesson(savedG1Entry,{fromUserGesture:false});
+ }else if(state.viewMode==='unit1_exam'&&typeof Unit1ExamEngine!=='undefined'&&Unit1ExamEngine.resumeFromSavedState){
+  Unit1ExamEngine.resumeFromSavedState();
+ }else if(typeof L1Runner!=='undefined'&&(state.viewMode!=='map'||(state.runnerStep&&Number.isInteger(state.runnerStep.nodeId)))){
+  L1Runner.resumeFromSavedState();
+ }else if(resumed&&state.mapSubView!=='grades'){
+  guide('مرحبًا بعودتك! استعدنا تقدّمك ومحطتك المحفوظة تلقائيًا.',4800);
+ }
+}else if(state.viewMode==='map'){
+ updateSoundButton();
+ renderExperiments();initPlayground();applyScene();
 }

@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#116b55">
-<meta name="description" content="كتاب الرياضيات التفاعلي للصف الخامس مع المعلم الذكي والمحادثة الصوتية المباشرة لشرح الشرائح والدروس والإجابة عن أسئلة الطلاب.">
-<meta property="og:title" content="كتاب الرياضيات التفاعلي - الصف الخامس">
-<meta property="og:description" content="كتاب الرياضيات التفاعلي للصف الخامس مع المعلم الذكي والمحادثة الصوتية المباشرة لشرح الشرائح والدروس والإجابة عن أسئلة الطلاب.">
+<meta name="description" content="كتاب الرياضيات التفاعلي للصف الأول والخامس الأساسي: شرائح تفاعلية بالصوت، مسار تعلّم متدرّج، والمعلم الذكي.">
+<meta property="og:title" content="كتاب الرياضيات التفاعلي - الصف الأول والخامس الأساسي">
+<meta property="og:description" content="كتاب الرياضيات التفاعلي للصف الأول والخامس الأساسي: شرائح تفاعلية بالصوت، مسار تعلّم متدرّج، والمعلم الذكي.">
 <meta name="ai-api-base" content="">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='20' fill='%23116b55'/%3E%3Cpath d='M16 23h17a7 7 0 0 1 7 4 7 7 0 0 1 7-4h17v34H47a6 6 0 0 0-7 4 6 6 0 0 0-7-4H16V23Z' fill='%23ffffff' stroke='%23ffffff' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M40 27v33' stroke='%23c88d21' stroke-width='4.5' stroke-linecap='round'/%3E%3Crect x='22' y='31' width='11' height='3.5' rx='1.75' fill='%23116b55'/%3E%3Crect x='22' y='39' width='8' height='3.5' rx='1.75' fill='%23c88d21'/%3E%3Crect x='47' y='31' width='11' height='3.5' rx='1.75' fill='%23116b55'/%3E%3Crect x='47' y='39' width='8' height='3.5' rx='1.75' fill='%237fb3a2'/%3E%3C/svg%3E">
-<title>كتاب الرياضيات التفاعلي - الصف الخامس</title>
+<title>كتاب الرياضيات التفاعلي - الصفوف الدراسية</title>
 <link rel="stylesheet" href="styles/fonts.css">
 <link rel="stylesheet" href="styles/tokens.css?v=20261118b">
 <link rel="stylesheet" href="styles/base.css?v=20261118b">
@@ -23,17 +23,24 @@
 <link rel="stylesheet" href="styles/lesson5.css?v=20261122b">
 <link rel="stylesheet" href="styles/concept-anim.css?v=20261122c">
 <link rel="stylesheet" href="styles/redesign.css?v=20261120a">
-<link rel="stylesheet" href="styles/duolingo-nav.css?v=20261120a">
+<link rel="stylesheet" href="styles/duolingo-nav.css?v=20261128b">
 <link rel="stylesheet" href="styles/ai-tutor.css?v=20261118d">
 <link rel="stylesheet" href="styles/unit1-exam.css?v=20261121d">
-<link rel="stylesheet" href="styles/u2-lesson1.css?v=20261123b">
+<link rel="stylesheet" href="styles/u2-lesson1.css?v=20261127a">
+<link rel="stylesheet" href="styles/g1-position-tokens.css?v=20261130v">
+<link rel="stylesheet" href="styles/g1-position.css?v=20261128a">
+<link rel="stylesheet" href="styles/g1-numbers123.css?v=20261130v">
+<link rel="stylesheet" href="styles/g1-numbers45.css?v=20261130v">
+<link rel="stylesheet" href="styles/g1-zero.css?v=20261201j">
+<link rel="stylesheet" href="styles/g1-numbers678.css?v=20261203a">
+<link rel="stylesheet" href="styles/g1-l5-cars-preview.css?v=20261203a">
 </head>
 <body data-view="map">
 <a class="skip" href="#main-content">انتقل إلى المحتوى الرئيسي</a>
 <div id="test-mode-banner" class="test-mode-banner" role="status" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><line x1="8.5" y1="2" x2="15.5" y2="2"/><line x1="8.5" y1="14" x2="15.5" y2="14"/></svg><span class="test-mode-text">وضع الاختبار مفعّل: جميع الدروس متاحة دون إكمال السابق.</span><button type="button" id="test-mode-toggle">إيقاف وضع الاختبار</button></div>
-<header class="hud-wrap"><section class="hud" aria-label="شريط التنقل والمحطة والتقدم"><a class="brand" id="hud-brand" href="#duolingo-map" aria-label="كتاب الرياضيات: العودة إلى خريطة التعلّم"><span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#0f5c4b"/><path d="M7.5 10.5h7.5a3 3 0 0 1 3 2 3 3 0 0 1 3-2h7.5v15H21a2.8 2.8 0 0 0-3 2 2.8 2.8 0 0 0-3-2H7.5v-15Z" fill="#fffef4"/><path d="M18 12.5v15" stroke="#c88d21" stroke-width="2.2" stroke-linecap="round"/><rect x="10.2" y="14" width="4.8" height="1.8" rx="0.9" fill="#0f5c4b"/><rect x="10.2" y="18" width="3.5" height="1.8" rx="0.9" fill="#c88d21"/><rect x="21" y="14" width="4.8" height="1.8" rx="0.9" fill="#0f5c4b"/><rect x="21" y="18" width="3.5" height="1.8" rx="0.9" fill="#7fb3a2"/></svg></span><span><strong>كتاب الرياضيات</strong><small>الصف الخامس · تعلّم تفاعلي</small></span></a><button type="button" id="back-to-map" class="station-back-btn unified-back-btn" aria-label="العودة إلى خريطة التعلم" title="الخريطة"><span class="btn-svg"><svg viewBox="0 0 24 24" class="svg-ico" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></span><span class="back-text">الخريطة</span></button><div class="station-progress-wrap" id="station-topbar" role="region" aria-label="شريط تقدم وإرشاد المحطة الحالية" hidden><div class="station-progress-meta"><span id="station-title-label">المحطة 1</span><span id="station-streak-pill" class="station-streak-pill" role="status" aria-live="polite"></span><small id="station-step-label">1 / 6</small></div><div class="station-bar" role="progressbar" id="station-progress-role" aria-label="مستوى تقدم خطوات المحطة الحالية" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="station-progress-fill"></i></div></div><div class="level"><span aria-hidden="true" id="level-ico"></span><div><small>مستواك الآن</small><strong id="level-name">مبتدئ</strong></div></div><div class="hearts-block"><span id="hearts" class="hud-hearts" role="img" aria-label="3 قلوب"></span><small>كل محاولة تعلّم</small></div><div class="progress-block"><div class="progress-label"><span id="progress-caption">رحلتك · 0 من 12 مهمة</span><span id="hud-streak-pill" class="hud-streak-pill" role="status" aria-live="polite"></span><bdi id="percent">0%</bdi></div><div class="progress" role="progressbar" aria-label="تقدم الكتاب" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="progress"><div id="progress-fill"></div></div></div><div class="points"><span aria-hidden="true" class="points-icon"><svg viewBox="0 0 24 24" class="svg-ico gold"><polygon points="12,2 14.5,9.5 22,12 14.5,14.5 12,22 9.5,14.5 2,12 9.5,9.5" fill="currentColor"/></svg></span><strong id="points">0</strong><small>نقطة</small></div><span class="hud-badge" id="hud-badge" hidden aria-label="شارة أسطورة الملايين"><svg viewBox="0 0 24 24" class="svg-ico gold"><circle cx="12" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 14L18 22l-6-3-6 3 2.5-8" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><div class="hud-micro-badges" id="hud-micro-badges" role="group" aria-label="شارات الإتقان"></div><button class="icon-btn" id="report-open" type="button" aria-label="تقرير المهارات والشهادة" title="تقرير المهارات والشهادة"><svg viewBox="0 0 24 24" class="svg-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg></button><button type="button" class="hud-tool-btn lab-trigger" id="l2-open-lab-btn" aria-label="مختبر مقارنة الأعداد" title="افتح مختبر مقارنة الأعداد في أي وقت" hidden><svg viewBox="0 0 24 24" class="svg-ico" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg><span class="hud-tool-label">مختبر المقارنة</span></button><button type="button" class="hud-tool-btn lab-trigger" id="l3-open-lab-btn" aria-label="مختبر الجمع والطرح العمودي" title="افتح مختبر الجمع والطرح العمودي في أي وقت" hidden><svg viewBox="0 0 24 24" class="svg-ico" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></svg><span class="hud-tool-label">مختبر العمليات</span></button><button type="button" class="hud-tool-btn lab-trigger" id="l4-open-lab-btn" aria-label="مختبر الأعداد السالبة" title="افتح مختبر الأعداد السالبة وخط الأعداد في أي وقت" hidden><svg viewBox="0 0 24 24" class="svg-ico" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v6M18 9v6"/></svg><span class="hud-tool-label">مختبر الأعداد</span></button><button type="button" class="hud-tool-btn lab-trigger" id="l5-open-lab-btn" aria-label="مختبر خطة إنشاء جدول" title="افتح مختبر الجداول لحل المسائل في أي وقت" hidden><svg viewBox="0 0 24 24" class="svg-ico" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></svg><span class="hud-tool-label">مختبر الجداول</span></button><button type="button" class="hud-tool-btn lab-trigger" id="u2l1-open-lab-btn" aria-label="مختبر الضرب الذهني" title="افتح مختبر المضاعفة والتنصيف في أي وقت" hidden><svg viewBox="0 0 24 24" class="svg-ico" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="12" r="4"/><circle cx="17" cy="12" r="4"/><path d="M11 12h2"/></svg><span class="hud-tool-label">مختبر الضرب الذهني</span></button><button class="icon-btn" id="sound-toggle" type="button" aria-label="كتم الصوت" aria-pressed="false"><span id="sound-toggle-ico"><svg viewBox="0 0 24 24" class="svg-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></span></button><button class="icon-btn" id="reset-open" type="button" aria-label="إعادة بدء الكتاب"><svg viewBox="0 0 24 24" class="svg-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button><button class="icon-btn ai-hud-btn" id="ai-tutor-hud-btn" type="button" aria-label="المعلم الذكي Gemini" title="المعلم الذكي Gemini"><span class="btn-svg"><svg viewBox="0 0 24 24" class="svg-ico" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg></span></button><button class="icon-btn" id="prefs-open" type="button" aria-label="إعدادات العرض: حجم الخط والتباين والحركة" title="إعدادات العرض">Aa</button></section></header>
+<header class="hud-wrap"><section class="hud" aria-label="شريط التنقل والمحطة والتقدم"><a class="brand" id="hud-brand" href="#duolingo-map" aria-label="كتاب الرياضيات: العودة إلى الصفوف الدراسية"><span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#0f5c4b"/><path d="M7.5 10.5h7.5a3 3 0 0 1 3 2 3 3 0 0 1 3-2h7.5v15H21a2.8 2.8 0 0 0-3 2 2.8 2.8 0 0 0-3-2H7.5v-15Z" fill="#fffef4"/><path d="M18 12.5v15" stroke="#c88d21" stroke-width="2.2" stroke-linecap="round"/><rect x="10.2" y="14" width="4.8" height="1.8" rx="0.9" fill="#0f5c4b"/><rect x="10.2" y="18" width="3.5" height="1.8" rx="0.9" fill="#c88d21"/><rect x="21" y="14" width="4.8" height="1.8" rx="0.9" fill="#0f5c4b"/><rect x="21" y="18" width="3.5" height="1.8" rx="0.9" fill="#7fb3a2"/></svg></span><span><strong>كتاب الرياضيات</strong><small id="hud-brand-sub">الصفوف الدراسية · تعلّم تفاعلي</small></span></a><button type="button" id="back-to-map" class="station-back-btn unified-back-btn" aria-label="العودة إلى خريطة التعلم" title="الخريطة"><span class="btn-svg"><svg viewBox="0 0 24 24" class="svg-ico" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></span><span class="back-text">الخريطة</span></button><div class="station-progress-wrap" id="station-topbar" role="region" aria-label="شريط تقدم وإرشاد المحطة الحالية" hidden><div class="station-progress-meta"><span id="station-title-label">المحطة 1</span><span id="station-streak-pill" class="station-streak-pill" role="status" aria-live="polite"></span><small id="station-step-label">1 / 6</small></div><div class="station-bar" role="progressbar" id="station-progress-role" aria-label="مستوى تقدم خطوات المحطة الحالية" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="station-progress-fill"></i></div></div><div class="level"><span aria-hidden="true" id="level-ico"></span><div><small>مستواك الآن</small><strong id="level-name">مبتدئ</strong></div></div><div class="hearts-block"><span id="hearts" class="hud-hearts" role="img" aria-label="3 قلوب"></span><small>كل محاولة تعلّم</small></div><div class="progress-block"><div class="progress-label"><span id="progress-caption">رحلتك · 0 من 12 مهمة</span><span id="hud-streak-pill" class="hud-streak-pill" role="status" aria-live="polite"></span><bdi id="percent">0%</bdi></div><div class="progress" role="progressbar" aria-label="تقدم الكتاب" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="progress"><div id="progress-fill"></div></div></div><div class="points"><span aria-hidden="true" class="points-icon"><svg viewBox="0 0 24 24" class="svg-ico gold"><polygon points="12,2 14.5,9.5 22,12 14.5,14.5 12,22 9.5,14.5 2,12 9.5,9.5" fill="currentColor"/></svg></span><strong id="points">0</strong><small>نقطة</small></div><span class="hud-badge" id="hud-badge" hidden aria-label="شارة أسطورة الملايين"><svg viewBox="0 0 24 24" class="svg-ico gold"><circle cx="12" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 14L18 22l-6-3-6 3 2.5-8" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><div class="hud-micro-badges" id="hud-micro-badges" role="group" aria-label="شارات الإتقان"></div><button class="icon-btn" id="report-open" type="button" aria-label="تقرير المهارات والشهادة" title="تقرير المهارات والشهادة"><svg viewBox="0 0 24 24" class="svg-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg></button><button type="button" class="hud-tool-btn lab-trigger" id="l2-open-lab-btn" aria-label="مختبر مقارنة الأعداد" title="افتح مختبر مقارنة الأعداد في أي وقت" hidden><svg viewBox="0 0 24 24" class="svg-ico" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg><span class="hud-tool-label">مختبر المقارنة</span></button><button type="button" class="hud-tool-btn lab-trigger" id="l3-open-lab-btn" aria-label="مختبر الجمع والطرح العمودي" title="افتح مختبر الجمع والطرح العمودي في أي وقت" hidden><svg viewBox="0 0 24 24" class="svg-ico" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></svg><span class="hud-tool-label">مختبر العمليات</span></button><button type="button" class="hud-tool-btn lab-trigger" id="l4-open-lab-btn" aria-label="مختبر الأعداد السالبة" title="افتح مختبر الأعداد السالبة وخط الأعداد في أي وقت" hidden><svg viewBox="0 0 24 24" class="svg-ico" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v6M18 9v6"/></svg><span class="hud-tool-label">مختبر الأعداد</span></button><button type="button" class="hud-tool-btn lab-trigger" id="l5-open-lab-btn" aria-label="مختبر خطة إنشاء جدول" title="افتح مختبر الجداول لحل المسائل في أي وقت" hidden><svg viewBox="0 0 24 24" class="svg-ico" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></svg><span class="hud-tool-label">مختبر الجداول</span></button><button type="button" class="hud-tool-btn lab-trigger" id="u2l1-open-lab-btn" aria-label="مختبر الضرب الذهني" title="افتح مختبر المضاعفة والتنصيف في أي وقت" hidden><svg viewBox="0 0 24 24" class="svg-ico" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="12" r="4"/><circle cx="17" cy="12" r="4"/><path d="M11 12h2"/></svg><span class="hud-tool-label">مختبر الضرب الذهني</span></button><button class="icon-btn" id="sound-toggle" type="button" aria-label="كتم الصوت" aria-pressed="false"><span id="sound-toggle-ico"><svg viewBox="0 0 24 24" class="svg-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></span></button><button class="icon-btn" id="reset-open" type="button" aria-label="إعادة بدء الكتاب"><svg viewBox="0 0 24 24" class="svg-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button><button class="icon-btn ai-hud-btn" id="ai-tutor-hud-btn" type="button" aria-label="المعلم الذكي Gemini" title="المعلم الذكي Gemini"><span class="btn-svg"><svg viewBox="0 0 24 24" class="svg-ico" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg></span></button><button class="icon-btn" id="prefs-open" type="button" aria-label="إعدادات العرض: حجم الخط والتباين والحركة" title="إعدادات العرض">Aa</button></section></header>
 <main class="desk" id="main-content">
- <h1 class="sr-only" id="app-global-heading">كتاب الرياضيات التفاعلي: القيمة المنزلية ضمن الملايين ومقارنة الأعداد - الصف الخامس الابتدائي</h1>
+ <h1 class="sr-only" id="app-global-heading">كتاب الرياضيات التفاعلي: الصف الأول الأساسي والصف الخامس الأساسي</h1>
  <nav class="scene-tabs" aria-label="مشاهد الكتاب"><button type="button" data-scene="0" class="active" aria-pressed="true"><span>الصفحتان <bdi>8 - 9</bdi></span><small>أفهم وأكتشف</small></button><button type="button" data-scene="1" aria-pressed="false" aria-disabled="true"><span id="training-tab-label">الصفحتان <bdi>10 - 11</bdi></span><small>أتدرّب وأحل المسائل</small></button></nav>
  <nav class="learning-nav" aria-label="إلى أين أذهب؟"><button type="button" id="nav-map-btn" class="active-nav"><span class="btn-svg"><svg viewBox="0 0 24 24" class="svg-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg></span><span>المسار</span></button><button type="button" data-jump="player-title" id="nav-story-btn"><span class="btn-svg"><svg viewBox="0 0 24 24" class="svg-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><span>الشرح</span></button><button type="button" data-jump="number-playground" id="nav-play-btn"><span class="btn-svg"><svg viewBox="0 0 24 24" class="svg-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span>الملعب</span></button><button type="button" data-jump="action-coach" id="nav-mission-btn" class="go-task"><span class="btn-svg"><svg viewBox="0 0 24 24" class="svg-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span>مهمتي</span></button><button type="button" id="infinite-toggle" class="infinite-btn" aria-pressed="false"><span class="btn-svg"><svg viewBox="0 0 24 24" class="svg-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span>تحدٍّ متجدد</span></button></nav>
  <section id="duolingo-map" class="duo-map" aria-label="خريطة مسار التعلّم" data-active-lesson="lesson1">
@@ -387,15 +394,462 @@
 
  <section id="unit1-exam-view" class="u1e-shell" hidden aria-label="اختبار نهاية الوحدة الأولى"></section>
 
+ <section id="g1-position-view" class="g1-lesson-host" hidden aria-label="الدرس الأول للصف الأول الأساسي: الموقع والاتجاه">
+  <div class="g1-app" id="g1-app">
+   <header class="g1-topbar" aria-label="شريط التنقل والتقدّم والصوت">
+    <div class="g1-progress-cluster">
+     <button type="button" class="g1-btn g1-btn-back" id="g1-exit-btn" data-audio-role="nav" aria-label="العودة إلى دروس الصف الأول" title="العودة إلى دروس الصف الأول">
+      <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <line x1="5" y1="12" x2="19" y2="12"/>
+       <polyline points="12 5 19 12 12 19"/>
+      </svg>
+      <span class="g1-btn-back-label">الدروس</span>
+     </button>
+
+     <nav class="g1-slide-nav" id="g1-slide-nav" aria-label="التنقل بين شرائح الدرس" hidden>
+      <button type="button" class="g1-btn g1-btn-icon" id="g1-prev-slide" data-audio-role="nav" aria-label="الشريحة السابقة" title="الشريحة السابقة">
+       <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="9 18 15 12 9 6"/>
+       </svg>
+      </button>
+      <button type="button" class="g1-btn g1-btn-icon" id="g1-next-slide" data-audio-role="nav" aria-label="الشريحة التالية" title="الشريحة التالية">
+       <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"/>
+       </svg>
+      </button>
+     </nav>
+
+     <div class="g1-progress-track" id="g1-progress-track" role="progressbar" aria-label="تقدّم درس الموقع والاتجاه" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <span class="g1-progress-fill" id="g1-progress-fill"></span>
+     </div>
+
+     <span class="g1-slide-badge" id="g1-slide-badge" aria-label="رقم الشريحة">
+      <bdi dir="ltr">1 / 16</bdi>
+     </span>
+    </div>
+
+    <div class="g1-audio-controls">
+     <button type="button" class="g1-btn g1-btn-speak" id="g1-speak-btn" data-audio-role="speak" aria-label="استمع إلى التعليمة" title="استمع إلى التعليمة">
+      <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <circle cx="12" cy="12" r="9.5"/>
+       <polygon points="10 8.5 16 12 10 15.5 10 8.5" fill="currentColor" stroke="none"/>
+      </svg>
+      <span class="g1-btn-speak-label">استمع</span>
+     </button>
+
+     <button type="button" class="g1-btn g1-btn-icon" id="g1-mute-btn" data-audio-role="mute" aria-label="كتم الصوت" aria-pressed="false" title="كتم الصوت">
+      <span id="g1-mute-icon">
+       <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+       </svg>
+      </span>
+     </button>
+    </div>
+   </header>
+
+   <section class="g1-prompt-wrap" aria-label="التعليمة">
+    <h2 class="g1-prompt" id="g1-prompt"></h2>
+   </section>
+
+   <div class="g1-scene-stage" id="g1-scene-stage" role="region" aria-label="المشهد التفاعلي"></div>
+
+   <footer class="g1-footer-dock" aria-label="التغذية الراجعة وإعادة المحاولة">
+    <div class="g1-feedback" id="g1-feedback" data-tone="idle" role="status" aria-live="polite" aria-atomic="true">
+     <span id="g1-feedback-icon" aria-hidden="true"></span>
+     <p class="g1-feedback-text" id="g1-feedback-text"></p>
+    </div>
+
+    <div class="g1-action-row" id="g1-action-row" hidden>
+     <button type="button" class="g1-btn g1-btn-primary" id="g1-next-action-btn" data-audio-role="nav" hidden>
+      <span>التالي</span>
+      <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <polyline points="15 18 9 12 15 6"/>
+      </svg>
+     </button>
+
+     <button type="button" class="g1-btn g1-btn-primary" id="g1-retry-btn" data-audio-role="action">
+      <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+       <path d="M3 3v5h5"/>
+      </svg>
+      <span id="g1-retry-label">أُعيد المحاولة</span>
+     </button>
+    </div>
+   </footer>
+  </div>
+ </section>
+
+ <section id="g1-numbers123-view" class="g1-lesson-host g1n-host" hidden aria-label="الدرس الثاني للصف الأول الأساسي: الأعداد 1، 2، 3">
+  <div class="g1n-app" id="g1n-app">
+   <header class="g1-topbar" aria-label="شريط التنقل والتقدّم والصوت">
+    <div class="g1-progress-cluster">
+     <button type="button" class="g1-btn g1-btn-back" id="g1n-exit-btn" data-audio-role="nav" aria-label="العودة إلى دروس الصف الأول" title="العودة إلى دروس الصف الأول">
+      <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <line x1="5" y1="12" x2="19" y2="12"/>
+       <polyline points="12 5 19 12 12 19"/>
+      </svg>
+      <span class="g1-btn-back-label">الدروس</span>
+     </button>
+
+     <nav class="g1-slide-nav" id="g1n-slide-nav" aria-label="التنقل بين شاشات الدرس">
+      <button type="button" class="g1-btn g1-btn-icon" id="g1n-prev-slide" data-audio-role="nav" aria-label="الشاشة السابقة" title="الشاشة السابقة">
+       <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="9 18 15 12 9 6"/>
+       </svg>
+      </button>
+      <button type="button" class="g1-btn g1-btn-icon" id="g1n-next-slide" data-audio-role="nav" aria-label="الشاشة التالية" title="الشاشة التالية">
+       <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"/>
+       </svg>
+      </button>
+     </nav>
+
+     <div class="g1-progress-track" id="g1n-progress-track" role="progressbar" aria-label="تقدّم درس الأعداد 1، 2، 3" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <span class="g1-progress-fill" id="g1n-progress-fill"></span>
+     </div>
+
+     <span class="g1-slide-badge" id="g1n-slide-badge" aria-label="رقم الشاشة">
+      <bdi dir="ltr">1 / 15</bdi>
+     </span>
+    </div>
+
+    <div class="g1-audio-controls">
+     <button type="button" class="g1-btn g1-btn-speak" id="g1n-speak-btn" data-audio-role="speak" aria-label="استمع إلى التعليمة" title="استمع إلى التعليمة">
+      <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <circle cx="12" cy="12" r="9.5"/>
+       <polygon points="10 8.5 16 12 10 15.5 10 8.5" fill="currentColor" stroke="none"/>
+      </svg>
+      <span class="g1-btn-speak-label">استمع</span>
+     </button>
+
+     <button type="button" class="g1-btn g1-btn-icon" id="g1n-mute-btn" data-audio-role="mute" aria-label="كتم الصوت" aria-pressed="false" title="كتم الصوت">
+      <span id="g1n-mute-icon">
+       <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+       </svg>
+      </span>
+     </button>
+    </div>
+   </header>
+
+   <section class="g1n-prompt-bar" aria-label="التعليمة">
+    <h2 class="g1n-prompt-text" id="g1n-prompt"></h2>
+    <div class="g1n-step-dots" id="g1n-step-dots" hidden></div>
+   </section>
+
+   <div class="g1n-stage" id="g1n-stage" role="region" aria-label="المشهد التفاعلي"></div>
+
+   <footer class="g1n-footer-dock" aria-label="التغذية الراجعة والإجراء الرئيسي">
+    <div class="g1n-feedback" id="g1n-feedback" data-tone="idle" role="status" aria-live="polite" aria-atomic="true">
+     <span id="g1n-feedback-icon" aria-hidden="true"></span>
+     <p class="g1n-feedback-text" id="g1n-feedback-text"></p>
+    </div>
+
+    <button type="button" class="g1-btn g1n-primary-cta" id="g1n-primary-btn" data-audio-role="action" data-mode="check" disabled>تحقّق</button>
+   </footer>
+  </div>
+ </section>
+
+ <section id="g1-numbers45-view" class="g1-lesson-host g1n-host" hidden aria-label="الدرس الثالث للصف الأول الأساسي: العددان 4، 5">
+  <div class="g1n-app" id="g1n3-app">
+   <header class="g1-topbar" aria-label="شريط التنقل والتقدّم والصوت">
+    <div class="g1-progress-cluster">
+     <button type="button" class="g1-btn g1-btn-back" id="g1n3-exit-btn" data-audio-role="nav" aria-label="العودة إلى دروس الصف الأول" title="العودة إلى دروس الصف الأول">
+      <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <line x1="5" y1="12" x2="19" y2="12"/>
+       <polyline points="12 5 19 12 12 19"/>
+      </svg>
+      <span class="g1-btn-back-label">الدروس</span>
+     </button>
+
+     <nav class="g1-slide-nav" id="g1n3-slide-nav" aria-label="التنقل بين شاشات الدرس">
+      <button type="button" class="g1-btn g1-btn-icon" id="g1n3-prev-slide" data-audio-role="nav" aria-label="الشاشة السابقة" title="الشاشة السابقة">
+       <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="9 18 15 12 9 6"/>
+       </svg>
+      </button>
+      <button type="button" class="g1-btn g1-btn-icon" id="g1n3-next-slide" data-audio-role="nav" aria-label="الشاشة التالية" title="الشاشة التالية">
+       <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"/>
+       </svg>
+      </button>
+     </nav>
+
+     <div class="g1-progress-track" id="g1n3-progress-track" role="progressbar" aria-label="تقدّم درس العددان 4، 5" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <span class="g1-progress-fill" id="g1n3-progress-fill"></span>
+     </div>
+
+     <span class="g1-slide-badge" id="g1n3-slide-badge" aria-label="رقم الشاشة">
+      <bdi dir="ltr">1 / 11</bdi>
+     </span>
+    </div>
+
+    <div class="g1-audio-controls">
+     <button type="button" class="g1-btn g1-btn-speak" id="g1n3-speak-btn" data-audio-role="speak" aria-label="استمع إلى التعليمة" title="استمع إلى التعليمة">
+      <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <circle cx="12" cy="12" r="9.5"/>
+       <polygon points="10 8.5 16 12 10 15.5 10 8.5" fill="currentColor" stroke="none"/>
+      </svg>
+      <span class="g1-btn-speak-label">استمع</span>
+     </button>
+
+     <button type="button" class="g1-btn g1-btn-icon" id="g1n3-mute-btn" data-audio-role="mute" aria-label="كتم الصوت" aria-pressed="false" title="كتم الصوت">
+      <span id="g1n3-mute-icon">
+       <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+       </svg>
+      </span>
+     </button>
+    </div>
+   </header>
+
+   <section class="g1n-prompt-bar" aria-label="التعليمة">
+    <h2 class="g1n-prompt-text" id="g1n3-prompt"></h2>
+    <div class="g1n-step-dots" id="g1n3-step-dots" hidden></div>
+   </section>
+
+   <div class="g1n-stage" id="g1n3-stage" role="region" aria-label="المشهد التفاعلي"></div>
+
+   <footer class="g1n-footer-dock" aria-label="التغذية الراجعة والإجراء الرئيسي">
+    <div class="g1n-feedback" id="g1n3-feedback" data-tone="idle" role="status" aria-live="polite" aria-atomic="true">
+     <span id="g1n3-feedback-icon" aria-hidden="true"></span>
+     <p class="g1n-feedback-text" id="g1n3-feedback-text"></p>
+    </div>
+
+    <button type="button" class="g1-btn g1n-primary-cta" id="g1n3-primary-btn" data-audio-role="action" data-mode="check" disabled>تحقّق</button>
+   </footer>
+  </div>
+ </section>
+
+ <section id="g1-zero-view" class="g1-lesson-host g1n-host" hidden aria-label="الدرس الرابع للصف الأول الأساسي: العدد صفر">
+  <div class="g1n-app" id="g1n4-app">
+   <header class="g1-topbar" aria-label="شريط التنقل والتقدّم والصوت">
+    <div class="g1-progress-cluster">
+     <button type="button" class="g1-btn g1-btn-back" id="g1n4-exit-btn" data-audio-role="nav" aria-label="العودة إلى دروس الصف الأول" title="العودة إلى دروس الصف الأول">
+      <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <line x1="5" y1="12" x2="19" y2="12"/>
+       <polyline points="12 5 19 12 12 19"/>
+      </svg>
+      <span class="g1-btn-back-label">الدروس</span>
+     </button>
+
+     <nav class="g1-slide-nav" id="g1n4-slide-nav" aria-label="التنقل بين شاشات الدرس">
+      <button type="button" class="g1-btn g1-btn-icon" id="g1n4-prev-slide" data-audio-role="nav" aria-label="الشاشة السابقة" title="الشاشة السابقة">
+       <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="9 18 15 12 9 6"/>
+       </svg>
+      </button>
+      <button type="button" class="g1-btn g1-btn-icon" id="g1n4-next-slide" data-audio-role="nav" aria-label="الشاشة التالية" title="الشاشة التالية">
+       <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"/>
+       </svg>
+      </button>
+     </nav>
+
+     <div class="g1-progress-track" id="g1n4-progress-track" role="progressbar" aria-label="تقدّم درس العدد صفر" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <span class="g1-progress-fill" id="g1n4-progress-fill"></span>
+     </div>
+
+     <span class="g1-slide-badge" id="g1n4-slide-badge" aria-label="رقم الشاشة">
+      <bdi dir="ltr">1 / 13</bdi>
+     </span>
+    </div>
+
+    <div class="g1-audio-controls">
+     <button type="button" class="g1-btn g1-btn-speak" id="g1n4-speak-btn" data-audio-role="speak" aria-label="استمع إلى التعليمة" title="استمع إلى التعليمة">
+      <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <circle cx="12" cy="12" r="9.5"/>
+       <polygon points="10 8.5 16 12 10 15.5 10 8.5" fill="currentColor" stroke="none"/>
+      </svg>
+      <span class="g1-btn-speak-label">استمع</span>
+     </button>
+
+     <button type="button" class="g1-btn g1-btn-icon" id="g1n4-mute-btn" data-audio-role="mute" aria-label="كتم الصوت" aria-pressed="false" title="كتم الصوت">
+      <span id="g1n4-mute-icon">
+       <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+       </svg>
+      </span>
+     </button>
+    </div>
+   </header>
+
+   <section class="g1n-prompt-bar" aria-label="التعليمة">
+    <h2 class="g1n-prompt-text" id="g1n4-prompt"></h2>
+    <div class="g1n-step-dots" id="g1n4-step-dots" hidden></div>
+   </section>
+
+   <div class="g1n-stage" id="g1n4-stage" role="region" aria-label="المشهد التفاعلي"></div>
+
+   <footer class="g1n-footer-dock" aria-label="التغذية الراجعة والإجراء الرئيسي">
+    <div class="g1n-feedback" id="g1n4-feedback" data-tone="idle" role="status" aria-live="polite" aria-atomic="true">
+     <span id="g1n4-feedback-icon" aria-hidden="true"></span>
+     <p class="g1n-feedback-text" id="g1n4-feedback-text"></p>
+    </div>
+
+    <button type="button" class="g1-btn g1n-primary-cta" id="g1n4-primary-btn" data-audio-role="action" data-mode="check" disabled>تحقّق</button>
+   </footer>
+  </div>
+ </section>
+
+ <section id="g1-numbers678-view" class="g1-lesson-host g1n-host" hidden aria-label="الدرس الخامس للصف الأول الأساسي: الأعداد 6، 7، 8">
+  <div class="g1n-app" id="g1n5-app">
+   <header class="g1-topbar" aria-label="شريط التنقل والتقدّم والصوت">
+    <div class="g1-progress-cluster">
+     <button type="button" class="g1-btn g1-btn-back" id="g1n5-exit-btn" data-audio-role="nav" aria-label="العودة إلى دروس الصف الأول" title="العودة إلى دروس الصف الأول">
+      <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <line x1="5" y1="12" x2="19" y2="12"/>
+       <polyline points="12 5 19 12 12 19"/>
+      </svg>
+      <span class="g1-btn-back-label">الدروس</span>
+     </button>
+
+     <nav class="g1-slide-nav" id="g1n5-slide-nav" aria-label="التنقل بين شاشات الدرس">
+      <button type="button" class="g1-btn g1-btn-icon" id="g1n5-prev-slide" data-audio-role="nav" aria-label="الشاشة السابقة" title="الشاشة السابقة">
+       <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="9 18 15 12 9 6"/>
+       </svg>
+      </button>
+      <button type="button" class="g1-btn g1-btn-icon" id="g1n5-next-slide" data-audio-role="nav" aria-label="الشاشة التالية" title="الشاشة التالية">
+       <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"/>
+       </svg>
+      </button>
+     </nav>
+
+     <div class="g1-progress-track" id="g1n5-progress-track" role="progressbar" aria-label="تقدّم درس الأعداد 6، 7، 8" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <span class="g1-progress-fill" id="g1n5-progress-fill"></span>
+     </div>
+
+     <span class="g1-slide-badge" id="g1n5-slide-badge" aria-label="رقم الشاشة">
+      <bdi dir="ltr">1 / 18</bdi>
+     </span>
+    </div>
+
+    <div class="g1-audio-controls">
+     <button type="button" class="g1-btn g1-btn-speak" id="g1n5-speak-btn" data-audio-role="speak" aria-label="استمع إلى التعليمة" title="استمع إلى التعليمة">
+      <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <circle cx="12" cy="12" r="9.5"/>
+       <polygon points="10 8.5 16 12 10 15.5 10 8.5" fill="currentColor" stroke="none"/>
+      </svg>
+      <span class="g1-btn-speak-label">استمع</span>
+     </button>
+
+     <button type="button" class="g1-btn g1-btn-icon" id="g1n5-mute-btn" data-audio-role="mute" aria-label="كتم الصوت" aria-pressed="false" title="كتم الصوت">
+      <span id="g1n5-mute-icon">
+       <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+       </svg>
+      </span>
+     </button>
+    </div>
+   </header>
+
+   <section class="g1n-prompt-bar" aria-label="التعليمة">
+    <h2 class="g1n-prompt-text" id="g1n5-prompt"></h2>
+    <div class="g1n-step-dots" id="g1n5-step-dots" hidden></div>
+   </section>
+
+   <div class="g1n-stage" id="g1n5-stage" role="region" aria-label="المشهد التفاعلي"></div>
+
+   <footer class="g1n-footer-dock" aria-label="التغذية الراجعة والإجراء الرئيسي">
+    <div class="g1n-feedback" id="g1n5-feedback" data-tone="idle" role="status" aria-live="polite" aria-atomic="true">
+     <span id="g1n5-feedback-icon" aria-hidden="true"></span>
+     <p class="g1n-feedback-text" id="g1n5-feedback-text"></p>
+    </div>
+
+    <button type="button" class="g1-btn g1n-primary-cta" id="g1n5-primary-btn" data-audio-role="action" data-mode="check" disabled>تحقّق</button>
+   </footer>
+  </div>
+ </section>
+
+ <section id="g1-l5-cars-preview-view" class="g1-lesson-host g1n-host" hidden aria-label="معاينة أستكشف: السيارات (الدرس الخامس)">
+  <div class="g1n-app" id="g1p-app">
+   <header class="g1-topbar" aria-label="شريط التحكم والمعاينة">
+    <div class="g1-progress-cluster">
+     <button type="button" class="g1-btn g1-btn-back" id="g1p-exit-btn" data-audio-role="nav" aria-label="العودة إلى الدروس" title="العودة إلى الدروس">
+      <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <line x1="5" y1="12" x2="19" y2="12"/>
+       <polyline points="12 5 19 12 12 19"/>
+      </svg>
+      <span class="g1-btn-back-label">الدروس</span>
+     </button>
+
+     <button type="button" class="g1-btn g1p-reset-btn" id="g1p-reset-btn" data-audio-role="action" aria-label="إعادة النشاط" title="إعادة النشاط">
+      <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+       <path d="M3 3v5h5"/>
+      </svg>
+      <span class="g1p-reset-label">إعادة</span>
+     </button>
+
+     <div class="g1-progress-track" id="g1p-progress-track" role="progressbar" aria-label="تقدّم أسئلة السيارات" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <span class="g1-progress-fill" id="g1p-progress-fill"></span>
+     </div>
+
+     <span class="g1-slide-badge" id="g1p-slide-badge" aria-label="رقم السؤال">
+      <bdi dir="ltr">1 / 3</bdi>
+     </span>
+    </div>
+
+    <div class="g1-audio-controls">
+     <button type="button" class="g1-btn g1-btn-speak" id="g1p-speak-btn" data-audio-role="speak" aria-label="استمع إلى السؤال" title="استمع إلى السؤال">
+      <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <circle cx="12" cy="12" r="9.5"/>
+       <polygon points="10 8.5 16 12 10 15.5 10 8.5" fill="currentColor" stroke="none"/>
+      </svg>
+      <span class="g1-btn-speak-label">استمع</span>
+     </button>
+
+     <button type="button" class="g1-btn g1-btn-icon" id="g1p-mute-btn" data-audio-role="mute" aria-label="كتم الصوت" aria-pressed="false" title="كتم الصوت">
+      <span id="g1p-mute-icon">
+       <svg class="g1-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+       </svg>
+      </span>
+     </button>
+    </div>
+   </header>
+
+   <section class="g1n-prompt-bar" aria-label="السؤال والحالة">
+    <h2 class="g1n-prompt-text" id="g1p-prompt"></h2>
+    <div class="g1p-status-row" id="g1p-status-row"></div>
+   </section>
+
+   <div class="g1n-stage g1p-stage" id="g1p-stage" role="region" aria-label="مشهد السيارات التفاعلي"></div>
+
+   <footer class="g1n-footer-dock" aria-label="التغذية الراجعة والإجراء الرئيسي">
+    <div class="g1n-feedback" id="g1p-feedback" data-tone="idle" role="status" aria-live="polite" aria-atomic="true">
+     <span id="g1p-feedback-icon" aria-hidden="true"></span>
+     <p class="g1n-feedback-text" id="g1p-feedback-text"></p>
+    </div>
+
+    <button type="button" class="g1-btn g1n-primary-cta" id="g1p-primary-btn" data-audio-role="action" data-mode="check">تحقّق</button>
+   </footer>
+  </div>
+ </section>
+
  <footer class="desk-footer"><span>صُمّم للتعلّم بالمحاولة والاكتشاف · يُحفظ التقدم تلقائيًا</span><span>12 مهمة <i>·</i> تحدٍّ متجدد <i>·</i> شهادة وتقرير مهارات</span></footer>
 </main>
 <aside class="guide" id="guide" aria-live="polite" aria-atomic="true"><span class="guide-owl-ico" aria-hidden="true"><svg viewBox="0 0 32 32" class="svg-ico"><ellipse cx="16" cy="18" rx="12" ry="11" fill="#18795b"/><ellipse cx="12" cy="15" rx="4.5" ry="5" fill="#ffffff"/><ellipse cx="20" cy="15" rx="4.5" ry="5" fill="#ffffff"/><circle cx="12" cy="15" r="2" fill="#102a24"/><circle cx="20" cy="15" r="2" fill="#102a24"/><polygon points="16,18 18,22 14,22" fill="#d99b26"/></svg></span><p id="guide-message"></p><button id="guide-read" type="button" aria-label="اقرأ الرسالة بصوت عالٍ"><svg viewBox="0 0 24 24" class="svg-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button><button id="guide-close" type="button" aria-label="إغلاق رسالة المرشد"><svg viewBox="0 0 24 24" class="svg-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></aside><div class="confetti" id="confetti" aria-hidden="true"></div>
-<nav class="bottom-tabs" id="bottom-tabs" aria-label="التنقل الرئيسي"><div class="bt-rail-head" id="bt-rail-brand" role="button" tabindex="0" aria-label="كتاب الرياضيات: عرض الأقسام والدروس"><span class="bt-rail-logo"><svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#116b55"/><path d="M7.5 10.5h7.5a3 3 0 0 1 3 2 3 3 0 0 1 3-2h7.5v15H21a2.8 2.8 0 0 0-3 2 2.8 2.8 0 0 0-3-2H7.5v-15Z" fill="#ffffff"/><path d="M18 12.5v15" stroke="#c88d21" stroke-width="2.2" stroke-linecap="round"/></svg></span><div class="bt-rail-copy"><strong>كتاب الرياضيات</strong><small>الصف الخامس الابتدائي</small></div></div><button type="button" class="bt on" data-tab="map" aria-current="page"><span class="bt-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg></span><span>تعلّم</span></button><button type="button" class="bt" data-tab="challenge"><span class="bt-ico" aria-hidden="true" id="bt-challenge-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span>التحدي</span></button><button type="button" class="bt" data-tab="report"><span class="bt-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg></span><span>تقدمي</span></button><button type="button" class="bt" data-tab="ai"><span class="bt-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg></span><span>المعلم الذكي</span></button><button type="button" class="bt" data-tab="more"><span class="bt-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span>المزيد</span></button></nav>
+<nav class="bottom-tabs" id="bottom-tabs" aria-label="التنقل الرئيسي"><div class="bt-rail-head" id="bt-rail-brand" role="button" tabindex="0" aria-label="كتاب الرياضيات: العودة إلى الصفوف الدراسية"><span class="bt-rail-logo"><svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#116b55"/><path d="M7.5 10.5h7.5a3 3 0 0 1 3 2 3 3 0 0 1 3-2h7.5v15H21a2.8 2.8 0 0 0-3 2 2.8 2.8 0 0 0-3-2H7.5v-15Z" fill="#ffffff"/><path d="M18 12.5v15" stroke="#c88d21" stroke-width="2.2" stroke-linecap="round"/></svg></span><div class="bt-rail-copy"><strong>كتاب الرياضيات</strong><small id="bt-rail-grade-sub">الصفوف الدراسية</small></div></div><button type="button" class="bt on" data-tab="map" aria-current="page"><span class="bt-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg></span><span>تعلّم</span></button><button type="button" class="bt" data-tab="challenge"><span class="bt-ico" aria-hidden="true" id="bt-challenge-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span>التحدي</span></button><button type="button" class="bt" data-tab="report"><span class="bt-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg></span><span>تقدمي</span></button><button type="button" class="bt" data-tab="ai"><span class="bt-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg></span><span>المعلم الذكي</span></button><button type="button" class="bt" data-tab="more"><span class="bt-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span>المزيد</span></button></nav>
 <dialog id="lesson-picker-sheet" class="modal lesson-picker-sheet" aria-labelledby="lesson-picker-title">
  <div class="lp-sheet-head">
   <div>
-   <h2 id="lesson-picker-title">اختيار الوحدة أو الدرس</h2>
-   <p class="lp-sheet-sub">انتقل مباشرة إلى أي قسم أو درس وتابع تقدمك المحفوظ</p>
+   <h2 id="lesson-picker-title">اختيار الصف أو الوحدة أو الدرس</h2>
+   <p class="lp-sheet-sub">انتقل مباشرة بين الصفوف والوحدات والدروس وتابع تقدمك المحفوظ</p>
   </div>
   <button type="button" class="lp-close-btn" id="lesson-picker-close" aria-label="إغلاق قائمة اختيار الدرس"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
  </div>
@@ -829,9 +1283,10 @@
   <button type="button" class="u2-lab-close" id="mm-lab-close" aria-label="إغلاق مختبر الضرب الذهني">إغلاق</button>
  </div>
  <div class="u2-lab-body">
-  <div class="u2-lab-tabs" role="group" aria-label="وضع مختبر الضرب الذهني">
+  <div class="u2-lab-tabs is-three" role="group" aria-label="وضع مختبر الضرب الذهني">
    <button type="button" class="u2-lab-tab is-active" data-mm-mode="chain" aria-pressed="true">سلسلة الضرب</button>
    <button type="button" class="u2-lab-tab" data-mm-mode="tree" aria-pressed="false">شجرة التجزئة</button>
+   <button type="button" class="u2-lab-tab" data-mm-mode="challenge" aria-pressed="false">تحدي السرعة</button>
   </div>
   <div class="u2-lab-presets" id="mm-lab-presets" role="group" aria-label="أمثلة الكتاب الجاهزة"></div>
   <div class="u2-lab-custom-row" id="mm-lab-custom"></div>
@@ -857,21 +1312,22 @@
  </div>
 </dialog>
 
-<script defer src="js/core/utils.js?v=20261114g"></script>
-<script defer src="js/core/state.js?v=20261123a"></script>
-<script defer src="js/core/audio-feedback.js?v=20261114g"></script>
+<script defer src="js/core/utils.js?v=20261201r"></script>
+<script defer src="js/grade1/core/lesson-registry.js?v=20261201p"></script>
+<script defer src="js/core/state.js?v=20261201o"></script>
+<script defer src="js/core/audio-feedback.js?v=20261130n"></script>
 <script defer src="js/lesson1/badges-recharge.js?v=20261114g"></script>
 <script defer src="js/lesson1/engine.js?v=20261123a"></script>
-<script defer src="js/lesson1/story-and-playground.js?v=20261123a"></script>
+<script defer src="js/lesson1/story-and-playground.js?v=20261201o"></script>
 <script defer src="js/lesson1/exit-ticket.js?v=20261114g"></script>
-<script defer src="js/lesson1/map-and-nav.js?v=20261123a"></script>
-<script defer src="js/features/concept-anim.js?v=20261123b"></script>
-<script defer src="js/lesson1/runner.js?v=20261123b"></script>
-<script defer src="js/lesson2/state-and-map.js?v=20261114g"></script>
+<script defer src="js/lesson1/map-and-nav.js?v=20261201p"></script>
+<script defer src="js/features/concept-anim.js?v=20261127a"></script>
+<script defer src="js/lesson1/runner.js?v=20261127a"></script>
+<script defer src="js/lesson2/state-and-map.js?v=20261130n"></script>
 <script defer src="js/lesson2/stations.js?v=20261117z"></script>
 <script defer src="js/lesson2/compare-lab.js?v=20261114g"></script>
 <script defer src="js/lesson3/state-and-map.js?v=20261114g"></script>
-<script defer src="js/lesson3/stations.js?v=20261117z"></script>
+<script defer src="js/lesson3/stations.js?v=20261130n"></script>
 <script defer src="js/lesson3/add-sub-lab.js?v=20261115b"></script>
 <script defer src="js/lesson4/state-and-map.js?v=20261115a"></script>
 <script defer src="js/lesson4/stations.js?v=20261117z"></script>
@@ -881,14 +1337,62 @@
 <script defer src="js/lesson5/table-lab.js?v=20261122b"></script>
 <script defer src="js/unit1-exam/questions.js?v=20261121b"></script>
 <script defer src="js/unit1-exam/state-and-map.js?v=20261121a"></script>
-<script defer src="js/unit1-exam/engine.js?v=20261121c"></script>
-<script defer src="js/u2-lesson1/state-and-map.js?v=20261123b"></script>
-<script defer src="js/u2-lesson1/stations.js?v=20261123b"></script>
-<script defer src="js/u2-lesson1/mental-mul-lab.js?v=20261123a"></script>
+<script defer src="js/unit1-exam/engine.js?v=20261130n"></script>
+<script defer src="js/u2-lesson1/state-and-map.js?v=20261127a"></script>
+<script defer src="js/u2-lesson1/stations.js?v=20261127a"></script>
+<script defer src="js/u2-lesson1/mental-mul-lab.js?v=20261124a"></script>
 <script defer src="js/u2-lesson1/unit2-project.js?v=20261123b"></script>
-<script defer src="js/main.js?v=20261123a"></script>
-<script defer src="js/features/display-prefs.js?v=20261123b"></script>
-<script defer src="js/features/bottom-tabs.js?v=20261123a"></script>
-<script defer src="js/features/ai-tutor.js?v=20261123a"></script>
+<script defer src="js/grade1/core/engine-chrome.js?v=20261201d"></script>
+<script defer src="js/grade1/core/topbar-sync.js?v=20261201g"></script>
+<script defer src="js/grade1/core/feedback-presenter.js?v=20261201h"></script>
+<script defer src="js/grade1/core/timer-bag.js?v=20261201j"></script>
+<script defer src="js/grade1/core/shared-engine.js?v=20261201n"></script>
+<script defer src="js/grade1/core/audio-voice.js?v=20261201r"></script>
+<script defer src="js/grade1/core/digit-definitions.js?v=20261201e"></script>
+<script defer src="js/grade1/core/digit-tracer-helpers.js?v=20261201e"></script>
+<script defer src="js/grade1/core/digit-tracer.js?v=20261201e"></script>
+<script defer src="js/grade1/core/number-cards.js?v=20261201r"></script>
+<script defer src="js/grade1/activities/svg-drag-drop.js?v=20261201k"></script>
+<script defer src="js/grade1/activities/write-stage.js?v=20261201k"></script>
+<script defer src="js/grade1/activities/count-scaffold-activity.js?v=20261201k"></script>
+<script defer src="js/grade1/u0-lesson1/art-characters.js?v=20261128a"></script>
+<script defer src="js/grade1/u0-lesson1/slide-01-above.js?v=20261128a"></script>
+<script defer src="js/grade1/u0-lesson1/slide-02-under.js?v=20261128a"></script>
+<script defer src="js/grade1/u0-lesson1/slide-03-infront.js?v=20261128a"></script>
+<script defer src="js/grade1/u0-lesson1/slide-04-behind.js?v=20261128a"></script>
+<script defer src="js/grade1/u0-lesson1/slide-05-right.js?v=20261128a"></script>
+<script defer src="js/grade1/u0-lesson1/slide-06-left.js?v=20261128a"></script>
+<script defer src="js/grade1/u0-lesson1/slide-07-cat-front.js?v=20261128a"></script>
+<script defer src="js/grade1/u0-lesson1/slide-08-rooster-behind.js?v=20261128a"></script>
+<script defer src="js/grade1/u0-lesson1/slide-09-rabbit-above.js?v=20261128a"></script>
+<script defer src="js/grade1/u0-lesson1/slide-10-chick-under.js?v=20261128a"></script>
+<script defer src="js/grade1/u0-lesson1/slide-11-path-part1.js?v=20261128a"></script>
+<script defer src="js/grade1/u0-lesson1/slide-12-path-part2.js?v=20261128a"></script>
+<script defer src="js/grade1/u0-lesson1/slide-13-path-part3.js?v=20261128a"></script>
+<script defer src="js/grade1/u0-lesson1/slide-14-path-full.js?v=20261128a"></script>
+<script defer src="js/grade1/u0-lesson1/slide-15-talk-summary.js?v=20261128a"></script>
+<script defer src="js/grade1/u0-lesson1/slide-16-home-activity.js?v=20261128a"></script>
+<script defer src="js/grade1/u0-lesson1/lesson-engine.js?v=20261201n"></script>
+<script defer src="js/grade1/u0-lesson2/art-assets.js?v=20261201f"></script>
+<script defer src="js/grade1/u0-lesson2/templates-part1.js?v=20261201q"></script>
+<script defer src="js/grade1/u0-lesson2/templates-part2.js?v=20261201i"></script>
+<script defer src="js/grade1/u0-lesson2/lesson-engine.js?v=20261201m"></script>
+<script defer src="js/grade1/u0-lesson3/art-assets.js?v=20261130v"></script>
+<script defer src="js/grade1/u0-lesson3/templates-part1.js?v=20261201r"></script>
+<script defer src="js/grade1/u0-lesson3/templates-part2.js?v=20261201e"></script>
+<script defer src="js/grade1/u0-lesson3/lesson-engine.js?v=20261201l"></script>
+<script defer src="js/grade1/u0-lesson4/art-assets.js?v=20261201j"></script>
+<script defer src="js/grade1/u0-lesson4/templates-part1.js?v=20261201j"></script>
+<script defer src="js/grade1/u0-lesson4/templates-part2.js?v=20261201j"></script>
+<script defer src="js/grade1/u0-lesson4/lesson-engine.js?v=20261201j"></script>
+<script defer src="js/grade1/u0-lesson5/art-assets.js?v=20261203a"></script>
+<script defer src="js/grade1/u0-lesson5/templates-part1.js?v=20261203a"></script>
+<script defer src="js/grade1/u0-lesson5/templates-part2.js?v=20261203a"></script>
+<script defer src="js/grade1/u0-lesson5/lesson-engine.js?v=20261203a"></script>
+<script defer src="js/grade1/u0-lesson5/cars-explore-preview.js?v=20261203a"></script>
+<script defer src="js/main.js?v=20261201o"></script>
+<script defer src="js/features/display-prefs.js?v=20261201p"></script>
+<script defer src="js/features/bottom-tabs.js?v=20261128a"></script>
+<script defer src="js/features/ai-tutor.js?v=20261130n"></script>
 </body>
 </html>

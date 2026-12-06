@@ -1069,10 +1069,200 @@
   }
 
   /* ------------------------------------------------------------------
-     Scene 6: Unit 2 Lesson 1 — Mental Multiplication (Doubling & Halving)
+     Scene 6: Unit 2 Lesson 1 — Interactive Mental Multiplication
+     (Live Geometric Area Morph for ÷2/×2 & Place-Value Block Splitting)
      ------------------------------------------------------------------ */
-  function drawMentalMul(svg, cfg, p) {
+  function makeMentalState(cfg) {
     const mode = cfg.mode || 'dh_balance';
+    if (mode === 'simple_double' || mode === 'simple_half' || mode === 'ten_mult') {
+      return { stepIdx: 0, prevIdx: 0, maxIdx: 1 };
+    }
+    if (mode === 'split_double' || mode === 'split_half') {
+      return { stepIdx: 0, prevIdx: 0, maxIdx: 2 };
+    }
+    const steps = Array.isArray(cfg.steps) && cfg.steps.length
+      ? cfg.steps
+      : [['35', '16'], ['70', '8']];
+    return { stepIdx: 0, prevIdx: 0, maxIdx: Math.max(0, Math.min(3, steps.length - 1)) };
+  }
+
+  function drawMentalMul(svg, cfg, p, mmState) {
+    const mode = cfg.mode || 'dh_balance';
+
+    if (mode === 'simple_double') {
+      const num = Number(cfg.num || 6);
+      const doubled = num * 2;
+      const stageIdx = mmState ? mmState.stepIdx : 1;
+      const accent = '#3b6b18';
+      const accentSoft = '#eef6e6';
+
+      svg.append(svgEl('rect', { x: 0, y: 0, width: 320, height: 124, rx: 8, fill: '#fafcf8' }));
+
+      if (stageIdx === 0) {
+        const w = Math.round(124 * (0.65 + 0.35 * p));
+        svg.append(svgEl('rect', {
+          x: Math.round(160 - w / 2), y: 26, width: w, height: 48, rx: 10,
+          fill: accentSoft, stroke: accent, 'stroke-width': 2
+        }));
+        svg.append(svgEl('text', {
+          x: 160, y: 56, 'text-anchor': 'middle',
+          fill: accent, 'font-size': 20, class: 'ca-num-txt'
+        }, String(num)));
+        svg.append(svgEl('rect', {
+          x: 42, y: 88, width: 236, height: 26, rx: 8,
+          fill: PAL.white, stroke: PAL.grid, 'stroke-width': 1.4
+        }));
+        svg.append(svgEl('text', {
+          x: 160, y: 105, 'text-anchor': 'middle',
+          fill: PAL.ink, 'font-size': 11, class: 'ca-ar-txt', direction: 'rtl'
+        }, 'العدد الأصلي: ' + num + ' (نسخة واحدة)'));
+      } else {
+        const slideOffset = Math.round(18 * (1 - p));
+        // Left twin block
+        svg.append(svgEl('rect', {
+          x: 34, y: 26, width: 106, height: 48, rx: 10,
+          fill: accentSoft, stroke: accent, 'stroke-width': 2
+        }));
+        svg.append(svgEl('text', {
+          x: 87, y: 56, 'text-anchor': 'middle',
+          fill: accent, 'font-size': 19, class: 'ca-num-txt'
+        }, String(num)));
+        // Plus sign
+        svg.append(svgEl('text', {
+          x: 160, y: 56, 'text-anchor': 'middle',
+          fill: PAL.goldInk, 'font-size': 18, class: 'ca-num-txt', opacity: 0.3 + 0.7 * p
+        }, '+'));
+        // Right twin block sliding in
+        svg.append(svgEl('rect', {
+          x: 180 - slideOffset, y: 26, width: 106, height: 48, rx: 10,
+          fill: '#e3f0d4', stroke: accent, 'stroke-width': 2, opacity: 0.25 + 0.75 * p
+        }));
+        svg.append(svgEl('text', {
+          x: 233 - slideOffset, y: 56, 'text-anchor': 'middle',
+          fill: accent, 'font-size': 19, class: 'ca-num-txt', opacity: 0.25 + 0.75 * p
+        }, String(num)));
+        // Bottom formula pill
+        svg.append(svgEl('rect', {
+          x: 36, y: 88, width: 248, height: 26, rx: 8,
+          fill: PAL.goldSoft, stroke: PAL.gold, 'stroke-width': 1.5
+        }));
+        svg.append(svgEl('text', {
+          x: 160, y: 105, 'text-anchor': 'middle',
+          fill: PAL.goldInk, 'font-size': 12.5, class: 'ca-num-txt'
+        }, num + ' × 2 = ' + num + ' + ' + num + ' = ' + doubled));
+      }
+      return;
+    }
+
+    if (mode === 'simple_half') {
+      const num = Number(cfg.num || 8);
+      const halved = num / 2;
+      const stageIdx = mmState ? mmState.stepIdx : 1;
+      const accent = PAL.blue;
+      const accentSoft = PAL.blueSoft;
+
+      svg.append(svgEl('rect', { x: 0, y: 0, width: 320, height: 124, rx: 8, fill: '#fafcf8' }));
+
+      if (stageIdx === 0) {
+        const w = Math.round(220 * (0.7 + 0.3 * p));
+        svg.append(svgEl('rect', {
+          x: Math.round(160 - w / 2), y: 26, width: w, height: 48, rx: 10,
+          fill: accentSoft, stroke: accent, 'stroke-width': 2
+        }));
+        svg.append(svgEl('text', {
+          x: 160, y: 56, 'text-anchor': 'middle',
+          fill: accent, 'font-size': 20, class: 'ca-num-txt'
+        }, String(num)));
+        svg.append(svgEl('rect', {
+          x: 42, y: 88, width: 236, height: 26, rx: 8,
+          fill: PAL.white, stroke: PAL.grid, 'stroke-width': 1.4
+        }));
+        svg.append(svgEl('text', {
+          x: 160, y: 105, 'text-anchor': 'middle',
+          fill: PAL.ink, 'font-size': 11, class: 'ca-ar-txt', direction: 'rtl'
+        }, 'العدد الكامل: ' + num + ' (قبل القسمة على 2)'));
+      } else {
+        const gap = Math.round(12 * p);
+        // Highlighted first half
+        svg.append(svgEl('rect', {
+          x: 44 - Math.round(gap / 2), y: 26, width: 112, height: 48, rx: 9,
+          fill: accentSoft, stroke: accent, 'stroke-width': 2
+        }));
+        svg.append(svgEl('text', {
+          x: 100 - Math.round(gap / 2), y: 56, 'text-anchor': 'middle',
+          fill: accent, 'font-size': 19, class: 'ca-num-txt'
+        }, String(halved)));
+        // Dashed cut line
+        svg.append(svgEl('line', {
+          x1: 160, y1: 20, x2: 160, y2: 80,
+          stroke: accent, 'stroke-width': 1.8, 'stroke-dasharray': '4 3', opacity: 0.8
+        }));
+        // Second equal half (muted)
+        svg.append(svgEl('rect', {
+          x: 164 + Math.round(gap / 2), y: 26, width: 112, height: 48, rx: 9,
+          fill: PAL.white, stroke: accent, 'stroke-width': 1.5, 'stroke-dasharray': '4 3', opacity: 0.85
+        }));
+        svg.append(svgEl('text', {
+          x: 220 + Math.round(gap / 2), y: 56, 'text-anchor': 'middle',
+          fill: PAL.muted, 'font-size': 18, class: 'ca-num-txt'
+        }, String(halved)));
+        // Bottom formula pill
+        svg.append(svgEl('rect', {
+          x: 36, y: 88, width: 248, height: 26, rx: 8,
+          fill: PAL.goldSoft, stroke: PAL.gold, 'stroke-width': 1.5
+        }));
+        svg.append(svgEl('text', {
+          x: 160, y: 105, 'text-anchor': 'middle',
+          fill: PAL.goldInk, 'font-size': 12.5, class: 'ca-num-txt'
+        }, num + ' ÷ 2 = ' + halved));
+      }
+      return;
+    }
+
+    if (mode === 'ten_mult') {
+      const baseA = Number(cfg.baseA || 3);
+      const baseB = Number(cfg.baseB || 4);
+      const prod = baseA * baseB;
+      const stageIdx = mmState ? mmState.stepIdx : 1;
+      const accent = '#3b6b18';
+      const accentSoft = '#eef6e6';
+
+      svg.append(svgEl('rect', { x: 0, y: 0, width: 320, height: 124, rx: 8, fill: '#fafcf8' }));
+
+      // Base fact box
+      svg.append(svgEl('rect', {
+        x: 54, y: 18, width: 212, height: 34, rx: 9,
+        fill: stageIdx === 0 ? accentSoft : PAL.white,
+        stroke: accent, 'stroke-width': stageIdx === 0 ? 2 : 1.3
+      }));
+      svg.append(svgEl('text', {
+        x: 160, y: 40, 'text-anchor': 'middle',
+        fill: accent, 'font-size': 15.5, class: 'ca-num-txt'
+      }, baseA + ' × ' + baseB + ' = ' + prod));
+
+      if (stageIdx >= 1) {
+        svg.append(svgEl('rect', {
+          x: 42, y: 62, width: 236, height: 42, rx: 10,
+          fill: PAL.goldSoft, stroke: PAL.gold, 'stroke-width': 2,
+          opacity: 0.25 + 0.75 * p
+        }));
+        svg.append(svgEl('text', {
+          x: 160, y: 89, 'text-anchor': 'middle',
+          fill: PAL.goldInk, 'font-size': 17.5, class: 'ca-num-txt',
+          opacity: 0.25 + 0.75 * p
+        }, (baseA * 10) + ' × ' + baseB + ' = ' + (prod * 10)));
+      } else {
+        svg.append(svgEl('rect', {
+          x: 42, y: 68, width: 236, height: 30, rx: 8,
+          fill: PAL.white, stroke: PAL.grid, 'stroke-width': 1.3
+        }));
+        svg.append(svgEl('text', {
+          x: 160, y: 87, 'text-anchor': 'middle',
+          fill: PAL.muted, 'font-size': 11, class: 'ca-ar-txt', direction: 'rtl'
+        }, 'أولاً: نستخدم حقيقة الضرب الأساسية'));
+      }
+      return;
+    }
 
     if (mode === 'split_double' || mode === 'split_half') {
       const isHalf = mode === 'split_half';
@@ -1080,139 +1270,256 @@
       const parts = Array.isArray(cfg.parts) && cfg.parts.length >= 2
         ? cfg.parts
         : (isHalf ? [400, 80] : [70, 5]);
+      const stageIdx = mmState ? mmState.stepIdx : 2;
       const accent = isHalf ? PAL.blue : '#3b6b18';
       const accentSoft = isHalf ? PAL.blueSoft : '#eef6e6';
       const opText = isHalf ? '÷ 2' : '× 2';
       const results = parts.map(v => (isHalf ? v / 2 : v * 2));
       const total = results.reduce((s, v) => s + v, 0);
+      const sumPartsBase = parts.reduce((s, v) => s + Number(v || 0), 0) || 1;
+
+      // Subtle warm backdrop
+      svg.append(svgEl('rect', { x: 0, y: 0, width: 320, height: 124, rx: 8, fill: '#fafcf8' }));
 
       // Top root pill
       svg.append(svgEl('rect', {
-        x: 112, y: 6, width: 96, height: 22, rx: 7,
+        x: 76, y: 7, width: 168, height: 23, rx: 8,
         fill: accentSoft, stroke: accent, 'stroke-width': 1.6
       }));
+      const topTxt = stageIdx === 0
+        ? ('العدد: ' + num)
+        : (num + ' = ' + parts.join(' + '));
       svg.append(svgEl('text', {
-        x: 160, y: 21, 'text-anchor': 'middle',
-        fill: PAL.ink, 'font-size': 12.5, class: 'ca-num-txt'
-      }, num + ' = ' + parts.join(' + ')));
+        x: 160, y: 22.5, 'text-anchor': 'middle',
+        fill: PAL.ink, 'font-size': 12,
+        class: stageIdx === 0 ? 'ca-ar-txt' : 'ca-num-txt',
+        direction: stageIdx === 0 ? 'rtl' : 'ltr'
+      }, topTxt));
 
-      const p1 = Math.min(1, p / 0.55);
-      const p2 = Math.min(1, Math.max(0, (p - 0.35) / 0.55));
-      const xs = parts.length === 3 ? [58, 160, 262] : [94, 226];
-
-      parts.forEach((partVal, i) => {
-        const cx = xs[i];
-        svg.append(svgEl('line', {
-          x1: 160, y1: 28, x2: cx, y2: 40,
-          stroke: accent, 'stroke-width': 1.4, opacity: 0.3 + 0.7 * p1
-        }));
+      // Middle visual Place-Value Bars (x: 24..296, total width 272)
+      const barStart = 24;
+      const totalBarW = 272;
+      if (stageIdx === 0) {
+        const wAnim = Math.round(totalBarW * (0.4 + 0.6 * p));
         svg.append(svgEl('rect', {
-          x: cx - 36, y: 40, width: 72, height: 24, rx: 6,
-          fill: PAL.white, stroke: accent, 'stroke-width': 1.3,
-          opacity: 0.25 + 0.75 * p1
+          x: Math.round(160 - wAnim / 2), y: 42, width: wAnim, height: 34, rx: 8,
+          fill: accentSoft, stroke: accent, 'stroke-width': 1.8
         }));
         svg.append(svgEl('text', {
-          x: cx, y: 55, 'text-anchor': 'middle',
-          fill: accent, 'font-size': 11, class: 'ca-num-txt',
-          opacity: 0.25 + 0.75 * p1
-        }, partVal + ' ' + opText + ' = ' + results[i]));
-      });
+          x: 160, y: 63, 'text-anchor': 'middle',
+          fill: accent, 'font-size': 13, class: 'ca-num-txt'
+        }, String(num)));
+      } else {
+        // Compute proportional segment widths with minimum readable width
+        const rawWidths = parts.map(v => Math.max(58, Math.round((Number(v) / sumPartsBase) * (totalBarW - (parts.length - 1) * 8))));
+        const sumW = rawWidths.reduce((s, w) => s + w, 0) + (parts.length - 1) * 8;
+        const scale = totalBarW / Math.max(1, sumW);
+        const segWidths = rawWidths.map(w => Math.round(w * scale));
+        let curX = barStart;
 
-      // Bottom sum pill
+        parts.forEach((partVal, i) => {
+          const sw = segWidths[i];
+          const cx = curX + sw / 2;
+          const segFill = i === 0 ? accentSoft : (i === 1 ? PAL.goldSoft : PAL.tealSoft);
+          const segStroke = i === 0 ? accent : (i === 1 ? PAL.gold : PAL.teal);
+          const segInk = i === 0 ? accent : (i === 1 ? PAL.goldInk : PAL.teal);
+
+          svg.append(svgEl('line', {
+            x1: 160, y1: 30, x2: cx, y2: 38,
+            stroke: segStroke, 'stroke-width': 1.3, opacity: 0.75
+          }));
+
+          if (stageIdx === 1) {
+            svg.append(svgEl('rect', {
+              x: curX, y: 39, width: sw, height: 38, rx: 7,
+              fill: segFill, stroke: segStroke, 'stroke-width': 1.6,
+              opacity: 0.35 + 0.65 * p
+            }));
+            svg.append(svgEl('text', {
+              x: cx, y: 62, 'text-anchor': 'middle',
+              fill: segInk, 'font-size': 12.5, class: 'ca-num-txt'
+            }, String(partVal)));
+          } else if (!isHalf) {
+            // Doubling: two stacked twin bars showing × 2 visually!
+            svg.append(svgEl('rect', {
+              x: curX, y: 37, width: sw, height: 20, rx: 5,
+              fill: segFill, stroke: segStroke, 'stroke-width': 1.4
+            }));
+            svg.append(svgEl('text', {
+              x: cx, y: 50.5, 'text-anchor': 'middle',
+              fill: segInk, 'font-size': 10, class: 'ca-num-txt'
+            }, String(partVal)));
+
+            svg.append(svgEl('rect', {
+              x: curX, y: 60, width: sw, height: 20, rx: 5,
+              fill: segFill, stroke: segStroke, 'stroke-width': 1.4,
+              opacity: 0.25 + 0.75 * p
+            }));
+            svg.append(svgEl('text', {
+              x: cx, y: 73.5, 'text-anchor': 'middle',
+              fill: segInk, 'font-size': 10, class: 'ca-num-txt',
+              opacity: 0.25 + 0.75 * p
+            }, '+ ' + partVal + ' = ' + results[i]));
+          } else {
+            // Halving: bar sliced cleanly down the middle into two equal halves!
+            svg.append(svgEl('rect', {
+              x: curX, y: 38, width: sw, height: 40, rx: 7,
+              fill: PAL.white, stroke: segStroke, 'stroke-width': 1.5
+            }));
+            const halfW = Math.max(24, Math.round((sw - 4) / 2));
+            svg.append(svgEl('rect', {
+              x: curX + 2, y: 40, width: halfW, height: 36, rx: 5,
+              fill: segFill, opacity: 0.35 + 0.65 * p
+            }));
+            svg.append(svgEl('line', {
+              x1: cx, y1: 38, x2: cx, y2: 78,
+              stroke: segStroke, 'stroke-width': 1.5, 'stroke-dasharray': '3 2'
+            }));
+            svg.append(svgEl('text', {
+              x: curX + 2 + halfW / 2, y: 62, 'text-anchor': 'middle',
+              fill: segInk, 'font-size': 10.5, class: 'ca-num-txt'
+            }, String(results[i])));
+            svg.append(svgEl('text', {
+              x: curX + sw - halfW / 2 - 2, y: 62, 'text-anchor': 'middle',
+              fill: PAL.muted, 'font-size': 10, class: 'ca-num-txt'
+            }, String(results[i])));
+          }
+
+          curX += sw + 8;
+        });
+      }
+
+      // Bottom summary / formula pill
       svg.append(svgEl('rect', {
-        x: 78, y: 70, width: 164, height: 22, rx: 7,
-        fill: PAL.goldSoft, stroke: PAL.gold, 'stroke-width': 1.6,
-        opacity: 0.2 + 0.8 * p2
+        x: 34, y: 90, width: 252, height: 25, rx: 8,
+        fill: stageIdx === 2 ? PAL.goldSoft : PAL.white,
+        stroke: stageIdx === 2 ? PAL.gold : PAL.grid, 'stroke-width': 1.5
       }));
-      svg.append(svgEl('text', {
-        x: 160, y: 85, 'text-anchor': 'middle',
-        fill: PAL.goldInk, 'font-size': 12, class: 'ca-num-txt',
-        opacity: 0.2 + 0.8 * p2
-      }, results.join(' + ') + ' = ' + total));
+      if (stageIdx === 0) {
+        svg.append(svgEl('text', {
+          x: 160, y: 106.5, 'text-anchor': 'middle',
+          fill: PAL.muted, 'font-size': 10.5, class: 'ca-ar-txt', direction: 'rtl'
+        }, 'العدد الكامل قبل التجزئة إلى منازل'));
+      } else if (stageIdx === 1) {
+        svg.append(svgEl('text', {
+          x: 160, y: 106.5, 'text-anchor': 'middle',
+          fill: accent, 'font-size': 11, class: 'ca-num-txt'
+        }, parts.map(v => '(' + v + ' ' + opText + ')').join(' + ')));
+      } else {
+        svg.append(svgEl('text', {
+          x: 160, y: 106.5, 'text-anchor': 'middle',
+          fill: PAL.goldInk, 'font-size': 12, class: 'ca-num-txt'
+        }, results.join(' + ') + ' = ' + total));
+      }
       return;
     }
 
-    // dh_balance: horizontal progression of equivalent products (÷2 / ×2)
+    // dh_balance: Live Geometric Area-Invariance Rectangle Morph + Equivalent Chain Stack
     const steps = Array.isArray(cfg.steps) && cfg.steps.length
       ? cfg.steps
       : [['35', '16'], ['70', '8']];
     const count = Math.min(4, steps.length);
-    const boxW = count >= 4 ? 64 : (count === 3 ? 82 : 112);
-    const gap = count >= 4 ? 14 : (count === 3 ? 22 : 44);
-    const totalW = count * boxW + (count - 1) * gap;
-    const startX = Math.round((320 - totalW) / 2);
+    const activeIdx = mmState ? Math.min(count - 1, mmState.stepIdx) : (count - 1);
+    const prevIdx = mmState && mmState.prevIdx !== undefined ? Math.min(count - 1, mmState.prevIdx) : activeIdx;
+
+    svg.append(svgEl('rect', { x: 0, y: 0, width: 320, height: 124, rx: 8, fill: '#fafcf8' }));
+
+    // Preset constant-area rectangle dimensions (w * h = 3456 px^2 at every step!)
+    const rectPresets = [
+      { w: 48, h: 72 },
+      { w: 68, h: 51 },
+      { w: 96, h: 36 },
+      { w: 133, h: 26 }
+    ];
+    const rFrom = rectPresets[prevIdx] || rectPresets[0];
+    const rTo = rectPresets[activeIdx] || rectPresets[0];
+    const curW = rFrom.w + (rTo.w - rFrom.w) * p;
+    const curH = rFrom.h + (rTo.h - rFrom.h) * p;
+    const areaCx = 88;
+    const areaCy = 60;
+    const rx = areaCx - curW / 2;
+    const ry = areaCy - curH / 2;
+
+    // Area stage frame on the left
+    svg.append(svgEl('rect', {
+      x: 10, y: 8, width: 156, height: 108, rx: 9,
+      fill: PAL.white, stroke: PAL.grid, 'stroke-width': 1.2
+    }));
+
+    // Constant-area morphing rectangle!
+    svg.append(svgEl('rect', {
+      x: rx.toFixed(1), y: ry.toFixed(1),
+      width: curW.toFixed(1), height: curH.toFixed(1),
+      rx: 5, fill: '#e3f0d4', stroke: '#3b6b18', 'stroke-width': 2
+    }));
+
+    // Subtle mid-division dashed lines showing the halving/doubling fold
+    if (activeIdx > 0) {
+      svg.append(svgEl('line', {
+        x1: areaCx.toFixed(1), y1: ry.toFixed(1),
+        x2: areaCx.toFixed(1), y2: (ry + curH).toFixed(1),
+        stroke: '#3b6b18', 'stroke-width': 1.2, 'stroke-dasharray': '3 2', opacity: 0.7
+      }));
+    } else {
+      svg.append(svgEl('line', {
+        x1: rx.toFixed(1), y1: areaCy.toFixed(1),
+        x2: (rx + curW).toFixed(1), y2: areaCy.toFixed(1),
+        stroke: PAL.blue, 'stroke-width': 1.2, 'stroke-dasharray': '3 2', opacity: 0.65
+      }));
+    }
+
+    const curPair = steps[activeIdx] || steps[0];
+    // Width & Height dimension labels on rectangle
+    svg.append(svgEl('text', {
+      x: areaCx, y: Math.max(19, ry - 5).toFixed(1), 'text-anchor': 'middle',
+      fill: '#25450d', 'font-size': 11, class: 'ca-num-txt'
+    }, String(curPair[1])));
+    svg.append(svgEl('text', {
+      x: Math.max(20, rx - 9).toFixed(1), y: (areaCy + 4).toFixed(1), 'text-anchor': 'middle',
+      fill: PAL.blue, 'font-size': 10.5, class: 'ca-num-txt'
+    }, String(curPair[0])));
 
     svg.append(svgEl('text', {
-      x: 160, y: 15, 'text-anchor': 'middle',
-      fill: PAL.muted, 'font-size': 10, class: 'ca-ar-txt', direction: 'rtl'
-    }, 'ننصّف عددًا ونضاعف الآخر فيبقى الناتج متساويًا'));
+      x: 88, y: 109, 'text-anchor': 'middle',
+      fill: '#25450d', 'font-size': 9.5, class: 'ca-ar-txt', direction: 'rtl'
+    }, 'المساحة ثابتة = الناتج نفسه'));
+
+    // Right Zone: Equivalent multiplication chain stack
+    const rowH = count >= 4 ? 22 : (count === 3 ? 27 : 34);
+    const rowGap = count >= 4 ? 5 : 7;
+    const stackH = count * rowH + (count - 1) * rowGap;
+    const startY = Math.round((124 - stackH) / 2);
 
     steps.slice(0, count).forEach((pair, idx) => {
-      const localP = Math.min(1, Math.max(0, (p - idx * 0.16) / 0.55));
-      const x = startX + idx * (boxW + gap);
-      const isLast = idx === count - 1;
+      const y = startY + idx * (rowH + rowGap);
+      const isAct = idx === activeIdx;
+      const isReached = idx <= activeIdx;
       svg.append(svgEl('rect', {
-        x, y: 26, width: boxW, height: 42, rx: 8,
-        fill: isLast ? '#eef6e6' : PAL.white,
-        stroke: isLast ? '#3b6b18' : PAL.tealBorder,
-        'stroke-width': isLast ? 2 : 1.4,
-        opacity: 0.25 + 0.75 * localP
+        x: 174, y, width: 136, height: rowH, rx: 7,
+        fill: isAct ? '#eef6e6' : (isReached ? PAL.white : '#f4f6f4'),
+        stroke: isAct ? '#3b6b18' : (isReached ? PAL.tealBorder : PAL.grid),
+        'stroke-width': isAct ? 2 : 1.2,
+        opacity: isReached ? 1 : 0.55
       }));
       svg.append(svgEl('text', {
-        x: x + boxW / 2, y: 52, 'text-anchor': 'middle',
-        fill: isLast ? '#25450d' : PAL.ink,
-        'font-size': count >= 4 ? 11.5 : 13, class: 'ca-num-txt',
-        opacity: 0.25 + 0.75 * localP
+        x: 242, y: y + rowH / 2 + 4, 'text-anchor': 'middle',
+        fill: isAct ? '#25450d' : (isReached ? PAL.ink : PAL.muted),
+        'font-size': count >= 4 ? 11.5 : 12.5, class: 'ca-num-txt'
       }, pair[0] + ' × ' + pair[1]));
-
-      if (idx < count - 1) {
-        const ax = x + boxW + gap / 2;
-        svg.append(svgEl('text', {
-          x: ax, y: 51, 'text-anchor': 'middle',
-          fill: PAL.goldInk, 'font-size': 13, class: 'ca-num-txt',
-          opacity: localP
-        }, '='));
-      }
     });
-
-    svg.append(svgEl('rect', {
-      x: 62, y: 74, width: 92, height: 19, rx: 9.5,
-      fill: PAL.blueSoft, stroke: PAL.blue, 'stroke-width': 1
-    }));
-    svg.append(svgEl('text', {
-      x: 84, y: 86.5, 'text-anchor': 'middle',
-      fill: PAL.blue, 'font-size': 10, class: 'ca-num-txt'
-    }, '÷ 2'));
-    svg.append(svgEl('text', {
-      x: 126, y: 86.5, 'text-anchor': 'middle',
-      fill: PAL.blue, 'font-size': 10, class: 'ca-ar-txt', direction: 'rtl'
-    }, 'تنصيف'));
-
-    svg.append(svgEl('rect', {
-      x: 166, y: 74, width: 92, height: 19, rx: 9.5,
-      fill: '#eef6e6', stroke: '#3b6b18', 'stroke-width': 1
-    }));
-    svg.append(svgEl('text', {
-      x: 188, y: 86.5, 'text-anchor': 'middle',
-      fill: '#25450d', 'font-size': 10, class: 'ca-num-txt'
-    }, '× 2'));
-    svg.append(svgEl('text', {
-      x: 230, y: 86.5, 'text-anchor': 'middle',
-      fill: '#25450d', 'font-size': 10, class: 'ca-ar-txt', direction: 'rtl'
-    }, 'مضاعفة'));
   }
 
   /* ------------------------------------------------------------------
      Public Mount API: BookConceptAnim.mount(cfg, container, opts)
      ------------------------------------------------------------------ */
-  function renderFrame(svg, cfg, progress, negState) {
+  function renderFrame(svg, cfg, progress, negState, mmState) {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     const kind = cfg.kind || 'neg_context';
     if (kind === 'place_periods') drawPlacePeriods(svg, cfg, progress);
     else if (kind === 'compare_sweep') drawCompareSweep(svg, cfg, progress);
     else if (kind === 'carry_borrow') drawCarryBorrow(svg, cfg, progress);
     else if (kind === 'pattern_table') drawPatternTable(svg, cfg, progress);
-    else if (kind === 'mental_mul') drawMentalMul(svg, cfg, progress);
+    else if (kind === 'mental_mul') drawMentalMul(svg, cfg, progress, mmState);
     else drawNegContext(svg, cfg, progress, negState);
   }
 
@@ -1247,12 +1554,15 @@
     let currentCfg = Object.assign({}, cfg);
     let rafId = 0;
     const isNegInteractive = (currentCfg.kind || 'neg_context') === 'neg_context';
+    const isMentalInteractive = currentCfg.kind === 'mental_mul';
+    const hideControls = Boolean(options.hideControls);
     let negState = isNegInteractive ? makeNegState(currentCfg) : null;
+    let mmState = isMentalInteractive ? makeMentalState(currentCfg) : null;
 
     const card = document.createElement('div');
     card.className = 'ca-card'
       + (options.compact ? ' ca-talk-stage' : '')
-      + (isNegInteractive ? ' is-interactive' : '');
+      + ((isNegInteractive || (isMentalInteractive && !hideControls)) ? ' is-interactive' : '');
     card.setAttribute('aria-label', currentCfg.caption || 'توضيح متحرك للفكرة');
 
     const head = document.createElement('div');
@@ -1267,13 +1577,17 @@
     replayBtn.setAttribute('aria-label', 'إعادة عرض الحركة التوضيحية');
     replayBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>إعادة</span>';
 
-    head.append(caption, replayBtn);
+    if (hideControls) {
+      head.append(caption);
+    } else {
+      head.append(caption, replayBtn);
+    }
 
     const stage = document.createElement('div');
     stage.className = 'ca-stage';
     const svg = svgEl('svg', {
       class: 'ca-svg',
-      viewBox: isNegInteractive ? '0 0 320 124' : '0 0 320 96',
+      viewBox: (isNegInteractive || isMentalInteractive) ? '0 0 320 124' : '0 0 320 96',
       direction: 'ltr',
       role: 'img',
       'aria-hidden': 'true'
@@ -1281,7 +1595,7 @@
     stage.append(svg);
 
     let ctrlMount = null;
-    if (isNegInteractive) {
+    if (isNegInteractive || (isMentalInteractive && !hideControls)) {
       ctrlMount = document.createElement('div');
     }
 
@@ -1305,8 +1619,9 @@
     const runAnim = (durMs) => {
       stopRaf();
       if (isCalmOrReduced()) {
-        renderFrame(svg, currentCfg, 1, negState);
+        renderFrame(svg, currentCfg, 1, negState, mmState);
         if (negState) negState.tweenFrom = undefined;
+        if (mmState) mmState.prevIdx = mmState.stepIdx;
         return;
       }
       const startTs = performance.now();
@@ -1314,18 +1629,73 @@
       const tick = now => {
         const raw = (now - startTs) / dur;
         const t = easeOutCubic(raw);
-        renderFrame(svg, currentCfg, t, negState);
+        renderFrame(svg, currentCfg, t, negState, mmState);
         if (raw < 1) {
           rafId = requestAnimationFrame(tick);
         } else {
           rafId = 0;
           if (negState) negState.tweenFrom = undefined;
+          if (mmState) mmState.prevIdx = mmState.stepIdx;
         }
       };
       rafId = requestAnimationFrame(tick);
     };
 
+    const setMentalStep = (nextIdx) => {
+      if (!mmState) return;
+      const clamped = Math.max(0, Math.min(mmState.maxIdx, nextIdx));
+      mmState.prevIdx = mmState.stepIdx;
+      mmState.stepIdx = clamped;
+      runAnim(360);
+      syncControls();
+      if (typeof options.onStepChange === 'function') {
+        options.onStepChange(clamped);
+      }
+    };
+
     const syncControls = () => {
+      if (isMentalInteractive && ctrlMount && mmState) {
+        ctrlMount.innerHTML = '';
+        const bar = document.createElement('div');
+        bar.className = 'ca-ctrl-bar';
+        const mode = currentCfg.mode || 'dh_balance';
+
+        const prevBtn = document.createElement('button');
+        prevBtn.type = 'button';
+        prevBtn.className = 'ca-ctrl-btn';
+        prevBtn.textContent = 'السابق';
+        prevBtn.disabled = mmState.stepIdx <= 0;
+        prevBtn.addEventListener('click', () => setMentalStep(mmState.stepIdx - 1));
+
+        const readout = document.createElement('div');
+        readout.className = 'ca-ctrl-readout is-pos';
+        readout.setAttribute('aria-live', 'polite');
+
+        if (mode === 'split_double' || mode === 'split_half') {
+          const stLabels = ['العدد الكلي', 'التجزئة', mode === 'split_half' ? 'التنصيف والجمع' : 'المضاعفة والجمع'];
+          readout.innerHTML = '<span>' + (stLabels[mmState.stepIdx] || '') + '</span><bdi dir="ltr">' + (mmState.stepIdx + 1) + ' / 3</bdi>';
+        } else {
+          const steps = Array.isArray(currentCfg.steps) && currentCfg.steps.length ? currentCfg.steps : [['35', '16'], ['70', '8']];
+          const curPair = steps[mmState.stepIdx] || steps[0];
+          readout.innerHTML = '<span>المساحة:</span><bdi dir="ltr">' + curPair[0] + ' × ' + curPair[1] + '</bdi>';
+        }
+
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'ca-ctrl-btn is-primary';
+        const atEnd = mmState.stepIdx >= mmState.maxIdx;
+        nextBtn.innerHTML = atEnd
+          ? '<span>من البداية</span>'
+          : (mode === 'dh_balance' ? '<span>طبّق</span><bdi dir="ltr">÷2 · ×2</bdi>' : '<span>الخطوة التالية</span>');
+        nextBtn.addEventListener('click', () => {
+          setMentalStep(atEnd ? 0 : mmState.stepIdx + 1);
+        });
+
+        bar.append(prevBtn, readout, nextBtn);
+        ctrlMount.append(bar);
+        return;
+      }
+
       if (!isNegInteractive || !ctrlMount || !negState) return;
       ctrlMount.innerHTML = '';
       const mode = currentCfg.mode || 'line_sym';
@@ -1568,6 +1938,14 @@
       stage.addEventListener('pointercancel', endDrag);
     }
 
+    if (isMentalInteractive && !hideControls) {
+      stage.addEventListener('click', () => {
+        if (!mmState) return;
+        const next = mmState.stepIdx >= mmState.maxIdx ? 0 : mmState.stepIdx + 1;
+        setMentalStep(next);
+      });
+    }
+
     const play = () => {
       if (isNegInteractive && negState) {
         if ((currentCfg.mode || 'line_sym') === 'shift') {
@@ -1577,7 +1955,14 @@
           negState.tweenFrom = 0;
         }
       }
-      runAnim(720);
+      if (isMentalInteractive && mmState) {
+        const initIdx = Number.isInteger(options.initialStep)
+          ? Math.max(0, Math.min(mmState.maxIdx, options.initialStep))
+          : (hideControls ? 0 : mmState.maxIdx);
+        mmState.prevIdx = initIdx;
+        mmState.stepIdx = initIdx;
+      }
+      runAnim(hideControls ? 420 : 720);
       syncControls();
     };
 
@@ -1586,10 +1971,16 @@
 
     return {
       replay: play,
+      setStep: setMentalStep,
       update: nextCfg => {
         const prevMode = currentCfg.mode;
         currentCfg = Object.assign({}, nextCfg);
         caption.innerHTML = formatCaptionHTML(currentCfg.caption || '');
+        if (isMentalInteractive) {
+          mmState = makeMentalState(currentCfg);
+          play();
+          return;
+        }
         if (isNegInteractive && negState) {
           if (currentCfg.mode !== prevMode) {
             negState = makeNegState(currentCfg);

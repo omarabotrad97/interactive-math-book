@@ -180,6 +180,377 @@ function computeItemProgressMetrics(doneCount,totalCount,unlocked,hasPartialInte
  }
  return{done:0,total,pct:0,statusKey:'not_started',statusLabel:'لم يبدأ',actionLabel:'ابدأ'};
 }
+function renderGrade1MonkeyEmblemSVG(){
+ return '<svg class="grade-emblem-svg grade-emblem-g1" viewBox="0 0 112 112" aria-hidden="true">'
+  +'<circle cx="56" cy="56" r="50" fill="#e6f6ec" stroke="#78bd96" stroke-width="3"/>'
+  +'<path d="M22 78 C36 68, 76 68, 90 78 C83 93, 70 102, 56 102 C42 102, 29 93, 22 78 Z" fill="#86c45f"/>'
+  +'<circle cx="32" cy="49" r="11" fill="#9c5b34" stroke="#5a3118" stroke-width="2.4"/>'
+  +'<circle cx="32" cy="49" r="6" fill="#f5d6b2"/>'
+  +'<circle cx="80" cy="49" r="11" fill="#9c5b34" stroke="#5a3118" stroke-width="2.4"/>'
+  +'<circle cx="80" cy="49" r="6" fill="#f5d6b2"/>'
+  +'<circle cx="56" cy="53" r="24" fill="#9c5b34" stroke="#5a3118" stroke-width="2.6"/>'
+  +'<path d="M40 50 C40 40, 49 38, 56 44 C63 38, 72 40, 72 50 C75 56, 73 71, 56 71 C39 71, 37 56, 40 50 Z" fill="#f5d6b2"/>'
+  +'<circle cx="48" cy="51" r="3.2" fill="#231610"/>'
+  +'<circle cx="64" cy="51" r="3.2" fill="#231610"/>'
+  +'<circle cx="49" cy="49.8" r="1.1" fill="#ffffff"/>'
+  +'<circle cx="65" cy="49.8" r="1.1" fill="#ffffff"/>'
+  +'<ellipse cx="42" cy="58" rx="4" ry="2.4" fill="#ee9787" opacity="0.7"/>'
+  +'<ellipse cx="70" cy="58" rx="4" ry="2.4" fill="#ee9787" opacity="0.7"/>'
+  +'<path d="M49 61 Q56 67 63 61" fill="none" stroke="#6b2b1d" stroke-width="2.6" stroke-linecap="round"/>'
+  +'<path d="M52 29 C54 22, 62 21, 61 29" fill="none" stroke="#5a3118" stroke-width="2.6" stroke-linecap="round"/>'
+  +'</svg>';
+}
+function renderGradesBookEmblemSVG(){
+ return '<svg class="grades-welcome-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">'
+  +'<rect x="6" y="6" width="52" height="52" rx="16" fill="#116b55"/>'
+  +'<path d="M16 20h12a5 5 0 0 1 4 2.5A5 5 0 0 1 36 20h12v24H36a4.5 4.5 0 0 0-4 2.5A4.5 4.5 0 0 0 28 44H16V20Z" fill="#fffdf8"/>'
+  +'<path d="M32 22.5v24" stroke="#c88d21" stroke-width="3" stroke-linecap="round"/>'
+  +'<rect x="20" y="26" width="8" height="2.6" rx="1.3" fill="#116b55"/>'
+  +'<rect x="20" y="32" width="6" height="2.6" rx="1.3" fill="#c88d21"/>'
+  +'<rect x="36" y="26" width="8" height="2.6" rx="1.3" fill="#116b55"/>'
+  +'<rect x="36" y="32" width="6" height="2.6" rx="1.3" fill="#78bd96"/>'
+  +'</svg>';
+}
+const GRADE1_UNITS=[
+ {
+  id:'g1_u0',
+  unitNum:0,
+  kicker:'الوحدة التمهيدية · ص 7 - 24',
+  title:'الوحدة التمهيدية: الأعداد حتى 10',
+  sub:'الموقع والاتجاه، والأعداد من 0 حتى 10، والعدّ الترتيبي، وقطار الأعداد.',
+  desc:'تُمهّد هذه الوحدة لمفاهيم الموقع والاتجاه (فوق، تحت، أمام، خلف، يمين، يسار) والأعداد حتى 10 عبر أنشطة بصرية وصوتية مخصّصة لطفل الصف الأول الأساسي.',
+  duration:'الدرسان 1 و2 متاحان الآن (31 شاشة)',
+  points:'31 شاشة تفاعلية',
+  kind:'وحدة تفاعلية · الصف الأول الأساسي',
+  isAvailable:true
+ },
+ {
+  id:'g1_u1',
+  unitNum:1,
+  kicker:'الوحدة 1 · ص 27 - 44',
+  title:'الوحدة 1: الأعداد ضمن منزلتين',
+  sub:'العشرات، الآحاد والعشرات، تمثيل الأعداد، القيمة المنزلية، والأعداد الزوجية والفردية.',
+  desc:'تتناول الوحدة الأولى بناء فهم العشرات والآحاد والقيمة المنزلية للأعداد ضمن منزلتين، وقراءتها وكتابتها، ولوحة الأعداد.',
+  duration:'7 دروس + مشروع واختبار',
+  points:'قريباً',
+  kind:'الوحدة 1 · الصف الأول الأساسي',
+  isUpcoming:true,
+  unlockReq:'هذه الوحدة قيد الإعداد وستُضاف قريباً ضمن كتاب الصف الأول الأساسي.'
+ },
+ {
+  id:'g1_u2',
+  unitNum:2,
+  kicker:'الوحدة 2 · ص 47 - 62',
+  title:'الوحدة 2: مقارنة الأعداد وترتيبها',
+  sub:'العدّ تصاعدياً وتنازلياً، العدّ القفزي، العدد السابق والتالي، والمقارنة والترتيب والتقدير.',
+  desc:'يتدرّب الطفل في هذه الوحدة على العدّ القفزي وتحديد العدد السابق والتالي ومقارنة الأعداد وترتيبها وتقديرها.',
+  duration:'6 دروس + مشروع واختبار',
+  points:'قريباً',
+  kind:'الوحدة 2 · الصف الأول الأساسي',
+  isUpcoming:true,
+  unlockReq:'هذه الوحدة قيد الإعداد وستُضاف قريباً ضمن كتاب الصف الأول الأساسي.'
+ },
+ {
+  id:'g1_u3',
+  unitNum:3,
+  kicker:'الوحدة 3 · ص 65 - 82',
+  title:'الوحدة 3: الجمع',
+  sub:'الجمع باستعمال خط الأعداد، الضعف، مكوّنات العدد 10، الإكمال إلى العشرة، وخصائص الجمع.',
+  desc:'يتعلّم الطالب استراتيجيات الجمع الذهني والعملي باستعمال خط الأعداد والضعف ومكوّنات العدد 10 وجمع ثلاثة أعداد.',
+  duration:'7 دروس + مشروع واختبار',
+  points:'قريباً',
+  kind:'الوحدة 3 · الصف الأول الأساسي',
+  isUpcoming:true,
+  unlockReq:'هذه الوحدة قيد الإعداد وستُضاف قريباً ضمن كتاب الصف الأول الأساسي.'
+ },
+ {
+  id:'g1_u4',
+  unitNum:4,
+  kicker:'الوحدة 4 · ص 85 - 98',
+  title:'الوحدة 4: الطرح',
+  sub:'الطرح باستعمال خط الأعداد، الضعف، إيجاد عشرة، الحقائق المترابطة، والعدد المفقود.',
+  desc:'يستكشف الطفل مفاهيم الطرح والحقائق المترابطة وإيجاد العدد المفقود بخطوات محسوسة وتدريجية.',
+  duration:'5 دروس + مشروع واختبار',
+  points:'قريباً',
+  kind:'الوحدة 4 · الصف الأول الأساسي',
+  isUpcoming:true,
+  unlockReq:'هذه الوحدة قيد الإعداد وستُضاف قريباً ضمن كتاب الصف الأول الأساسي.'
+ },
+ {
+  id:'g1_u5',
+  unitNum:5,
+  kicker:'الوحدة 5 · ص 101 - 112',
+  title:'الوحدة 5: معالجة البيانات',
+  sub:'التصنيف وفق خاصية واحدة أو أكثر، جداول البيانات، وتمثيل البيانات بالصور وتفسيرها.',
+  desc:'يتعلّم الطالب تصنيف الأشياء وتنظيمها في جداول وتمثيلها بالصور وتفسيرها بسهولة.',
+  duration:'5 دروس + مشروع ونشاط',
+  points:'قريباً',
+  kind:'الوحدة 5 · الصف الأول الأساسي',
+  isUpcoming:true,
+  unlockReq:'هذه الوحدة قيد الإعداد وستُضاف قريباً ضمن كتاب الصف الأول الأساسي.'
+ }
+];
+const GRADE1_U0_CURRICULUM=[
+ {
+  id:'g1_u0_project',
+  kicker:'مشروع الوحدة · ص 7',
+  title:'مشروع الوحدة: أخطبوط الأعداد',
+  sub:'نشاط تمهيدي ممتع لعدّ الأذرع وتمثيل الأعداد حتى 10.',
+  desc:'مشروع تطبيقي يربط العدّ حتى 10 بتركيب أذرع أخطبوط الأعداد بأسلوب مرح.',
+  duration:'نشاط تطبيقي',
+  points:'قريباً',
+  kind:'مشروع الوحدة التمهيدية',
+  badgeType:'project',
+  isUpcoming:true,
+  unlockReq:'مشروع الوحدة التمهيدية قيد الإعداد، ويمكنك البدء الآن بالدرس 1: الموقع والاتجاه.'
+ },
+ {
+  id:'g1_u0_l1',
+  kicker:'الدرس 1 · ص 8 - 9',
+  title:'الدرس 1: الموقع والاتجاه',
+  sub:'تعرّف المفاهيم المكانية والاتجاهات: فوق، تحت، أمام، خلف، يمين، يسار عبر 16 شريحة صوتية تفاعلية.',
+  desc:'يستكشف طفل الصف الأول المفاهيم المكانية والاتجاهات بالصوت العربي الواضح واللمس والسحب، ويساعد القرد في الوصول إلى الزهرة، مع فقرة أتحدّث والنشاط المنزلي.',
+  duration:'16 شريحة تفاعلية',
+  points:'16 شريحة',
+  kind:'درس تفاعلي كامل (متاح الآن)',
+  badgeType:'lesson',
+  badgeNum:1,
+  isAvailable:true
+ },
+ {
+  id:'g1_u0_l2',
+  kicker:'الدرس 2 · ص 10 - 11',
+  title:'الدرس 2: الأعداد: 1، 2، 3',
+  sub:'عدّ الفراشات، عقد الأصداف، قراءة الأعداد مع النملة، كتابة 1 و2 و3، جدول الحس العددي، ونشاط الملاعق عبر 15 شاشة تفاعلية.',
+  desc:'تجربة تعليمية تفاعلية كاملة لقراءة وكتابة وتمثيل الأعداد 1 و2 و3 بخطوات واضحة وصوت عربي ومطابقة 1:1 وتتبع موجّه.',
+  duration:'15 شاشة تفاعلية',
+  points:'15 شاشة',
+  kind:'درس تفاعلي كامل (متاح الآن)',
+  badgeType:'lesson',
+  badgeNum:2,
+  isAvailable:true
+ },
+ {
+  id:'g1_u0_l3',
+  kicker:'الدرس 3 · ص 12 - 13',
+  title:'الدرس 3: العددان: 4، 5',
+  sub:'حديقة الأزهار، مرآب السيارات، الدببة، قراءة الأعداد مع النملة، صندوق الفواكه والكتابة، أوراق التفاح، ونشاط المجموعتين عبر 11 شاشة تفاعلية.',
+  desc:'تجربة تعليمية تفاعلية كاملة لقراءة وكتابة وتمثيل العددين 4 و5 بالعد التفاعلي والفيزياء والكتابة الموجّهة.',
+  duration:'11 شاشة تفاعلية',
+  points:'11 شاشة',
+  kind:'درس تفاعلي كامل (متاح الآن)',
+  badgeType:'lesson',
+  badgeNum:3,
+  isAvailable:true
+ },
+ {
+  id:'g1_u0_l4',
+  kicker:'الدرس 4 · ص 14',
+  title:'الدرس 4: العدد صفر',
+  sub:'فهم معنى العدد صفر عندما لا توجد عناصر في المجموعة.',
+  desc:'درس تفاعلي يوضّح مفهوم الصفر من خلال مشاهد مألوفة للطفل.',
+  duration:'درس تفاعلي',
+  points:'قريباً',
+  kind:'الوحدة التمهيدية · الصف الأول',
+  badgeType:'locked',
+  badgeNum:4,
+  isUpcoming:true,
+  unlockReq:'هذا الدرس قيد الإعداد وسيُضاف قريباً. يمكنك البدء بالدرس 1: الموقع والاتجاه الآن.'
+ },
+ {
+  id:'g1_u0_l5',
+  kicker:'الدرس 5 · ص 16',
+  title:'الدرس 5: الأعداد: 6، 7، 8',
+  sub:'عدّ المجموعات وتمييز الأعداد 6 و7 و8 وكتابتها.',
+  desc:'درس تفاعلي للعدّ والتمييز بين الأعداد 6 و7 و8.',
+  duration:'درس تفاعلي',
+  points:'قريباً',
+  kind:'الوحدة التمهيدية · الصف الأول',
+  badgeType:'locked',
+  badgeNum:5,
+  isUpcoming:true,
+  unlockReq:'هذا الدرس قيد الإعداد وسيُضاف قريباً. يمكنك البدء بالدرس 1: الموقع والاتجاه الآن.'
+ },
+ {
+  id:'g1_u0_l6',
+  kicker:'الدرس 6 · ص 18',
+  title:'الدرس 6: العددان: 9، 10',
+  sub:'استكمال العدّ حتى 10 وتمثيل العددين 9 و10.',
+  desc:'درس تفاعلي لإتقان العدّ والتمثيل للعددين 9 و10.',
+  duration:'درس تفاعلي',
+  points:'قريباً',
+  kind:'الوحدة التمهيدية · الصف الأول',
+  badgeType:'locked',
+  badgeNum:6,
+  isUpcoming:true,
+  unlockReq:'هذا الدرس قيد الإعداد وسيُضاف قريباً. يمكنك البدء بالدرس 1: الموقع والاتجاه الآن.'
+ },
+ {
+  id:'g1_u0_l7',
+  kicker:'الدرس 7 · ص 20',
+  title:'الدرس 7: العدّ الترتيبي',
+  sub:'تحديد مواقع الأشياء بالأعداد الترتيبية من الأول حتى العاشر.',
+  desc:'درس تفاعلي لتعرّف الترتيب المكاني والأعداد الترتيبية.',
+  duration:'درس تفاعلي',
+  points:'قريباً',
+  kind:'الوحدة التمهيدية · الصف الأول',
+  badgeType:'locked',
+  badgeNum:7,
+  isUpcoming:true,
+  unlockReq:'هذا الدرس قيد الإعداد وسيُضاف قريباً. يمكنك البدء بالدرس 1: الموقع والاتجاه الآن.'
+ },
+ {
+  id:'g1_u0_play',
+  kicker:'لنلعب معاً · ص 22',
+  title:'لنلعب معاً: قطار الأعداد',
+  sub:'لعبة تفاعلية لمراجعة الأعداد حتى 10 بالترتيب.',
+  desc:'نشاط لعب جماعي لمراجعة مفاهيم الوحدة التمهيدية.',
+  duration:'لعبة مراجعة',
+  points:'قريباً',
+  kind:'نشاط مراجعة · الصف الأول',
+  badgeType:'locked',
+  badgeNum:8,
+  isUpcoming:true,
+  unlockReq:'نشاط قطار الأعداد قيد الإعداد وسيُضاف قريباً.'
+ },
+ {
+  id:'g1_u0_exam',
+  kicker:'تقويم ختامي · ص 24',
+  title:'اختبار نهاية الوحدة',
+  sub:'مراجعة شاملة لمهارات الوحدة التمهيدية (الأعداد حتى 10).',
+  desc:'اختبار مبسّط بالصوت والصور لقياس إتقان مهارات الوحدة التمهيدية.',
+  duration:'اختبار الوحدة',
+  points:'قريباً',
+  kind:'اختبار نهاية الوحدة · الصف الأول',
+  badgeType:'exam',
+  badgeNum:9,
+  isUpcoming:true,
+  unlockReq:'اختبار نهاية الوحدة التمهيدية قيد الإعداد وسيُضاف قريباً.'
+ }
+];
+function isGrade1SubView(sub){
+ return sub==='g1_units'||sub==='g1_u0_sections';
+}
+function getGrade1OverviewData(){
+ const reg=typeof G1LessonRegistry!=='undefined'?G1LessonRegistry:null;
+ const list=reg?reg.list():[];
+ const g1Root=state.grade1&&typeof state.grade1==='object'?state.grade1:{};
+ const lessons={};
+ const lastSlideIndices={};
+ let done=0;
+ let total=0;
+ let started=false;
+ const startedEntries=[];
+
+ list.forEach(entry=>{
+  const key=entry.storeKey;
+  const itemTotal=reg.getTotalSlides(entry);
+  const store=g1Root[key]||{completedSlides:[],lastSlideIndex:0,started:false};
+  const itemDone=Array.isArray(store.completedSlides)?Math.min(itemTotal,store.completedSlides.length):0;
+  const lastIdx=Math.max(0,Math.min(itemTotal-1,Number(store.lastSlideIndex)||0));
+  const itemStarted=Boolean(store.started||itemDone>0||lastIdx>0);
+  const metrics=computeItemProgressMetrics(itemDone,itemTotal,true,itemStarted);
+  lessons[key]=metrics;
+  lastSlideIndices[key]=lastIdx;
+  done+=itemDone;
+  total+=itemTotal;
+  if(itemStarted){started=true;startedEntries.push(entry);}
+ });
+
+ const storedLast=g1Root.lastActiveLesson;
+ const firstKey=(list[0]&&list[0].storeKey)||'u0Lesson1';
+ let fallbackKey=firstKey;
+ if(startedEntries.length){
+  const sortedStarted=startedEntries.slice().sort((a,b)=>(b.resumePriority||0)-(a.resumePriority||0));
+  fallbackKey=sortedStarted[0].storeKey;
+ }
+ const lastActive=(storedLast&&lessons[storedLast]&&startedEntries.some(e=>e.storeKey===storedLast))
+  ?storedLast
+  :fallbackKey;
+
+ const out={
+  done,
+  total,
+  pct:computeItemProgressMetrics(done,total,true,started).pct,
+  lastSlideIndex:Number.isInteger(lastSlideIndices[lastActive])?lastSlideIndices[lastActive]:0,
+  l1LastSlideIndex:lastSlideIndices.u0Lesson1||0,
+  l2LastSlideIndex:lastSlideIndices.u0Lesson2||0,
+  l3LastSlideIndex:lastSlideIndices.u0Lesson3||0,
+  lastSlideIndices,
+  lastActiveLesson:lastActive,
+  started,
+  lessons,
+  u0Lesson1:lessons.u0Lesson1||computeItemProgressMetrics(0,16,true,false),
+  u0Lesson2:lessons.u0Lesson2||computeItemProgressMetrics(0,15,true,false),
+  u0Lesson3:lessons.u0Lesson3||computeItemProgressMetrics(0,11,true,false),
+  unit0:computeItemProgressMetrics(done,total,true,started),
+  grade1:computeItemProgressMetrics(done,total,true,started)
+ };
+ return out;
+}
+function closeActiveGrade1Lessons(){
+ const reg=typeof G1LessonRegistry!=='undefined'?G1LessonRegistry:null;
+ const engines=reg
+  ?reg.list().map(entry=>reg.getEngine(entry))
+  :[typeof G1PositionLesson!=='undefined'?G1PositionLesson:null,typeof G1Numbers123Lesson!=='undefined'?G1Numbers123Lesson:null,typeof G1Numbers45Lesson!=='undefined'?G1Numbers45Lesson:null];
+ engines.forEach(eng=>{
+  if(eng&&typeof eng.isOpen==='function'&&eng.isOpen()&&typeof eng.close==='function'){
+   eng.close({notifyExit:false});
+  }
+ });
+ if(typeof G1L5CarsPreview!=='undefined'&&typeof G1L5CarsPreview.isOpen==='function'&&G1L5CarsPreview.isOpen()){
+  G1L5CarsPreview.close({notifyExit:false});
+ }
+ if(typeof G1Audio!=='undefined'&&typeof G1Audio.stopSpeech==='function'){
+  G1Audio.stopSpeech();
+ }
+}
+function closeGrade1Lesson(){
+ state.activeGrade='grade1';
+ state.mapSubView='g1_u0_sections';
+ state.viewMode='map';
+ renderDuolingoMap();
+ updateViewDom();
+ renderHUD();
+ saveState();
+ window.scrollTo?.({top:0,behavior:reduced.matches?'instant':'smooth'});
+}
+function openGrade1Lesson(idOrEntry,opts){
+ const reg=typeof G1LessonRegistry!=='undefined'?G1LessonRegistry:null;
+ const entry=reg?reg.get(idOrEntry):null;
+ if(!entry)return;
+ const options=opts&&typeof opts==='object'?opts:{};
+ if(typeof stopSpeech==='function')stopSpeech();
+ pauseRapid();stopStory();cancelDigitGestures();dragController?.cancel();
+ if(typeof L1Runner!=='undefined'&&L1Runner.closeToMap){L1Runner.closeToMap();}
+ closeActiveGrade1Lessons();
+ closeAllNodePopovers();
+ state.infiniteMode=false;
+ state.activeGrade='grade1';
+ if(!state.grade1)state.grade1=createDefaultGrade1State();
+ state.grade1.lastActiveLesson=entry.storeKey;
+ state.mapSubView=entry.mapSubView||'g1_u0_sections';
+ state.viewMode=entry.viewMode;
+ updateViewDom();
+ saveState();
+ document.title=entry.documentTitle;
+ const globalHeading=$('app-global-heading');
+ if(globalHeading)globalHeading.textContent=entry.headingText;
+ const eng=reg.getEngine(entry);
+ if(eng&&typeof eng.open==='function'){
+  eng.open({
+   slideIndex:options.slideIndex,
+   fromUserGesture:options.fromUserGesture!==false,
+   onExit:closeGrade1Lesson
+  });
+ }
+}
+function openGrade1PositionLesson(opts){openGrade1Lesson('u0Lesson1',opts);}
+function closeGrade1PositionLesson(){closeGrade1Lesson();}
+function openGrade1Numbers123Lesson(opts){openGrade1Lesson('u0Lesson2',opts);}
+function closeGrade1Numbers123Lesson(){closeGrade1Lesson();}
+function openGrade1Numbers45Lesson(opts){openGrade1Lesson('u0Lesson3',opts);}
+function closeGrade1Numbers45Lesson(){closeGrade1Lesson();}
 function getCurriculumOverviewData(){
  const l1Done=PATH_NODES.filter(n=>isNodeCompleted(n.id)).length;
  const l1Total=PATH_NODES.length;
@@ -232,7 +603,13 @@ function getCurriculumOverviewData(){
  const u2CountTotal=u2_project.total+u2_lesson1.total;
  const unit2=computeItemProgressMetrics(u2DoneTotal,u2CountTotal,u2Unlocked,u2_lesson1.statusKey==='in_progress');
 
- return{project,lesson1,lesson2,lesson3,lesson4,lesson5,unit1_exam,unit1,u2_project,u2_lesson1,unit2};
+ const g5Done=unit1.done+unit2.done;
+ const g5Total=unit1.total+unit2.total;
+ const g5Partial=unit1.statusKey==='in_progress'||unit2.statusKey==='in_progress'||unit1.statusKey==='completed';
+ const grade5=computeItemProgressMetrics(g5Done,g5Total,true,g5Partial);
+ const g1=getGrade1OverviewData();
+
+ return{project,lesson1,lesson2,lesson3,lesson4,lesson5,unit1_exam,unit1,u2_project,u2_lesson1,unit2,grade5,g1};
 }
 function getResumeLessonInfo(ovData){
  const ov=ovData||getCurriculumOverviewData();
@@ -383,23 +760,50 @@ function applyDuoLessonTheme(sub){
  mapEl.style.setProperty('--duo-accent-tint',theme.tintBg);
  mapEl.style.setProperty('--duo-accent-text',theme.accentText);
 }
-function renderDuolingoStats(){
- const streakVal=typeof state==='object'&&state?(state.streak||0):0;
- const ptsVal=typeof totalPoints==='function'?totalPoints():0;
- const heartsVal=typeof state==='object'&&state?(typeof state.hearts==='number'?state.hearts:3):3;
- const statsHTML=''
-  +'<span class="duo-stat-item is-streak" title="سلسلة الإجابات الصحيحة" aria-label="سلسلة الإجابات: '+ar(streakVal)+'">'
-  +'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12.5 2.2c.3 2.5-1.1 4.4-2.4 5.9C8.6 9.8 7 11.7 7 14.3A5.2 5.2 0 0 0 12.2 19.5c3 0 5.3-2.3 5.3-5.3 0-2.8-1.6-5.2-3.4-7-.4 1.3-1.2 2.2-2.2 2.6.8-1.9 1.3-4.6.6-7.6z"/></svg>'
-  +'<bdi>'+ar(streakVal)+'</bdi>'
-  +'</span>'
-  +'<span class="duo-stat-item is-xp" title="مجموع نقاط الخبرة" aria-label="النقاط: '+ar(ptsVal)+' نقطة">'
-  +'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><polygon points="12,2 14.8,8.7 22,9.4 16.5,14.1 18.2,21.2 12,17.4 5.8,21.2 7.5,14.1 2,9.4 9.2,8.7"/></svg>'
-  +'<bdi>'+ar(ptsVal)+'</bdi>'
-  +'</span>'
-  +'<span class="duo-stat-item is-hearts" title="القلوب المتبقية" aria-label="القلوب: '+ar(heartsVal)+' من 3">'
-  +'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 20.5s-7.5-4.7-9.5-9A5.4 5.4 0 0 1 12 6.3a5.4 5.4 0 0 1 9.5 5.2c-2 4.3-9.5 9-9.5 9z"/></svg>'
-  +'<bdi>'+ar(heartsVal)+'</bdi>'
-  +'</span>';
+function renderDuolingoStats(subOverride){
+ const sub=subOverride||state.mapSubView||'grades';
+ let statsHTML='';
+ if(isGrade1SubView(sub)){
+  const g1=getGrade1OverviewData();
+  statsHTML=''
+   +'<span class="duo-stat-item is-g1-slides" title="شرائح الصف الأول المكتملة" aria-label="شرائح الصف الأول المكتملة: '+ar(g1.done)+' من '+ar(g1.total)+'">'
+   +'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2.5"/><path d="M8 21h8"/><path d="M12 18v3"/></svg>'
+   +'<bdi dir="ltr">'+ar(g1.done)+'/'+ar(g1.total)+'</bdi>'
+   +'</span>'
+   +'<span class="duo-stat-item is-g1-pct" title="نسبة الإنجاز في الدرس الأول" aria-label="نسبة الإنجاز: '+ar(g1.pct)+' في المئة">'
+   +'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><polygon points="12,2 14.8,8.7 22,9.4 16.5,14.1 18.2,21.2 12,17.4 5.8,21.2 7.5,14.1 2,9.4 9.2,8.7"/></svg>'
+   +'<bdi>'+ar(g1.pct)+'%</bdi>'
+   +'</span>';
+ }else if(sub==='grades'){
+  const g1=getGrade1OverviewData();
+  const ptsVal=typeof totalPoints==='function'?totalPoints():0;
+  statsHTML=''
+   +'<span class="duo-stat-item is-g1-slides" title="الصف الأول الأساسي" aria-label="تقدم الصف الأول: '+ar(g1.pct)+' في المئة">'
+   +'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>'
+   +'<span>الأول <bdi>'+ar(g1.pct)+'%</bdi></span>'
+   +'</span>'
+   +'<span class="duo-stat-item is-xp" title="نقاط الصف الخامس" aria-label="نقاط الصف الخامس: '+ar(ptsVal)+' نقطة">'
+   +'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><polygon points="12,2 14.8,8.7 22,9.4 16.5,14.1 18.2,21.2 12,17.4 5.8,21.2 7.5,14.1 2,9.4 9.2,8.7"/></svg>'
+   +'<bdi>'+ar(ptsVal)+'</bdi>'
+   +'</span>';
+ }else{
+  const streakVal=typeof state==='object'&&state?(state.streak||0):0;
+  const ptsVal=typeof totalPoints==='function'?totalPoints():0;
+  const heartsVal=typeof state==='object'&&state?(typeof state.hearts==='number'?state.hearts:3):3;
+  statsHTML=''
+   +'<span class="duo-stat-item is-streak" title="سلسلة الإجابات الصحيحة" aria-label="سلسلة الإجابات: '+ar(streakVal)+'">'
+   +'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12.5 2.2c.3 2.5-1.1 4.4-2.4 5.9C8.6 9.8 7 11.7 7 14.3A5.2 5.2 0 0 0 12.2 19.5c3 0 5.3-2.3 5.3-5.3 0-2.8-1.6-5.2-3.4-7-.4 1.3-1.2 2.2-2.2 2.6.8-1.9 1.3-4.6.6-7.6z"/></svg>'
+   +'<bdi>'+ar(streakVal)+'</bdi>'
+   +'</span>'
+   +'<span class="duo-stat-item is-xp" title="مجموع نقاط الخبرة" aria-label="النقاط: '+ar(ptsVal)+' نقطة">'
+   +'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><polygon points="12,2 14.8,8.7 22,9.4 16.5,14.1 18.2,21.2 12,17.4 5.8,21.2 7.5,14.1 2,9.4 9.2,8.7"/></svg>'
+   +'<bdi>'+ar(ptsVal)+'</bdi>'
+   +'</span>'
+   +'<span class="duo-stat-item is-hearts" title="القلوب المتبقية" aria-label="القلوب: '+ar(heartsVal)+' من 3">'
+   +'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 20.5s-7.5-4.7-9.5-9A5.4 5.4 0 0 1 12 6.3a5.4 5.4 0 0 1 9.5 5.2c-2 4.3-9.5 9-9.5 9z"/></svg>'
+   +'<bdi>'+ar(heartsVal)+'</bdi>'
+   +'</span>';
+ }
  const mob=$('duo-mobile-stats');
  if(mob)mob.innerHTML=statsHTML;
  const rail=$('duo-rail-stats');
@@ -409,6 +813,55 @@ function renderQuickLessonStrip(sub,ovData){
  const strip=$('duo-quick-strip');if(!strip)return;
  const ov=ovData||getCurriculumOverviewData();
  strip.replaceChildren();
+ const gradesBtn=document.createElement('button');
+ gradesBtn.type='button';
+ gradesBtn.className='duo-qchip is-overview'+(sub==='grades'?' is-active':'');
+ if(sub==='grades')gradesBtn.setAttribute('aria-current','page');
+ gradesBtn.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>الصفوف</span>';
+ gradesBtn.addEventListener('click',()=>setMapSubView('grades',true));
+ strip.append(gradesBtn);
+
+ if(sub==='grades'){
+  const g1Chip=document.createElement('button');
+  g1Chip.type='button';
+  g1Chip.className='duo-qchip';
+  g1Chip.innerHTML='<span class="duo-qchip-num" aria-hidden="true"><bdi>1</bdi></span><span class="duo-qchip-lbl">الصف الأول</span>';
+  g1Chip.addEventListener('click',()=>setMapSubView('g1_units',true));
+  strip.append(g1Chip);
+
+  const g5Chip=document.createElement('button');
+  g5Chip.type='button';
+  g5Chip.className='duo-qchip';
+  g5Chip.innerHTML='<span class="duo-qchip-num" aria-hidden="true"><bdi>5</bdi></span><span class="duo-qchip-lbl">الصف الخامس</span>';
+  g5Chip.addEventListener('click',()=>setMapSubView('units',true));
+  strip.append(g5Chip);
+  return;
+ }
+
+ if(isGrade1SubView(sub)){
+  const g1U=document.createElement('button');
+  g1U.type='button';
+  g1U.className='duo-qchip'+(sub==='g1_units'?' is-active':'');
+  g1U.innerHTML='<span class="duo-qchip-num" aria-hidden="true"><bdi>1</bdi></span><span class="duo-qchip-lbl">وحدات الصف الأول</span>';
+  g1U.addEventListener('click',()=>setMapSubView('g1_units',true));
+  strip.append(g1U);
+
+  const g1U0=document.createElement('button');
+  g1U0.type='button';
+  g1U0.className='duo-qchip'+(sub==='g1_u0_sections'?' is-active':'');
+  g1U0.innerHTML='<span class="duo-qchip-num" aria-hidden="true"><bdi>0</bdi></span><span class="duo-qchip-lbl">الوحدة التمهيدية</span>';
+  g1U0.addEventListener('click',()=>setMapSubView('g1_u0_sections',true));
+  strip.append(g1U0);
+
+  const g1L1=document.createElement('button');
+  g1L1.type='button';
+  g1L1.className='duo-qchip'+(ov.g1.pct>=100?' is-done':'');
+  g1L1.innerHTML='<span class="duo-qchip-num" aria-hidden="true"><bdi>1</bdi></span><span class="duo-qchip-lbl">الموقع والاتجاه</span>';
+  g1L1.addEventListener('click',()=>openGrade1PositionLesson({fromUserGesture:true}));
+  strip.append(g1L1);
+  return;
+ }
+
  const isUnit2Ctx=(sub==='u2_sections'||sub==='u2_lesson1');
  const isOverview=(sub==='sections'||sub==='units'||sub==='u2_sections');
  const unitsBtn=document.createElement('button');
@@ -550,8 +1003,98 @@ function renderCompanionRail(sub,ovData){
  const list=$('duo-rail-lessons');if(!list)return;
  const ov=ovData||getCurriculumOverviewData();
  const isUnit2Ctx=(sub==='u2_sections'||sub==='u2_lesson1');
+ const isG1Ctx=isGrade1SubView(sub);
+ const isGradesCtx=(sub==='grades');
  list.replaceChildren();
  const railTitle=$('duo-rail-roadmap-title');
+ const allUnitsBtn=$('duo-rail-all-units');
+ const progTitle=$('duo-rail-prog-title');
+ const pctEl=$('duo-rail-unit-pct');
+ const barEl=$('duo-rail-unit-bar');
+ const capEl=$('duo-rail-unit-caption');
+ const tutorBtn=$('duo-rail-open-tutor');
+ const reportBtn=$('duo-rail-open-report');
+
+ if(isGradesCtx){
+  if(railTitle)railTitle.textContent='الصفوف الدراسية';
+  if(allUnitsBtn)allUnitsBtn.textContent='الصف الأول';
+  const gradeRows=[
+   {key:'g1_units',num:1,label:'الصف الأول الأساسي',pct:ov.g1.pct,accent:'#1b734c',tint:'#e6f6ec'},
+   {key:'units',num:5,label:'الصف الخامس الأساسي',pct:ov.grade5.pct,accent:'#116b55',tint:'#e8f5f0'}
+  ];
+  gradeRows.forEach(row=>{
+   const btn=document.createElement('button');
+   btn.type='button';
+   btn.className='duo-rail-lesson-btn'+(row.pct>=100?' is-done':'');
+   btn.style.setProperty('--row-accent',row.accent);
+   btn.style.setProperty('--row-tint',row.tint);
+   btn.innerHTML='<span class="duo-rl-badge" aria-hidden="true"><bdi>'+ar(row.num)+'</bdi></span>'
+    +'<span class="duo-rl-body">'
+    +'<strong class="duo-rl-title">'+row.label+'</strong>'
+    +'<span class="duo-rl-bar-row"><span class="duo-rl-track"><i style="width:'+row.pct+'%"></i></span><small><bdi>'+ar(row.pct)+'%</bdi></small></span>'
+    +'</span>';
+   btn.addEventListener('click',()=>setMapSubView(row.key,true));
+   list.append(btn);
+  });
+  if(progTitle)progTitle.textContent='تقدّمك في الكتاب';
+  const combinedPct=Math.round((ov.g1.pct+ov.grade5.pct)/2);
+  if(pctEl)pctEl.innerHTML='<bdi>'+ar(combinedPct)+'%</bdi>';
+  if(barEl)barEl.innerHTML='<div class="duo-rail-unit-track" role="progressbar" aria-label="ملخص تقدم الكتاب: '+ar(combinedPct)+' في المئة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+combinedPct+'"><i style="width:'+combinedPct+'%"></i></div>';
+  if(capEl)capEl.textContent='الصف الأول: '+ar(ov.g1.done)+' من '+ar(ov.g1.total)+' شريحة · الصف الخامس: '+ar(ov.grade5.done)+' محطة.';
+  if(tutorBtn)tutorBtn.hidden=false;
+  if(reportBtn)reportBtn.hidden=false;
+  return;
+ }
+
+ if(isG1Ctx){
+  if(railTitle)railTitle.textContent='الصف الأول · الوحدة التمهيدية';
+  if(allUnitsBtn)allUnitsBtn.textContent='جميع الصفوف';
+  const regRail=typeof G1LessonRegistry!=='undefined'?G1LessonRegistry:null;
+  const g1Rows=regRail?regRail.list().map(entry=>{
+   const metrics=ov.g1.lessons?.[entry.storeKey]||computeItemProgressMetrics(0,entry.defaultTotalSlides,true,false);
+   return{
+    id:entry.curriculumId,
+    storeKey:entry.storeKey,
+    label:entry.railLabel||entry.title,
+    pct:metrics.pct,
+    accent:entry.accent||'#1b734c',
+    tint:entry.tint||'#e6f6ec',
+    num:entry.num,
+    available:true
+   };
+  }):[];
+  g1Rows.forEach(row=>{
+   const btn=document.createElement('button');
+   btn.type='button';
+   btn.className='duo-rail-lesson-btn'+(row.available?' is-active':' is-locked')+(row.pct>=100?' is-done':'');
+   btn.style.setProperty('--row-accent',row.accent);
+   btn.style.setProperty('--row-tint',row.tint);
+   const badgeInner=row.pct>=100
+    ?'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>'
+    :(row.available?'<bdi>'+ar(row.num)+'</bdi>':'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>');
+   btn.innerHTML='<span class="duo-rl-badge" aria-hidden="true">'+badgeInner+'</span>'
+    +'<span class="duo-rl-body">'
+    +'<strong class="duo-rl-title">'+row.label+'</strong>'
+    +'<span class="duo-rl-bar-row"><span class="duo-rl-track"><i style="width:'+row.pct+'%"></i></span><small>'+(row.available?'<bdi>'+ar(row.pct)+'%</bdi>':'قريباً')+'</small></span>'
+    +'</span>';
+   btn.addEventListener('click',()=>{
+    if(row.storeKey&&row.available)openGrade1Lesson(row.storeKey,{fromUserGesture:true});
+    else showCurriculumSheet(row.id);
+   });
+   list.append(btn);
+  });
+  if(progTitle)progTitle.textContent='تقدّمك في الصف الأول';
+  if(pctEl)pctEl.innerHTML='<bdi>'+ar(ov.g1.pct)+'%</bdi>';
+  if(barEl)barEl.innerHTML='<div class="duo-rail-unit-track" role="progressbar" aria-label="تقدم الصف الأول: '+ar(ov.g1.pct)+' في المئة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+ov.g1.pct+'"><i style="width:'+ov.g1.pct+'%"></i></div>';
+  if(capEl)capEl.textContent='أنجزت '+ar(ov.g1.done)+' من '+ar(ov.g1.total)+' شاشة في الوحدة التمهيدية.';
+  if(tutorBtn)tutorBtn.hidden=false;
+  if(reportBtn)reportBtn.hidden=true;
+  return;
+ }
+
+ if(progTitle)progTitle.textContent='تقدّمك في الوحدة';
+ if(tutorBtn)tutorBtn.hidden=false;
+ if(reportBtn)reportBtn.hidden=false;
  if(railTitle)railTitle.innerHTML=isUnit2Ctx?'دروس الوحدة <bdi>2</bdi>':'دروس الوحدة <bdi>1</bdi>';
 
  if(isUnit2Ctx){
@@ -581,13 +1124,9 @@ function renderCompanionRail(sub,ovData){
    btn.addEventListener('click',()=>activateCurriculumItem(row.key));
    list.append(btn);
   });
-  const allUnitsBtn=$('duo-rail-all-units');
   if(allUnitsBtn)allUnitsBtn.textContent='كل الوحدات';
-  const pctEl=$('duo-rail-unit-pct');
   if(pctEl)pctEl.innerHTML='<bdi>'+ar(ov.unit2.pct)+'%</bdi>';
-  const barEl=$('duo-rail-unit-bar');
   if(barEl)barEl.innerHTML='<div class="duo-rail-unit-track" role="progressbar" aria-label="تقدم الوحدة الثانية: '+ar(ov.unit2.pct)+' في المئة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+ov.unit2.pct+'"><i style="width:'+ov.unit2.pct+'%"></i></div>';
-  const capEl=$('duo-rail-unit-caption');
   if(capEl)capEl.textContent='أنجزت '+ar(ov.unit2.done)+' من '+ar(ov.unit2.total)+' محطة في الوحدة الثانية.';
   return;
  }
@@ -644,17 +1183,13 @@ function renderCompanionRail(sub,ovData){
   list.append(btn);
  }
 
- const allUnitsBtn=$('duo-rail-all-units');
  if(allUnitsBtn){
-  allUnitsBtn.textContent=sub==='units'?'دروس القسم 1':'كل الوحدات';
+  allUnitsBtn.textContent=sub==='units'?'جميع الصفوف':'كل الوحدات';
  }
- const pctEl=$('duo-rail-unit-pct');
  if(pctEl)pctEl.innerHTML='<bdi>'+ar(ov.unit1.pct)+'%</bdi>';
- const barEl=$('duo-rail-unit-bar');
  if(barEl){
   barEl.innerHTML='<div class="duo-rail-unit-track" role="progressbar" aria-label="تقدم الوحدة الأولى: '+ar(ov.unit1.pct)+' في المئة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+ov.unit1.pct+'"><i style="width:'+ov.unit1.pct+'%"></i></div>';
  }
- const capEl=$('duo-rail-unit-caption');
  if(capEl){
   capEl.textContent='أنجزت '+ar(ov.unit1.done)+' من '+ar(ov.unit1.total)+' محطة في الوحدة الأولى.';
  }
@@ -752,14 +1287,84 @@ const UPCOMING_SECTIONS=[
   unlockReq:'يفتح «القسم 3 (الوحدة 3: خصائص الأعداد)» بعد إتمام القسم الثاني.'
  }
 ];
+let catalogSearchQuery='';
+function ensureCatalogState(){
+ if(!state.catalog||typeof state.catalog!=='object'){
+  state.catalog={tab:'grades',expandedGrade:null,expandedUnit:null};
+ }
+ return state.catalog;
+}
+function syncCatalogFromSubView(sub){
+ const cat=ensureCatalogState();
+ if(sub==='grades'){
+  cat.expandedGrade=null;
+  cat.expandedUnit=null;
+ }else if(sub==='g1_units'){
+  cat.tab='grades';
+  cat.expandedGrade='grade1';
+  cat.expandedUnit=null;
+ }else if(sub==='g1_u0_sections'){
+  cat.tab='grades';
+  cat.expandedGrade='grade1';
+  cat.expandedUnit='g1_u0';
+ }else if(sub==='units'){
+  cat.tab='grades';
+  cat.expandedGrade='grade5';
+  cat.expandedUnit=null;
+ }else if(sub==='sections'){
+  cat.tab='grades';
+  cat.expandedGrade='grade5';
+  cat.expandedUnit='g5_u1';
+ }else if(sub==='u2_sections'){
+  cat.tab='grades';
+  cat.expandedGrade='grade5';
+  cat.expandedUnit='g5_u2';
+ }
+}
+function normalizeArabicCatalogText(str){
+ return String(str||'')
+  .replace(/[\u064B-\u065F\u0670\u0640]/g,'')
+  .replace(/[أإآ]/g,'ا')
+  .replace(/ى/g,'ي')
+  .replace(/ة/g,'ه')
+  .replace(/\s+/g,' ')
+  .trim()
+  .toLowerCase();
+}
+function renderCatalogTrophySVG(done){
+ return '<svg class="duo-cat-trophy'+(done?' is-done':'')+'" viewBox="0 0 24 24" aria-hidden="true">'
+  +'<path d="M6 4h12v5a6 6 0 0 1-12 0V4z" fill="currentColor" opacity="'+(done?'1':'0.85')+'"/>'
+  +'<path d="M6 6H3.5a1.5 1.5 0 0 0-1.5 1.5v1A3.5 3.5 0 0 0 5.5 12H6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+  +'<path d="M18 6h2.5A1.5 1.5 0 0 1 22 7.5v1a3.5 3.5 0 0 1-3.5 3.5H18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+  +'<path d="M12 15v4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'
+  +'<path d="M8.5 19.5h7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'
+  +'</svg>';
+}
+function renderCatalogChevronSVG(){
+ return '<svg class="duo-cat-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>';
+}
+function renderCatalogLockSVG(){
+ return '<svg class="duo-cat-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+}
+function renderCatalogCheckSVG(){
+ return '<svg class="duo-cat-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
+}
 function setMapSubView(sub,autoScroll=true){
- const allowed=['lesson1','lesson2','lesson3','lesson4','lesson5','unit1_exam','units','u2_sections','u2_lesson1'];
- state.mapSubView=allowed.includes(sub)?sub:'sections';
+ const allowed=['grades','g1_units','g1_u0_sections','sections','lesson1','lesson2','lesson3','lesson4','lesson5','unit1_exam','units','u2_sections','u2_lesson1'];
+ state.mapSubView=allowed.includes(sub)?sub:'grades';
  if(state.mapSubView==='unit1_exam'&&typeof isUnit1ExamUnlocked==='function'&&!isUnit1ExamUnlocked()){
   state.mapSubView='sections';
  }
  if((state.mapSubView==='u2_sections'||state.mapSubView==='u2_lesson1')&&typeof isUnit2Unlocked==='function'&&!isUnit2Unlocked()){
   state.mapSubView='units';
+ }
+ syncCatalogFromSubView(state.mapSubView);
+ if(state.mapSubView==='grades'){
+  state.activeGrade='grades';
+ }else if(isGrade1SubView(state.mapSubView)){
+  state.activeGrade='grade1';
+ }else{
+  state.activeGrade='grade5';
  }
  if(state.mapSubView.startsWith('lesson')||state.mapSubView==='u2_lesson1'){
   state.lastActiveLesson=state.mapSubView;
@@ -787,7 +1392,12 @@ function setMapSubView(sub,autoScroll=true){
  }
 }
 function activateCurriculumItem(itemId){
- if(itemId==='lesson1'){
+ const regItem=typeof G1LessonRegistry!=='undefined'?G1LessonRegistry.findByCurriculumId(itemId):null;
+ if(itemId==='g1_u0'){
+  setMapSubView('g1_u0_sections',true);
+ }else if(regItem){
+  openGrade1Lesson(regItem,{fromUserGesture:true});
+ }else if(itemId==='lesson1'){
   setMapSubView('lesson1',true);
  }else if(itemId==='lesson2'){
   if(typeof isLesson2Unlocked==='function'&&isLesson2Unlocked())setMapSubView('lesson2',true);
@@ -822,250 +1432,664 @@ function activateCurriculumItem(itemId){
   showCurriculumSheet(itemId);
  }
 }
-function renderSectionsOverview(){
- const root=$('duo-sections-root');if(!root)return;
- root.replaceChildren();
- const ov=getCurriculumOverviewData();
- const resume=getResumeLessonInfo(ov);
-
- if(state.mapSubView==='units'){
-  const welcome=document.createElement('section');
-  welcome.className='overview-welcome-banner';
-  welcome.setAttribute('aria-label','ترحيب الكتاب التفاعلي');
-  welcome.innerHTML='<span class="overview-welcome-owl" aria-hidden="true">'+renderDuoOwlSVG()+'</span>'
-   +'<div class="overview-welcome-copy">'
-   +'<strong>أهلاً بك في كتاب الرياضيات التفاعلي</strong>'
-   +'<p>اختر القسم الدراسي لمتابعة الدروس والمحطات التفاعلية خطوة بخطوة.</p>'
-   +'</div>';
-  root.append(welcome);
-
-  const grid=document.createElement('div');
-  grid.className='duo-cards-grid';
-
-  const sec1Card=document.createElement('article');
-  sec1Card.className='duo-sec-card is-current span-full';
-  sec1Card.innerHTML='<div class="duo-sec-top">'
-   +'<span class="duo-sec-badge" aria-hidden="true">'+renderCardBadgeContent('section',1)+'</span>'
-   +'<div class="duo-sec-headings">'
-   +'<div class="duo-sec-meta-line">'
-   +'<span class="duo-sec-kicker">الوحدة <bdi>1</bdi> · <bdi>5</bdi> دروس تفاعلية</span>'
-   +'<span class="duo-sec-status status-'+ov.unit1.statusKey+'">'+ov.unit1.statusLabel+'</span>'
-   +'</div>'
-   +'<h2 class="duo-sec-title">القسم 1: الأعداد: جمعها وطرحها</h2>'
-   +'<p class="duo-sec-desc">القيمة المنزلية ضمن الملايين، مقارنة الأعداد وترتيبها، الجمع والطرح، والأعداد السالبة.</p>'
-   +'</div>'
-   +'</div>'
-   +'<div class="duo-sec-footer">'
-   +renderDuoProgBarHTML(ov.unit1.pct)
-   +'<button type="button" class="duo-sec-cta-btn" data-open-sec="sections">'+ov.unit1.actionLabel+'</button>'
-   +'</div>';
-  sec1Card.querySelector('[data-open-sec="sections"]').addEventListener('click',()=>setMapSubView('sections',true));
-  grid.append(sec1Card);
-
-  /* القسم 2 · الوحدة 2: الضرب والقسمة (مفتوحة بعد اجتياز اختبار الوحدة 1 أو في وضع الاختبار) */
-  const u2Unlocked=typeof isUnit2Unlocked==='function'?isUnit2Unlocked():false;
-  const sec2Card=document.createElement('article');
-  sec2Card.className='duo-sec-card span-full'+(u2Unlocked?'':' is-locked');
-  sec2Card.dataset.unitCard='unit2';
-  sec2Card.innerHTML='<div class="duo-sec-top">'
-   +'<span class="duo-sec-badge" aria-hidden="true">'+renderCardBadgeContent(u2Unlocked?'section':'locked',2)+'</span>'
-   +'<div class="duo-sec-headings">'
-   +'<div class="duo-sec-meta-line">'
-   +'<span class="duo-sec-kicker">الوحدة <bdi>2</bdi> · مشروع الوحدة + الدرس <bdi>1</bdi> التفاعلي</span>'
-   +'<span class="duo-sec-status status-'+ov.unit2.statusKey+'">'+ov.unit2.statusLabel+'</span>'
-   +'</div>'
-   +'<h2 class="duo-sec-title">القسم 2: الضرب والقسمة</h2>'
-   +'<p class="duo-sec-desc">الضرب الذهني بالمضاعفة والتنصيف (ص 30–33)، ومشروع الضرب بالخطوط والطريقة الشبكية (ص 28–29).</p>'
-   +'</div>'
-   +'</div>'
-   +'<div class="duo-sec-footer">'
-   +renderDuoProgBarHTML(ov.unit2.pct)
-   +'<button type="button" class="duo-sec-cta-btn" data-open-sec="u2_sections">'+(u2Unlocked?ov.unit2.actionLabel:'شروط الفتح')+'</button>'
-   +'</div>';
-  sec2Card.querySelector('[data-open-sec="u2_sections"]').addEventListener('click',()=>activateCurriculumItem('u2_sections'));
-  grid.append(sec2Card);
-
-  UPCOMING_SECTIONS.forEach(secItem=>{
-   const m=computeItemProgressMetrics(0,15,false,false);
-   const cleanSecTitle=secItem.title.replace('· الوحدة '+secItem.secNum,'').trim();
-   const card=document.createElement('article');
-   card.className='duo-sec-card is-locked';
-   card.innerHTML='<div class="duo-sec-top">'
-    +'<span class="duo-sec-badge" aria-hidden="true">'+renderCardBadgeContent('locked',secItem.secNum)+'</span>'
-    +'<div class="duo-sec-headings">'
-    +'<div class="duo-sec-meta-line">'
-    +'<span class="duo-sec-kicker">الوحدة <bdi>'+ar(secItem.secNum)+'</bdi></span>'
-    +'<span class="duo-sec-status status-locked">'+m.statusLabel+'</span>'
-    +'</div>'
-    +'<h2 class="duo-sec-title">'+cleanSecTitle+'</h2>'
-    +'<p class="duo-sec-desc">'+secItem.sub+'</p>'
-    +'</div>'
-    +'</div>'
-    +'<div class="duo-sec-footer">'
-    +renderDuoProgBarHTML(0)
-    +'<button type="button" class="duo-sec-cta-btn">'+m.actionLabel+'</button>'
-    +'</div>';
-   card.querySelector('.duo-sec-cta-btn').addEventListener('click',()=>showCurriculumSheet(secItem.id));
-   grid.append(card);
-  });
-  root.append(grid);
-  return;
- }
-
- /* المستوى الثاني (ب): فهرس دروس القسم 2 (الوحدة الثانية: الضرب والقسمة) */
- if(state.mapSubView==='u2_sections'){
-  const backBar=document.createElement('div');
-  backBar.className='duo-sec-backbar';
-  backBar.innerHTML='<button type="button" class="duo-sec-backbtn" id="duo-u2-to-units-btn"><span aria-hidden="true">→</span><span>جميع الأقسام</span></button>'
-   +'<span class="duo-sec-backbar-ctx">الوحدة <bdi>2</bdi> · القسم <bdi>2</bdi>: الضرب والقسمة</span>';
-  backBar.querySelector('#duo-u2-to-units-btn').addEventListener('click',()=>setMapSubView('units',true));
-  root.append(backBar);
-
-  const welcome=document.createElement('section');
-  welcome.className='overview-welcome-banner';
-  welcome.setAttribute('aria-label','إرشاد الوحدة الثانية');
-  welcome.innerHTML='<span class="overview-welcome-owl" aria-hidden="true">'+renderDuoOwlSVG()+'</span>'
-   +'<div class="overview-welcome-copy">'
-   +'<strong>الوحدة 2: الضرب والقسمة</strong>'
-   +'<p>ابدأ بمشروع الوحدة (الضرب بالخطوط والشبكية ص 28–29) ثم أتقن الدرس 1: الضرب الذهني بالمضاعفة والتنصيف.</p>'
-   +'</div>';
-  root.append(welcome);
-
-  const u2Front=typeof currentU2L1Frontier==='function'?currentU2L1Frontier():0;
-  const u2Node=(typeof U2L1_NODES!=='undefined'&&U2L1_NODES[u2Front])?U2L1_NODES[u2Front]:{title:'أستكشف وأتعلّم'};
-  const resumeCard=document.createElement('section');
-  resumeCard.className='continue-learning-card';
-  resumeCard.setAttribute('aria-label','تابع الدرس الأول في الوحدة الثانية');
-  resumeCard.innerHTML='<div class="clc-top">'
-   +'<div class="clc-copy">'
-   +'<span class="clc-kicker">الوحدة 2 · الدرس 1</span>'
-   +'<h2 class="clc-title">الضرب الذهني (المضاعفة والتنصيف)</h2>'
-   +'<p class="clc-station">المحطة <bdi>'+ar(u2Front+1)+'</bdi> من <bdi>11</bdi>: '+u2Node.title+'</p>'
-   +'</div>'
-   +'<button type="button" class="clc-cta-btn" id="u2-resume-btn">'+(ov.u2_lesson1.done>0?'متابعة التعلم':'ابدأ الدرس 1')+'</button>'
-   +'</div>'
-   +renderDuoProgBarHTML(ov.u2_lesson1.pct);
-  resumeCard.querySelector('#u2-resume-btn').addEventListener('click',()=>setMapSubView('u2_lesson1',true));
-  root.append(resumeCard);
-
-  const grid=document.createElement('div');
-  grid.className='duo-cards-grid';
-  const u2List=typeof UNIT2_CURRICULUM!=='undefined'?UNIT2_CURRICULUM:[];
-  u2List.forEach((item,idx)=>{
-   const isProj=item.id==='u2_project';
-   const isL1=item.id==='u2_lesson1';
-   const m=isProj?ov.u2_project:(isL1?ov.u2_lesson1:computeItemProgressMetrics(0,10,false,false));
-   const badgeType=isProj?'project':(item.isUpcoming?'locked':'lesson');
-   const badgeNum=isL1?1:idx;
-   const card=document.createElement('article');
-   card.className='duo-sec-card'
-    +(isL1?' is-current':'')
-    +(isProj?' is-project':'')
-    +(item.isUpcoming?' is-locked':'');
-   card.dataset.curriculumId=item.id;
-   card.innerHTML='<div class="duo-sec-top">'
-    +'<span class="duo-sec-badge" aria-hidden="true">'+renderCardBadgeContent(badgeType,badgeNum)+'</span>'
-    +'<div class="duo-sec-headings">'
-    +'<div class="duo-sec-meta-line">'
-    +'<span class="duo-sec-kicker">'+item.kicker+(item.duration?' · <bdi>'+item.duration+'</bdi>':'')+'</span>'
-    +'<span class="duo-sec-status status-'+(item.isUpcoming?'locked':m.statusKey)+'">'+(item.isUpcoming?'قريبًا':m.statusLabel)+'</span>'
-    +'</div>'
-    +'<h3 class="duo-sec-title">'+item.title+'</h3>'
-    +'<p class="duo-sec-desc">'+item.sub+'</p>'
-    +'</div>'
-    +'</div>'
-    +'<div class="duo-sec-footer">'
-    +renderDuoProgBarHTML(m.pct)
-    +'<button type="button" class="duo-sec-cta-btn" aria-label="'+(item.isUpcoming?'التفاصيل':m.actionLabel)+': '+item.title+'">'+(item.isUpcoming?'التفاصيل':(isProj?(state.unit2ProjectDone?'استعرض مجددًا':'افتح المشروع'):m.actionLabel))+'</button>'
-    +'</div>';
-   card.querySelector('.duo-sec-cta-btn').addEventListener('click',()=>activateCurriculumItem(item.id));
-   grid.append(card);
-  });
-  root.append(grid);
-  return;
- }
-
- /* المستوى الثاني: دروس القسم 1 (الوحدة الأولى) */
- const backBar=document.createElement('div');
- backBar.className='duo-sec-backbar';
- backBar.innerHTML='<button type="button" class="duo-sec-backbtn" id="duo-to-units-btn"><span aria-hidden="true">→</span><span>جميع الأقسام</span></button>'
-  +'<span class="duo-sec-backbar-ctx">الوحدة <bdi>1</bdi> · القسم <bdi>1</bdi>: الأعداد: جمعها وطرحها</span>';
- backBar.querySelector('#duo-to-units-btn').addEventListener('click',()=>setMapSubView('units',true));
- root.append(backBar);
-
- const welcome=document.createElement('section');
- welcome.className='overview-welcome-banner';
- welcome.setAttribute('aria-label','إرشاد القسم الأول');
- welcome.innerHTML='<span class="overview-welcome-owl" aria-hidden="true">'+renderDuoOwlSVG()+'</span>'
-  +'<div class="overview-welcome-copy">'
-  +'<strong>رحلة الملايين خطوة بخطوة</strong>'
-  +'<p>اختر درسك الحالي أو تابع مباشرة من آخر محطة وصلت إليها.</p>'
-  +'</div>';
- root.append(welcome);
-
- const resumeCard=document.createElement('section');
- resumeCard.className='continue-learning-card';
- resumeCard.setAttribute('aria-label','أكمل من حيث توقفت');
- resumeCard.innerHTML='<div class="clc-top">'
-  +'<div class="clc-copy">'
-  +'<span class="clc-kicker">أكمل من حيث توقفت</span>'
-  +'<h2 class="clc-title">'+resume.item.title+'</h2>'
-  +'<p class="clc-station">المحطة <bdi>'+ar(resume.stationNum)+'</bdi> من <bdi>'+ar(resume.totalStations)+'</bdi>: '+resume.stationTitle+'</p>'
-  +'</div>'
-  +'<button type="button" class="clc-cta-btn" id="resume-learning-btn">متابعة التعلم</button>'
-  +'</div>'
-  +renderDuoProgBarHTML(resume.metrics.pct);
- resumeCard.querySelector('#resume-learning-btn').addEventListener('click',()=>setMapSubView(resume.key,true));
- root.append(resumeCard);
-
- const grid=document.createElement('div');
- grid.className='duo-cards-grid';
-
+function buildUnifiedCatalogModel(ov){
+ const u2Unlocked=typeof isUnit2Unlocked==='function'?isUnit2Unlocked():false;
+ const u2Raw=typeof UNIT2_CURRICULUM!=='undefined'?UNIT2_CURRICULUM:[];
  const lessonNumMap={lesson1:1,lesson2:2,lesson3:3,lesson4:4,lesson5:5};
- UNIT1_CURRICULUM.forEach(item=>{
+
+ const g1Units=GRADE1_UNITS.map(unit=>{
+  const isU0=unit.id==='g1_u0';
+  const lessons=isU0?GRADE1_U0_CURRICULUM.map(item=>{
+   const g1Entry=typeof G1LessonRegistry!=='undefined'?G1LessonRegistry.findByCurriculumId(item.id):null;
+   const isRegAvail=Boolean(g1Entry&&(g1Entry.isAvailable!==false));
+   const isAvail=Boolean(item.isAvailable||isRegAvail);
+   const m=(g1Entry&&ov.g1.lessons&&ov.g1.lessons[g1Entry.storeKey])?ov.g1.lessons[g1Entry.storeKey]:computeItemProgressMetrics(0,10,false,false);
+   const unitWord=(g1Entry&&g1Entry.unitWord)||'شريحة';
+   const badgeType=(isAvail&&item.badgeType==='locked')?'lesson':item.badgeType;
+   return{
+    id:item.id,
+    title:item.title,
+    kicker:item.kicker,
+    badgeType,
+    badgeNum:item.badgeNum||1,
+    available:isAvail,
+    upcoming:!isAvail,
+    done:isAvail?m.done:0,
+    total:isAvail?m.total:0,
+    pct:isAvail?m.pct:0,
+    progressText:isAvail?(ar(m.done)+' / '+ar(m.total)+' '+unitWord):'قريباً',
+    statusKey:isAvail?m.statusKey:'locked',
+    action:()=>activateCurriculumItem(item.id)
+   };
+  }):[];
+  return{
+   id:unit.id,
+   gradeId:'grade1',
+   title:unit.title,
+   shortTitle:unit.title,
+   kicker:unit.kicker,
+   available:Boolean(unit.isAvailable),
+   upcoming:Boolean(unit.isUpcoming),
+   featured:isU0,
+   pct:isU0?ov.g1.pct:0,
+   done:isU0?ov.g1.done:0,
+   total:isU0?ov.g1.total:0,
+   subView:isU0?'g1_u0_sections':null,
+   lessons
+  };
+ });
+
+ const g5U1Lessons=UNIT1_CURRICULUM.map(item=>{
   const m=ov[item.id]||computeItemProgressMetrics(0,1,false,false);
   const isProj=item.id==='project';
   const isExam=item.id==='unit1_exam';
-  const isCurrent=item.id===resume.key;
-  const badgeType=isProj?'project':(isExam?'exam':(m.statusKey==='locked'?'locked':'lesson'));
-  const badgeNum=lessonNumMap[item.id]||1;
-  const card=document.createElement('article');
-  card.className='duo-sec-card'
-   +(isCurrent?' is-current':'')
-   +(isProj?' is-project':'')
-   +(m.statusKey==='locked'?' is-locked':'')
-   +(isExam?' span-full':'');
-  card.dataset.curriculumId=item.id;
-  card.innerHTML='<div class="duo-sec-top">'
-   +'<span class="duo-sec-badge" aria-hidden="true">'+renderCardBadgeContent(badgeType,badgeNum)+'</span>'
-   +'<div class="duo-sec-headings">'
-   +'<div class="duo-sec-meta-line">'
-   +'<span class="duo-sec-kicker">'+item.kicker+(item.duration?' · <bdi>'+item.duration+'</bdi>':'')+'</span>'
-   +'<span class="duo-sec-status status-'+m.statusKey+'">'+m.statusLabel+'</span>'
-   +'</div>'
-   +'<h3 class="duo-sec-title">'+item.title+'</h3>'
-   +'<p class="duo-sec-desc">'+item.sub+'</p>'
-   +'</div>'
-   +'</div>'
-   +'<div class="duo-sec-footer">'
-   +renderDuoProgBarHTML(m.pct)
-   +'<button type="button" class="duo-sec-cta-btn" aria-label="'+m.actionLabel+': '+item.title+'">'+m.actionLabel+'</button>'
-   +'</div>';
-  card.querySelector('.duo-sec-cta-btn').addEventListener('click',()=>activateCurriculumItem(item.id));
-  grid.append(card);
+  const isLocked=m.statusKey==='locked';
+  return{
+   id:item.id,
+   title:item.title,
+   kicker:item.kicker,
+   badgeType:isProj?'project':(isExam?'exam':(isLocked?'locked':'lesson')),
+   badgeNum:lessonNumMap[item.id]||1,
+   available:!isLocked,
+   upcoming:false,
+   locked:isLocked,
+   done:m.done,
+   total:m.total,
+   pct:m.pct,
+   progressText:isLocked?'مقفل':(ar(m.pct)+'%'),
+   statusKey:m.statusKey,
+   action:()=>activateCurriculumItem(item.id)
+  };
  });
- root.append(grid);
+
+ const g5U2Lessons=u2Raw.map((item,idx)=>{
+  const isProj=item.id==='u2_project';
+  const isL1=item.id==='u2_lesson1';
+  const isUp=Boolean(item.isUpcoming);
+  const m=isProj?ov.u2_project:(isL1?ov.u2_lesson1:computeItemProgressMetrics(0,10,false,false));
+  const isLocked=!isUp&&!u2Unlocked;
+  return{
+   id:item.id,
+   title:item.title,
+   kicker:item.kicker,
+   badgeType:isProj?'project':(isUp||isLocked?'locked':'lesson'),
+   badgeNum:isL1?1:idx,
+   available:!isUp&&u2Unlocked,
+   upcoming:isUp,
+   locked:isLocked,
+   done:m.done,
+   total:m.total,
+   pct:m.pct,
+   progressText:isUp?'قريباً':(isLocked?'مقفل':(ar(m.pct)+'%')),
+   statusKey:isUp||isLocked?'locked':m.statusKey,
+   action:()=>activateCurriculumItem(item.id)
+  };
+ });
+
+ const g5Units=[
+  {
+   id:'g5_u1',
+   gradeId:'grade5',
+   title:'الوحدة 1: الأعداد: جمعها وطرحها',
+   shortTitle:'الأعداد: جمعها وطرحها',
+   kicker:'الوحدة 1 · 5 دروس واختبار',
+   available:true,
+   upcoming:false,
+   featured:true,
+   pct:ov.unit1.pct,
+   done:ov.unit1.done,
+   total:ov.unit1.total,
+   subView:'sections',
+   lessons:g5U1Lessons
+  },
+  {
+   id:'g5_u2',
+   gradeId:'grade5',
+   title:'الوحدة 2: الضرب والقسمة',
+   shortTitle:'الضرب والقسمة',
+   kicker:'الوحدة 2 · مشروع + الدرس 1',
+   available:u2Unlocked,
+   upcoming:false,
+   locked:!u2Unlocked,
+   featured:false,
+   pct:ov.unit2.pct,
+   done:ov.unit2.done,
+   total:ov.unit2.total,
+   subView:'u2_sections',
+   sheetId:'sec2',
+   lessons:g5U2Lessons
+  }
+ ];
+
+ UPCOMING_SECTIONS.forEach(sec=>{
+  g5Units.push({
+   id:sec.id,
+   gradeId:'grade5',
+   title:'الوحدة '+ar(sec.secNum)+': '+(sec.title.split(':').slice(1).join(':').trim()||sec.title),
+   shortTitle:sec.title,
+   kicker:'الوحدة '+ar(sec.secNum),
+   available:false,
+   upcoming:true,
+   featured:false,
+   pct:0,
+   done:0,
+   total:0,
+   sheetId:sec.id,
+   lessons:[]
+  });
+ });
+
+ const grades=[
+  {
+   id:'grade1',
+   num:1,
+   title:'الصف الأول الأساسي',
+   accentCls:'is-g1',
+   done:ov.g1.done,
+   total:ov.g1.total,
+   pct:ov.g1.pct,
+   counterLabel:ar(ov.g1.done)+' / '+ar(ov.g1.total),
+   unitsSubView:'g1_units',
+   units:g1Units
+  },
+  {
+   id:'grade5',
+   num:5,
+   title:'الصف الخامس الأساسي',
+   accentCls:'is-g5',
+   done:ov.grade5.done,
+   total:ov.grade5.total,
+   pct:ov.grade5.pct,
+   counterLabel:ar(ov.grade5.done)+' / '+ar(ov.grade5.total),
+   unitsSubView:'units',
+   units:g5Units
+  }
+ ];
+
+ const topics=[];
+ grades.forEach(g=>{
+  g.units.forEach(u=>{
+   u.lessons.forEach(l=>{
+    if(l.available){
+     topics.push({
+      gradeId:g.id,
+      gradeNum:g.num,
+      gradeTitle:g.title,
+      accentCls:g.accentCls,
+      unitTitle:u.title,
+      lesson:l
+     });
+    }
+   });
+  });
+ });
+
+ return{grades,topics};
+}
+function renderCatalogBodyContent(bodyEl,model,ov){
+ bodyEl.replaceChildren();
+ const cat=ensureCatalogState();
+ const rawQ=(catalogSearchQuery||'').trim();
+ const normQ=normalizeArabicCatalogText(rawQ);
+
+ if(normQ){
+  const hits=[];
+  model.grades.forEach(g=>{
+   const gMatch=normalizeArabicCatalogText(g.title).includes(normQ);
+   g.units.forEach(u=>{
+    const uMatch=gMatch||normalizeArabicCatalogText(u.title+' '+u.kicker).includes(normQ);
+    if(u.lessons.length){
+     u.lessons.forEach(l=>{
+      const lMatch=uMatch||normalizeArabicCatalogText(l.title+' '+l.kicker).includes(normQ);
+      if(lMatch){
+       hits.push({
+        type:'lesson',
+        gradeNum:g.num,
+        accentCls:g.accentCls,
+        meta:g.title+' · '+u.title,
+        title:l.title,
+        available:l.available,
+        progressText:l.progressText,
+        action:l.action
+       });
+      }
+     });
+    }else if(uMatch){
+     hits.push({
+      type:'unit',
+      gradeNum:g.num,
+      accentCls:g.accentCls,
+      meta:g.title,
+      title:u.title,
+      available:u.available,
+      progressText:u.upcoming?'قريباً':(ar(u.pct)+'%'),
+      action:()=>showCurriculumSheet(u.sheetId||u.id)
+     });
+    }
+   });
+  });
+
+  if(!hits.length){
+   const empty=document.createElement('div');
+   empty.className='duo-cat-empty';
+   empty.innerHTML='<p class="duo-cat-empty-title">لم نعثر على نتائج مطابقة لـ «'+rawQ.replace(/</g,'&lt;')+'»</p>'
+    +'<p class="duo-cat-empty-sub">جرّب البحث باسم درس أو مفهوم:</p>'
+    +'<div class="duo-cat-suggestions">'
+    +'<button type="button" class="duo-cat-sug-btn" data-sug="الموقع والاتجاه">الموقع والاتجاه</button>'
+    +'<button type="button" class="duo-cat-sug-btn" data-sug="الملايين">الملايين</button>'
+    +'<button type="button" class="duo-cat-sug-btn" data-sug="الضرب الذهني">الضرب الذهني</button>'
+    +'</div>';
+   empty.querySelectorAll('[data-sug]').forEach(b=>{
+    b.addEventListener('click',()=>{
+     catalogSearchQuery=b.dataset.sug;
+     const inp=$('duo-catalog-search-input');
+     const clr=$('duo-catalog-search-clear');
+     if(inp){inp.value=catalogSearchQuery;inp.focus();}
+     if(clr)clr.hidden=false;
+     renderCatalogBodyContent(bodyEl,model,ov);
+    });
+   });
+   bodyEl.append(empty);
+   return;
+  }
+
+  const list=document.createElement('div');
+  list.className='duo-cat-results-list';
+  list.setAttribute('role','list');
+  hits.forEach(hit=>{
+   const row=document.createElement('button');
+   row.type='button';
+   row.className='duo-topic-row'+(hit.available?'':' is-upcoming');
+   row.innerHTML='<span class="duo-topic-grade-pill '+hit.accentCls+'" aria-hidden="true"><bdi>'+ar(hit.gradeNum)+'</bdi></span>'
+    +'<span class="duo-topic-copy">'
+    +'<strong class="duo-topic-title">'+hit.title+'</strong>'
+    +'<small class="duo-topic-meta">'+hit.meta+'</small>'
+    +'</span>'
+    +'<span class="duo-row-end">'
+    +'<span class="duo-row-pill'+(hit.available?'':' is-muted')+'">'+hit.progressText+'</span>'
+    +(hit.available?renderCatalogChevronSVG():renderCatalogLockSVG())
+    +'</span>';
+   row.addEventListener('click',hit.action);
+   list.append(row);
+  });
+  bodyEl.append(list);
+  return;
+ }
+
+ if(cat.tab==='topics'){
+  const list=document.createElement('div');
+  list.className='duo-cat-topics-list';
+  list.id='duo-cat-panel-topics';
+  list.setAttribute('role','tabpanel');
+  list.setAttribute('aria-labelledby','duo-cat-tab-topics');
+
+  model.topics.forEach(t=>{
+   const row=document.createElement('button');
+   row.type='button';
+   row.className='duo-topic-row';
+   row.dataset.topicLesson=t.lesson.id;
+   row.innerHTML='<span class="duo-topic-grade-pill '+t.accentCls+'" aria-hidden="true"><bdi>'+ar(t.gradeNum)+'</bdi></span>'
+    +'<span class="duo-topic-copy">'
+    +'<strong class="duo-topic-title">'+t.lesson.title+'</strong>'
+    +'<small class="duo-topic-meta">'+t.gradeTitle+' · '+t.unitTitle+'</small>'
+    +'</span>'
+    +'<span class="duo-row-end">'
+    +'<span class="duo-row-pill'+(t.lesson.pct>=100?' is-done':'')+'">'+t.lesson.progressText+'</span>'
+    +renderCatalogChevronSVG()
+    +'</span>';
+   row.addEventListener('click',t.lesson.action);
+   list.append(row);
+  });
+  bodyEl.append(list);
+  return;
+ }
+
+ /* تبويب الصفوف: الصف الأول ثم الصف الخامس مع توسّع الوحدات ثم الدروس */
+ const gradesPanel=document.createElement('div');
+ gradesPanel.className='duo-cat-grades-list';
+ gradesPanel.id='duo-cat-panel-grades';
+ gradesPanel.setAttribute('role','tabpanel');
+ gradesPanel.setAttribute('aria-labelledby','duo-cat-tab-grades');
+
+ model.grades.forEach(grade=>{
+  const isGradeOpen=cat.expandedGrade===grade.id;
+  const group=document.createElement('div');
+  group.className='duo-grade-group '+grade.accentCls+(isGradeOpen?' is-open':'');
+  group.dataset.gradeCard=grade.id;
+
+  const gradeBtn=document.createElement('button');
+  gradeBtn.type='button';
+  gradeBtn.className='duo-grade-row '+grade.accentCls+(isGradeOpen?' is-open':'');
+  gradeBtn.id='duo-grade-btn-'+grade.id;
+  gradeBtn.dataset.openGrade=grade.id;
+  gradeBtn.setAttribute('aria-expanded',String(isGradeOpen));
+  gradeBtn.setAttribute('aria-controls','duo-units-drawer-'+grade.id);
+
+  const fillW=grade.pct>0?Math.max(6,grade.pct):0;
+  gradeBtn.innerHTML='<span class="duo-grade-square '+grade.accentCls+'" aria-hidden="true"><bdi>'+ar(grade.num)+'</bdi></span>'
+   +'<span class="duo-grade-main">'
+   +'<span class="duo-grade-title-row">'
+   +'<strong class="duo-grade-title">'+grade.title+'</strong>'
+   +'<span class="duo-grade-toggle-icon" aria-hidden="true">'+renderCatalogChevronSVG()+'</span>'
+   +'</span>'
+   +'<span class="duo-grade-prog-row">'
+   +'<span class="duo-grade-prog-track" role="progressbar" aria-label="تقدّم '+grade.title+': '+ar(grade.pct)+' في المئة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+grade.pct+'">'
+   +'<span class="duo-grade-prog-fill" style="width:'+fillW+'%"></span>'
+   +'<span class="duo-grade-prog-num"><bdi dir="ltr">'+grade.counterLabel+'</bdi></span>'
+   +'</span>'
+   +renderCatalogTrophySVG(grade.pct>=100)
+   +'</span>'
+   +'</span>';
+
+  gradeBtn.addEventListener('click',()=>{
+   if(isGradeOpen){
+    setMapSubView('grades',false);
+   }else{
+    setMapSubView(grade.unitsSubView,false);
+   }
+  });
+  group.append(gradeBtn);
+
+  const unitsDrawer=document.createElement('div');
+  unitsDrawer.className='duo-units-drawer';
+  unitsDrawer.id='duo-units-drawer-'+grade.id;
+  unitsDrawer.setAttribute('role','region');
+  unitsDrawer.setAttribute('aria-labelledby','duo-grade-btn-'+grade.id);
+  unitsDrawer.hidden=!isGradeOpen;
+
+  if(isGradeOpen){
+   grade.units.forEach(unit=>{
+    const isUnitOpen=unit.available&&cat.expandedUnit===unit.id;
+    const unitBlock=document.createElement('div');
+    unitBlock.className='duo-unit-block'+(isUnitOpen?' is-open':'');
+    unitBlock.dataset.unitBlock=unit.id;
+
+    const unitBtn=document.createElement('button');
+    unitBtn.type='button';
+    unitBtn.className='duo-unit-row '+grade.accentCls
+     +(unit.featured?' is-featured':'')
+     +(isUnitOpen?' is-open':'')
+     +(!unit.available?' is-upcoming':'');
+    unitBtn.id='duo-unit-btn-'+unit.id;
+    unitBtn.dataset.unitToggle=unit.id;
+    if(unit.available){
+     unitBtn.setAttribute('aria-expanded',String(isUnitOpen));
+     unitBtn.setAttribute('aria-controls','duo-lessons-drawer-'+unit.id);
+    }
+
+    const endMeta=unit.available
+     ?('<span class="duo-row-pill'+(unit.pct>=100?' is-done':'')+'">'+(unit.pct>0?('<bdi>'+ar(unit.pct)+'%</bdi>'):(unit.lessons.filter(x=>x.available).length+' متاح'))+'</span>'+renderCatalogChevronSVG())
+     :('<span class="duo-row-pill is-muted">'+(unit.upcoming?'قريباً':'مقفل')+'</span>'+renderCatalogLockSVG());
+
+    unitBtn.innerHTML='<span class="duo-unit-title">'+unit.title+'</span>'
+     +'<span class="duo-row-end">'+endMeta+'</span>';
+
+    unitBtn.addEventListener('click',()=>{
+     if(!unit.available){
+      showCurriculumSheet(unit.sheetId||unit.id);
+      return;
+     }
+     if(isUnitOpen){
+      setMapSubView(grade.unitsSubView,false);
+     }else if(unit.subView){
+      setMapSubView(unit.subView,false);
+     }
+    });
+    unitBlock.append(unitBtn);
+
+    if(unit.available){
+     const lessonsDrawer=document.createElement('div');
+     lessonsDrawer.className='duo-lessons-drawer '+grade.accentCls;
+     lessonsDrawer.id='duo-lessons-drawer-'+unit.id;
+     lessonsDrawer.setAttribute('role','region');
+     lessonsDrawer.setAttribute('aria-labelledby','duo-unit-btn-'+unit.id);
+     lessonsDrawer.hidden=!isUnitOpen;
+
+     if(isUnitOpen){
+      unit.lessons.forEach(lesson=>{
+       const lBtn=document.createElement('button');
+       lBtn.type='button';
+       lBtn.className='duo-lesson-row '+grade.accentCls
+        +(lesson.available?' is-available':' is-upcoming')
+        +(lesson.pct>=100?' is-done':'');
+       lBtn.dataset.curriculumId=lesson.id;
+
+       const badgeInner=lesson.pct>=100
+        ?renderCatalogCheckSVG()
+        :renderCardBadgeContent(lesson.badgeType,lesson.badgeNum);
+
+       lBtn.innerHTML='<span class="duo-lesson-badge'+(lesson.available?'':' is-muted')+'" aria-hidden="true">'+badgeInner+'</span>'
+        +'<span class="duo-lesson-copy">'
+        +'<strong class="duo-lesson-title">'+lesson.title+'</strong>'
+        +'<small class="duo-lesson-kicker">'+lesson.kicker+'</small>'
+        +'</span>'
+        +'<span class="duo-row-end">'
+        +'<span class="duo-row-pill'+(lesson.pct>=100?' is-done':(lesson.available?'':' is-muted'))+'">'+lesson.progressText+'</span>'
+        +(lesson.available?renderCatalogChevronSVG():renderCatalogLockSVG())
+        +'</span>';
+
+       lBtn.addEventListener('click',lesson.action);
+       lessonsDrawer.append(lBtn);
+      });
+     }
+     unitBlock.append(lessonsDrawer);
+    }
+
+    unitsDrawer.append(unitBlock);
+   });
+  }
+
+  group.append(unitsDrawer);
+  gradesPanel.append(group);
+ });
+
+ bodyEl.append(gradesPanel);
+}
+function renderSectionsOverview(){
+ const root=$('duo-sections-root');if(!root)return;
+ const ov=getCurriculumOverviewData();
+ const resume=getResumeLessonInfo(ov);
+ syncCatalogFromSubView(state.mapSubView);
+ const cat=ensureCatalogState();
+ const model=buildUnifiedCatalogModel(ov);
+
+ root.replaceChildren();
+ const shell=document.createElement('section');
+ shell.className='duo-catalog-shell';
+ shell.id='duo-catalog-shell';
+ shell.setAttribute('aria-label','فهرس الصفوف والوحدات والدروس');
+
+ /* شريط عودة سريع لآخر درس (يظهر فقط للطالب العائد الذي لديه تقدّم محفوظ) */
+ const hasG1Resume=ov.g1.started;
+ const hasG5Resume=ov.grade5.done>0;
+ if(hasG1Resume||hasG5Resume){
+  const backRow=document.createElement('div');
+  backRow.className='duo-catalog-back-row';
+  const preferG1=(state.activeGrade==='grade1'||(hasG1Resume&&!hasG5Resume));
+  const regResume=typeof G1LessonRegistry!=='undefined'?G1LessonRegistry:null;
+  const resumeG1Entry=regResume?(regResume.findByStoreKey(ov.g1.lastActiveLesson)||regResume.list()[0]):null;
+  const resumeG1Metrics=resumeG1Entry&&ov.g1.lessons?ov.g1.lessons[resumeG1Entry.storeKey]:ov.g1.u0Lesson1;
+  const resumeG1Idx=(resumeG1Entry&&ov.g1.lastSlideIndices&&Number.isInteger(ov.g1.lastSlideIndices[resumeG1Entry.storeKey]))?ov.g1.lastSlideIndices[resumeG1Entry.storeKey]:ov.g1.lastSlideIndex;
+  const backLabel=preferG1&&resumeG1Entry
+   ?('متابعة: '+resumeG1Entry.shortTitle+' ('+resumeG1Entry.unitWord+' '+ar(resumeG1Idx+1)+' من '+ar(resumeG1Metrics.total)+')')
+   :('متابعة: '+resume.item.title);
+  const backBtn=document.createElement('button');
+  backBtn.type='button';
+  backBtn.className='duo-catalog-back-btn';
+  backBtn.id='duo-catalog-resume-btn';
+  backBtn.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>'
+   +'<span>'+backLabel+'</span>';
+  backBtn.addEventListener('click',()=>{
+   if(preferG1&&resumeG1Entry){
+    openGrade1Lesson(resumeG1Entry,{fromUserGesture:true});
+   }else setMapSubView(resume.key,true);
+  });
+  backRow.append(backBtn);
+  shell.append(backRow);
+ }
+
+ /* شريط البحث الفوري */
+ const searchWrap=document.createElement('div');
+ searchWrap.className='duo-catalog-search';
+ searchWrap.innerHTML='<span class="duo-catalog-search-ico" aria-hidden="true">'
+  +'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>'
+  +'</span>'
+  +'<input type="search" id="duo-catalog-search-input" class="duo-catalog-search-input" placeholder="ماذا تريد أن تتعلّم؟" aria-label="ابحث عن صف أو وحدة أو درس" autocomplete="off">'
+  +'<button type="button" id="duo-catalog-search-clear" class="duo-catalog-search-clear" aria-label="مسح البحث"'+(catalogSearchQuery?'':' hidden')+'>'
+  +'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+  +'</button>';
+ const searchInput=searchWrap.querySelector('#duo-catalog-search-input');
+ const searchClear=searchWrap.querySelector('#duo-catalog-search-clear');
+ searchInput.value=catalogSearchQuery;
+ shell.append(searchWrap);
+
+ /* بطاقة الفهرس الموحّدة */
+ const card=document.createElement('div');
+ card.className='duo-catalog-card';
+ card.id='grades-grid';
+
+ const tabs=document.createElement('div');
+ tabs.className='duo-catalog-tabs';
+ tabs.setAttribute('role','tablist');
+ tabs.setAttribute('aria-label','طريقة عرض المنهج');
+
+ const tabDefs=[
+  {id:'grades',label:'الصفوف'},
+  {id:'topics',label:'المواضيع'}
+ ];
+ tabDefs.forEach(td=>{
+  const isAct=cat.tab===td.id;
+  const tb=document.createElement('button');
+  tb.type='button';
+  tb.className='duo-catalog-tab'+(isAct?' is-active':'');
+  tb.id='duo-cat-tab-'+td.id;
+  tb.setAttribute('role','tab');
+  tb.setAttribute('aria-selected',String(isAct));
+  tb.setAttribute('aria-controls','duo-cat-panel-'+td.id);
+  tb.textContent=td.label;
+  tb.addEventListener('click',()=>{
+   cat.tab=td.id;
+   catalogSearchQuery='';
+   searchInput.value='';
+   searchClear.hidden=true;
+   tabs.querySelectorAll('.duo-catalog-tab').forEach(x=>{
+    const on=x.id==='duo-cat-tab-'+td.id;
+    x.classList.toggle('is-active',on);
+    x.setAttribute('aria-selected',String(on));
+   });
+   renderCatalogBodyContent(bodyEl,model,ov);
+   saveState();
+  });
+  tb.addEventListener('keydown',ev=>{
+   if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){
+    ev.preventDefault();
+    const otherId=td.id==='grades'?'topics':'grades';
+    const otherBtn=$('duo-cat-tab-'+otherId);
+    if(otherBtn){otherBtn.focus();otherBtn.click();}
+   }
+  });
+  tabs.append(tb);
+ });
+ card.append(tabs);
+
+ const bodyEl=document.createElement('div');
+ bodyEl.className='duo-catalog-body';
+ bodyEl.id='duo-catalog-body';
+ renderCatalogBodyContent(bodyEl,model,ov);
+ card.append(bodyEl);
+
+ searchInput.addEventListener('input',()=>{
+  catalogSearchQuery=searchInput.value;
+  searchClear.hidden=!catalogSearchQuery.trim();
+  renderCatalogBodyContent(bodyEl,model,ov);
+ });
+ searchClear.addEventListener('click',()=>{
+  catalogSearchQuery='';
+  searchInput.value='';
+  searchClear.hidden=true;
+  renderCatalogBodyContent(bodyEl,model,ov);
+  searchInput.focus();
+ });
+
+ shell.append(card);
+ root.append(shell);
 }
 let lessonPickerReturnFocus=true;
 function renderLessonPickerSheet(){
  const body=$('lesson-picker-body');if(!body)return;
  body.replaceChildren();
  const ov=getCurriculumOverviewData();
- const sub=state.mapSubView||'sections';
+ const sub=state.mapSubView||'grades';
+ const isG1=isGrade1SubView(sub);
+
+ const gradeSwitch=document.createElement('div');
+ gradeSwitch.className='lp-quick-switch lp-grade-switch';
+ gradeSwitch.innerHTML='<button type="button" class="lp-switch-btn'+(sub==='grades'?' is-active':'')+'" data-lp-view="grades"'+(sub==='grades'?' aria-current="true"':'')+'>جميع الصفوف</button>'
+  +'<button type="button" class="lp-switch-btn'+(isG1?' is-active':'')+'" data-lp-view="g1_units"'+(isG1?' aria-current="true"':'')+'>الصف الأول</button>'
+  +'<button type="button" class="lp-switch-btn'+(!isG1&&sub!=='grades'?' is-active':'')+'" data-lp-view="units"'+(!isG1&&sub!=='grades'?' aria-current="true"':'')+'>الصف الخامس</button>';
+ gradeSwitch.querySelectorAll('[data-lp-view]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+   const targetView=btn.dataset.lpView;
+   closeLessonPickerSheet(true);
+   setMapSubView(targetView,true);
+  });
+ });
+ body.append(gradeSwitch);
+
+ if(isG1||sub==='grades'){
+  const g1Lbl=document.createElement('p');
+  g1Lbl.className='lp-group-label';
+  g1Lbl.textContent='الصف الأول الأساسي · الوحدة التمهيدية: الأعداد حتى 10';
+  body.append(g1Lbl);
+
+  const g1List=document.createElement('div');
+  g1List.className='lp-list';
+
+  const regPicker=typeof G1LessonRegistry!=='undefined'?G1LessonRegistry:null;
+  const g1Entries=regPicker?regPicker.list():[];
+  g1Entries.forEach((entry,idx)=>{
+   const m=ov.g1.lessons?.[entry.storeKey]||computeItemProgressMetrics(0,entry.defaultTotalSlides,true,false);
+   const btn=document.createElement('button');
+   btn.type='button';
+   btn.className='lp-item-btn'+((idx===0&&sub==='g1_u0_sections')?' is-active':'');
+   btn.innerHTML='<div class="lp-item-top">'
+    +'<div class="lp-item-head">'
+    +'<span class="lp-item-num" aria-hidden="true"><bdi>'+ar(entry.num)+'</bdi></span>'
+    +'<span class="lp-item-title">'+entry.pickerTitle+'</span>'
+    +'</div>'
+    +'<span class="lp-item-status">'+m.statusLabel+'</span>'
+    +'</div>'
+    +renderDuoProgBarHTML(m.pct);
+   btn.addEventListener('click',()=>{
+    closeLessonPickerSheet(false);
+    openGrade1Lesson(entry,{fromUserGesture:true});
+   });
+   g1List.append(btn);
+  });
+
+  const g1UnitsBtn=document.createElement('button');
+  g1UnitsBtn.type='button';
+  g1UnitsBtn.className='lp-item-btn'+(sub==='g1_units'?' is-active':'');
+  g1UnitsBtn.innerHTML='<div class="lp-item-top">'
+   +'<div class="lp-item-head">'
+   +'<span class="lp-item-num" aria-hidden="true"><bdi>0</bdi></span>'
+   +'<span class="lp-item-title">جميع وحدات ودروس الصف الأول</span>'
+   +'</div>'
+   +'<span class="lp-item-status">6 وحدات</span>'
+   +'</div>';
+  g1UnitsBtn.addEventListener('click',()=>{
+   closeLessonPickerSheet(true);
+   setMapSubView(sub==='g1_units'?'g1_u0_sections':'g1_units',true);
+  });
+  g1List.append(g1UnitsBtn);
+  body.append(g1List);
+
+  if(isG1)return;
+ }
 
  const quickSwitch=document.createElement('div');
  quickSwitch.className='lp-quick-switch';
- quickSwitch.innerHTML='<button type="button" class="lp-switch-btn'+(sub==='units'?' is-active':'')+'" data-lp-view="units"'+(sub==='units'?' aria-current="true"':'')+'>جميع الأقسام</button>'
+ quickSwitch.innerHTML='<button type="button" class="lp-switch-btn'+(sub==='units'?' is-active':'')+'" data-lp-view="units"'+(sub==='units'?' aria-current="true"':'')+'>وحدات الصف الخامس</button>'
   +'<button type="button" class="lp-switch-btn'+(sub==='sections'?' is-active':'')+'" data-lp-view="sections"'+(sub==='sections'?' aria-current="true"':'')+'>القسم 1 (الوحدة 1)</button>'
   +'<button type="button" class="lp-switch-btn'+(sub==='u2_sections'?' is-active':'')+'" data-lp-view="u2_sections"'+(sub==='u2_sections'?' aria-current="true"':'')+'>القسم 2 (الوحدة 2)</button>';
  quickSwitch.querySelectorAll('[data-lp-view]').forEach(btn=>{
@@ -1192,7 +2216,7 @@ function showCurriculumSheet(itemId){
  const u2List=typeof UNIT2_CURRICULUM!=='undefined'?UNIT2_CURRICULUM:[];
  const item=itemId==='sec2'
   ?sec2Meta
-  :(UNIT1_CURRICULUM.find(x=>x.id===itemId)||u2List.find(x=>x.id===itemId)||UPCOMING_SECTIONS.find(x=>x.id===itemId));
+  :(GRADE1_UNITS.find(x=>x.id===itemId)||GRADE1_U0_CURRICULUM.find(x=>x.id===itemId)||UNIT1_CURRICULUM.find(x=>x.id===itemId)||u2List.find(x=>x.id===itemId)||UPCOMING_SECTIONS.find(x=>x.id===itemId));
  if(!item)return;
  currentSheetNodeId=null;
  currentSheetCurriculumId=itemId;
@@ -1420,15 +2444,20 @@ function showCurriculumSheet(itemId){
   }
  }
  if(item.isUpcoming){
+  const isG1Upcoming=String(item.id||'').startsWith('g1_');
   statusEl.textContent='قريبًا';
   statusEl.className='st-sheet-status locked';
   lockSection.hidden=false;
-  $('st-sheet-lock-text').textContent=item.unlockReq||'هذا الدرس قيد الإعداد وسيُضاف قريبًا ضمن مسار الوحدة الثانية.';
-  startBtn.textContent='متابعة الدرس 1: الضرب الذهني';
-  startBtn.className='secondary st-sheet-action-btn';
+  $('st-sheet-lock-text').textContent=item.unlockReq||(isG1Upcoming?'هذا المحتوى قيد الإعداد وسيُضاف قريباً ضمن كتاب الصف الأول الأساسي.':'هذا الدرس قيد الإعداد وسيُضاف قريبًا ضمن مسار الوحدة الثانية.');
+  startBtn.textContent=isG1Upcoming?'افتح الدرس 1: الموقع والاتجاه':'متابعة الدرس 1: الضرب الذهني';
+  startBtn.className=(isG1Upcoming?'primary':'secondary')+' st-sheet-action-btn';
   startBtn.onclick=()=>{
    sheet.close();
-   if(typeof isU2L1Unlocked==='function'&&isU2L1Unlocked())setMapSubView('u2_lesson1',true);
+   if(isG1Upcoming){
+    openGrade1PositionLesson({fromUserGesture:true});
+   }else if(typeof isU2L1Unlocked==='function'&&isU2L1Unlocked()){
+    setMapSubView('u2_lesson1',true);
+   }
   };
   sheet.showModal();
   return;
@@ -1982,15 +3011,19 @@ function renderStageMapUnits(unitsRoot){
 function renderDuolingoMap(){
  const unitsRoot=$('duo-units');if(!unitsRoot)return;
  closeAllNodePopovers();
- const allowedSubs=['lesson1','lesson2','lesson3','lesson4','lesson5','unit1_exam','units','u2_sections','u2_lesson1'];
- const sub=allowedSubs.includes(state.mapSubView)?state.mapSubView:'sections';
+ const allowedSubs=['grades','g1_units','g1_u0_sections','sections','lesson1','lesson2','lesson3','lesson4','lesson5','unit1_exam','units','u2_sections','u2_lesson1'];
+ const sub=allowedSubs.includes(state.mapSubView)?state.mapSubView:'grades';
+ const mapEl=$('duolingo-map');
+ if(mapEl){
+  mapEl.dataset.grade=sub==='grades'?'grades':(isGrade1SubView(sub)?'grade1':'grade5');
+ }
  const secRoot=$('duo-sections-root'),lesWrap=$('duo-lesson-wrap');
  const isExamHub=(sub==='unit1_exam');
  const isLessonMap=(sub==='lesson1'||sub==='lesson2'||sub==='lesson3'||sub==='lesson4'||sub==='lesson5'||sub==='u2_lesson1'||isExamHub);
  if(secRoot)secRoot.hidden=isLessonMap;
  if(lesWrap)lesWrap.hidden=!isLessonMap;
 
- if($('duo-tab-sections')){$('duo-tab-sections').classList.toggle('active',sub==='sections'||sub==='units'||sub==='u2_sections');$('duo-tab-sections').setAttribute('aria-selected',String(sub==='sections'||sub==='units'||sub==='u2_sections'));}
+ if($('duo-tab-sections')){$('duo-tab-sections').classList.toggle('active',sub==='grades'||sub==='g1_units'||sub==='g1_u0_sections'||sub==='sections'||sub==='units'||sub==='u2_sections');$('duo-tab-sections').setAttribute('aria-selected',String(sub==='grades'||sub==='g1_units'||sub==='g1_u0_sections'||sub==='sections'||sub==='units'||sub==='u2_sections'));}
  if($('duo-tab-lesson1')){$('duo-tab-lesson1').classList.toggle('active',sub==='lesson1');$('duo-tab-lesson1').setAttribute('aria-selected',String(sub==='lesson1'));}
  if($('duo-tab-lesson2')){$('duo-tab-lesson2').classList.toggle('active',sub==='lesson2');$('duo-tab-lesson2').setAttribute('aria-selected',String(sub==='lesson2'));}
  if($('duo-tab-lesson3')){$('duo-tab-lesson3').classList.toggle('active',sub==='lesson3');$('duo-tab-lesson3').setAttribute('aria-selected',String(sub==='lesson3'));}
@@ -1999,21 +3032,28 @@ function renderDuolingoMap(){
 
  const ov=getCurriculumOverviewData();
  applyDuoLessonTheme(sub);
- renderDuolingoStats();
+ renderDuolingoStats(sub);
  renderQuickLessonStrip(sub,ov);
  renderCompanionRail(sub,ov);
 
  const pickerLbl=$('lesson-picker-label');
  const unitCtxEl=$('compact-unit-context');
+ const hudSub=$('hud-brand-sub');
+ const railSub=$('bt-rail-grade-sub');
+ const globalHeading=$('app-global-heading');
 
  if(isLessonMap){
   const theme=getDuoLessonTheme(sub);
   const isU2=theme.unitNum===2;
   const m=ov[sub]||ov.lesson1;
   if(pickerLbl)pickerLbl.innerHTML=isExamHub?'اختبار الوحدة':(isU2?'و2 · الدرس <bdi>1</bdi>':('الدرس <bdi>'+ar(theme.num)+'</bdi>'));
-  if(unitCtxEl)unitCtxEl.innerHTML=isU2?'الوحدة <bdi>2</bdi> · القسم <bdi>2</bdi>':'الوحدة <bdi>1</bdi> · القسم <bdi>1</bdi>';
-  if($('bc-to-units'))$('bc-to-units').innerHTML=isU2?'الوحدة <bdi>2</bdi>':'الوحدة <bdi>1</bdi>';
-  if($('duo-back-sections'))$('duo-back-sections').innerHTML=isU2?'القسم <bdi>2</bdi>':'القسم <bdi>1</bdi>';
+  if(unitCtxEl)unitCtxEl.innerHTML=isU2?'الصف الخامس · الوحدة <bdi>2</bdi>':'الصف الخامس · الوحدة <bdi>1</bdi>';
+  if(hudSub)hudSub.textContent='الصف الخامس · تعلّم تفاعلي';
+  if(railSub)railSub.textContent='الصف الخامس الأساسي';
+  document.title=theme.title+' · الصف الخامس الأساسي';
+  if(globalHeading)globalHeading.textContent='الصف الخامس الأساسي: '+theme.title;
+  if($('bc-to-units'))$('bc-to-units').innerHTML='→ الصف الخامس';
+  if($('duo-back-sections'))$('duo-back-sections').innerHTML=isU2?'الوحدة <bdi>2</bdi>':'الوحدة <bdi>1</bdi>';
   const bcCur=$('bc-cur-lesson');
   if(bcCur)bcCur.innerHTML=isExamHub?'اختبار الوحدة':('الدرس <bdi>'+ar(theme.num)+'</bdi>');
   const kickerEl=$('duo-sticky-kicker');
@@ -2031,8 +3071,35 @@ function renderDuolingoMap(){
   if(duoLabBtn)duoLabBtn.hidden=isExamHub;
   if(duoLabLbl)duoLabLbl.textContent=theme.labLabel;
  }else{
-  if(pickerLbl)pickerLbl.textContent=sub==='units'?'الوحدات':(sub==='u2_sections'?'الوحدة 2':'الدروس');
-  if(unitCtxEl)unitCtxEl.innerHTML=sub==='units'?'الأقسام الدراسية':(sub==='u2_sections'?'الوحدة <bdi>2</bdi> · القسم <bdi>2</bdi>':'الوحدة <bdi>1</bdi> · القسم <bdi>1</bdi>');
+  if(sub==='grades'){
+   if(pickerLbl)pickerLbl.textContent='الصفوف';
+   if(unitCtxEl)unitCtxEl.textContent='الصفوف الدراسية';
+   if(hudSub)hudSub.textContent='الصفوف الدراسية · تعلّم تفاعلي';
+   if(railSub)railSub.textContent='الصفوف الدراسية';
+   document.title='كتاب الرياضيات التفاعلي · الصفوف الدراسية';
+   if(globalHeading)globalHeading.textContent='كتاب الرياضيات التفاعلي: الصف الأول الأساسي والصف الخامس الأساسي';
+  }else if(sub==='g1_units'){
+   if(pickerLbl)pickerLbl.textContent='الصف الأول';
+   if(unitCtxEl)unitCtxEl.textContent='الصف الأول · الوحدات';
+   if(hudSub)hudSub.textContent='الصف الأول الأساسي · تعلّم تفاعلي';
+   if(railSub)railSub.textContent='الصف الأول الأساسي';
+   document.title='الصف الأول الأساسي · كتاب الرياضيات التفاعلي';
+   if(globalHeading)globalHeading.textContent='الصف الأول الأساسي: الوحدات الدراسية';
+  }else if(sub==='g1_u0_sections'){
+   if(pickerLbl)pickerLbl.textContent='التمهيدية';
+   if(unitCtxEl)unitCtxEl.innerHTML='الصف الأول · الأعداد حتى <bdi>10</bdi>';
+   if(hudSub)hudSub.textContent='الصف الأول الأساسي · الوحدة التمهيدية';
+   if(railSub)railSub.textContent='الصف الأول الأساسي';
+   document.title='الوحدة التمهيدية · الصف الأول الأساسي';
+   if(globalHeading)globalHeading.textContent='الصف الأول الأساسي: الوحدة التمهيدية · الأعداد حتى 10';
+  }else{
+   if(pickerLbl)pickerLbl.textContent=sub==='units'?'الوحدات':(sub==='u2_sections'?'الوحدة 2':'الدروس');
+   if(unitCtxEl)unitCtxEl.innerHTML=sub==='units'?'الصف الخامس · الوحدات':(sub==='u2_sections'?'الصف الخامس · الوحدة <bdi>2</bdi>':'الصف الخامس · الوحدة <bdi>1</bdi>');
+   if(hudSub)hudSub.textContent='الصف الخامس · تعلّم تفاعلي';
+   if(railSub)railSub.textContent='الصف الخامس الأساسي';
+   document.title='الصف الخامس الأساسي · كتاب الرياضيات التفاعلي';
+   if(globalHeading)globalHeading.textContent='الصف الخامس الأساسي: الوحدات والدروس التفاعلية';
+  }
   if($('duo-open-lab-btn'))$('duo-open-lab-btn').hidden=true;
  }
 
@@ -2311,9 +3378,11 @@ function updateJumpButton(){
 }
 function showDuolingoMap(autoScroll=true){
  const prevSub=state.mapSubView;
- pauseRapid();stopStory();stopSpeech();cancelDigitGestures();dragController?.cancel();
+ if(typeof stopSpeech==='function')stopSpeech();
+ pauseRapid();stopStory();cancelDigitGestures();dragController?.cancel();
  if(typeof L1Runner!=='undefined'&&L1Runner.closeToMap){L1Runner.closeToMap();}
- if(prevSub==='unit1_exam'||prevSub==='sections'||prevSub==='units'||prevSub==='u2_sections'||prevSub==='u2_lesson1')state.mapSubView=prevSub;
+ closeActiveGrade1Lessons();
+ if(prevSub==='grades'||prevSub==='g1_units'||prevSub==='g1_u0_sections'||prevSub==='unit1_exam'||prevSub==='sections'||prevSub==='units'||prevSub==='u2_sections'||prevSub==='u2_lesson1')state.mapSubView=prevSub;
  state.infiniteMode=false;
  state.viewMode='map';
  renderDuolingoMap();
@@ -2428,4 +3497,4 @@ function previousTask(){
  if(r.index>0){r.index--;renderMission();saveState();jumpToPart('action-coach');}
  else showDuolingoMap();
 }
-function resetAll(){pauseRapid();stopStory();stopSpeech();if(typeof L1Runner!=='undefined'&&L1Runner.closeToMap)L1Runner.closeToMap();[guideTimer,heartTimer,flipTimer,flipEndTimer,finishTimer,confettiTimer].forEach(clearTimeout);heartTimer=null;counterToken++;resetTaskInteractions();cancelDigitGestures();playgroundState.questIndex=0;playgroundState.questsDone.clear();resetPlayground();state.scene=0;state.cursors=[0,0];state.completed.clear();state.nodesCompleted.clear();state.nodeStars={};state.unitProjectDone=false;state.unit2ProjectDone=false;state.u2Lesson1=typeof createDefaultU2L1State==='function'?createDefaultU2L1State():null;state.mapSubView='lesson1';state.lastActiveLesson='lesson1';state.viewedSlides=[new Set(),new Set()];state.activeNode=0;state.viewMode='map';state.runnerStep=null;state.onboarding=createDefaultOnboarding();state.expandedStages=new Set([0]);state.returnNode=null;state.rechargeSolved=false;state.hearts=3;state.errors=0;state.streak=0;state.maxSessionStreak=0;if(state.badges)state.badges.clear();renderStreakIndicator();state.story=[0,0];state.flipping=false;state.finished=false;state.infiniteMode=false;state.skillStats={place:{ok:0,err:0},verbal:{ok:0,err:0},standard:{ok:0,err:0},expanded:{ok:0,err:0}};state.infiniteStats={solved:0,streak:0,maxStreak:0,bonusPoints:0};state.aiQuiz={day:getLocalDateString(),rewarded:0,seen:[]};state.exitTicket=typeof createDefaultExitTicketState==='function'?createDefaultExitTicketState():null;state.lesson2=typeof createDefaultLesson2State==='function'?createDefaultLesson2State():null;state.lesson3=typeof createDefaultLesson3State==='function'?createDefaultLesson3State():null;state.lesson4=typeof createDefaultLesson4State==='function'?createDefaultLesson4State():null;state.lesson5=typeof createDefaultLesson5State==='function'?createDefaultLesson5State():null;state.unit1Exam=typeof createDefaultUnit1ExamState==='function'?createDefaultUnit1ExamState():null;if($('unit1-exam-view')){$('unit1-exam-view').hidden=true;$('unit1-exam-view').replaceChildren();}makeRecords();try{localStorage.removeItem(STORAGE_KEY);}catch{}$('book').classList.remove('flipping','backwards');$('guide').classList.remove('show');$('confetti').replaceChildren();['finish-dialog','reset-dialog'].forEach(id=>{if($(id)?.open)$(id).close();});$('experiments').open=false;$('experiment-answer').textContent='أي رقم تريد أن تستكشف؟';applyScene();showDuolingoMap(false);guide('تمت إعادة ضبط التقدم. اختر المحطة الأولى من الخريطة لتبدأ!',4800);}
+function resetAll(){pauseRapid();stopStory();stopSpeech();if(typeof L1Runner!=='undefined'&&L1Runner.closeToMap)L1Runner.closeToMap();if(typeof G1LessonRegistry!=='undefined'){G1LessonRegistry.list().forEach(entry=>{const eng=G1LessonRegistry.getEngine(entry);if(eng&&typeof eng.resetProgress==='function')eng.resetProgress();});}[guideTimer,heartTimer,flipTimer,flipEndTimer,finishTimer,confettiTimer].forEach(clearTimeout);heartTimer=null;counterToken++;resetTaskInteractions();cancelDigitGestures();playgroundState.questIndex=0;playgroundState.questsDone.clear();resetPlayground();state.scene=0;state.cursors=[0,0];state.completed.clear();state.nodesCompleted.clear();state.nodeStars={};state.unitProjectDone=false;state.unit2ProjectDone=false;state.u2Lesson1=typeof createDefaultU2L1State==='function'?createDefaultU2L1State():null;state.grade1=typeof createDefaultGrade1State==='function'?createDefaultGrade1State():{u0Lesson1:{completedSlides:[],lastSlideIndex:0,started:false}};state.catalog=typeof createDefaultCatalogState==='function'?createDefaultCatalogState():{tab:'grades',expandedGrade:null,expandedUnit:null};catalogSearchQuery='';state.activeGrade='grades';state.mapSubView='grades';state.lastActiveLesson='lesson1';state.viewedSlides=[new Set(),new Set()];state.activeNode=0;state.viewMode='map';state.runnerStep=null;state.onboarding=createDefaultOnboarding();state.expandedStages=new Set([0]);state.returnNode=null;state.rechargeSolved=false;state.hearts=3;state.errors=0;state.streak=0;state.maxSessionStreak=0;if(state.badges)state.badges.clear();renderStreakIndicator();state.story=[0,0];state.flipping=false;state.finished=false;state.infiniteMode=false;state.skillStats={place:{ok:0,err:0},verbal:{ok:0,err:0},standard:{ok:0,err:0},expanded:{ok:0,err:0}};state.infiniteStats={solved:0,streak:0,maxStreak:0,bonusPoints:0};state.aiQuiz={day:getLocalDateString(),rewarded:0,seen:[]};state.exitTicket=typeof createDefaultExitTicketState==='function'?createDefaultExitTicketState():null;state.lesson2=typeof createDefaultLesson2State==='function'?createDefaultLesson2State():null;state.lesson3=typeof createDefaultLesson3State==='function'?createDefaultLesson3State():null;state.lesson4=typeof createDefaultLesson4State==='function'?createDefaultLesson4State():null;state.lesson5=typeof createDefaultLesson5State==='function'?createDefaultLesson5State():null;state.unit1Exam=typeof createDefaultUnit1ExamState==='function'?createDefaultUnit1ExamState():null;if($('unit1-exam-view')){$('unit1-exam-view').hidden=true;$('unit1-exam-view').replaceChildren();}makeRecords();try{localStorage.removeItem(STORAGE_KEY);}catch{}$('book').classList.remove('flipping','backwards');$('guide').classList.remove('show');$('confetti').replaceChildren();['finish-dialog','reset-dialog'].forEach(id=>{if($(id)?.open)$(id).close();});$('experiments').open=false;$('experiment-answer').textContent='أي رقم تريد أن تستكشف؟';applyScene();showDuolingoMap(false);guide('تمت إعادة ضبط التقدم. اختر الصف الدراسي لتبدأ رحلتك!',4800);}

@@ -40,7 +40,36 @@ function createDefaultOnboarding(){
   station1Phase:'warmup_q1'
  };
 }
-const state={scene:0,cursors:[0,0],completed:new Set(),records:[],hearts:3,errors:0,muted:false,story:[0,0],flipping:false,finished:false,studentName:'',skillStats:{place:{ok:0,err:0,independentOk:0,assistedOk:0},verbal:{ok:0,err:0,independentOk:0,assistedOk:0},standard:{ok:0,err:0,independentOk:0,assistedOk:0},expanded:{ok:0,err:0,independentOk:0,assistedOk:0}},infiniteMode:false,infiniteSkill:'all',infiniteStep:null,infiniteRecord:{index:0,passed:new Set(),data:{},lastMessage:''},infiniteStats:{solved:0,streak:0,maxStreak:0,bonusPoints:0},aiQuiz:{day:getLocalDateString(),rewarded:0,seen:[]},viewMode:'map',runnerStep:null,mapSubView:'lesson1',lastActiveLesson:'lesson1',unitProjectDone:false,unit2ProjectDone:false,u2Lesson1:null,activeNode:0,nodesCompleted:new Set(),nodeStars:{},viewedSlides:[new Set(),new Set()],returnNode:null,rechargeSolved:false,streak:0,maxSessionStreak:0,badges:new Set(),produceBadges:{read:'none',explain:'none'},onboarding:createDefaultOnboarding(),expandedStages:new Set([0])};
+function createDefaultGrade1State(){
+ if(typeof G1LessonRegistry!=='undefined'&&typeof G1LessonRegistry.createDefaultGrade1State==='function'){
+  return G1LessonRegistry.createDefaultGrade1State();
+ }
+ return{
+  lastActiveLesson:'u0Lesson1',
+  u0Lesson1:{completedSlides:[],lastSlideIndex:0,started:false}
+ };
+}
+function createDefaultCatalogState(){
+ return{
+  tab:'grades',
+  expandedGrade:null,
+  expandedUnit:null
+ };
+}
+const state={scene:0,cursors:[0,0],completed:new Set(),records:[],hearts:3,errors:0,muted:false,story:[0,0],flipping:false,finished:false,studentName:'',skillStats:{place:{ok:0,err:0,independentOk:0,assistedOk:0},verbal:{ok:0,err:0,independentOk:0,assistedOk:0},standard:{ok:0,err:0,independentOk:0,assistedOk:0},expanded:{ok:0,err:0,independentOk:0,assistedOk:0}},infiniteMode:false,infiniteSkill:'all',infiniteStep:null,infiniteRecord:{index:0,passed:new Set(),data:{},lastMessage:''},infiniteStats:{solved:0,streak:0,maxStreak:0,bonusPoints:0},aiQuiz:{day:getLocalDateString(),rewarded:0,seen:[]},viewMode:'map',runnerStep:null,activeGrade:'grades',mapSubView:'grades',lastActiveLesson:'lesson1',grade1:createDefaultGrade1State(),catalog:createDefaultCatalogState(),unitProjectDone:false,unit2ProjectDone:false,u2Lesson1:null,activeNode:0,nodesCompleted:new Set(),nodeStars:{},viewedSlides:[new Set(),new Set()],returnNode:null,rechargeSolved:false,streak:0,maxSessionStreak:0,badges:new Set(),produceBadges:{read:'none',explain:'none'},onboarding:createDefaultOnboarding(),expandedStages:new Set([0])};
+window.getGrade1LessonStore=function(lessonKey){
+ if(!state.grade1||typeof state.grade1!=='object')state.grade1=createDefaultGrade1State();
+ const reg=typeof G1LessonRegistry!=='undefined'?G1LessonRegistry:null;
+ const keyInput=lessonKey||'u0Lesson1';
+ const entry=reg?reg.get(keyInput):null;
+ const storeKey=entry?entry.storeKey:String(keyInput);
+ if(!state.grade1[storeKey]||typeof state.grade1[storeKey]!=='object'){
+  state.grade1[storeKey]=reg?reg.createDefaultStore(entry||storeKey):{completedSlides:[],lastSlideIndex:0,started:false};
+ }
+ return state.grade1[storeKey];
+};
+window.getGrade1Lesson2Store=function(){return window.getGrade1LessonStore('u0Lesson2');};
+window.getGrade1Lesson3Store=function(){return window.getGrade1LessonStore('u0Lesson3');};
 const PATH_STAGES=[
  {id:0,num:1,title:'أتذكّر وأكتشف',rangeLabel:'المحطات 1-3',sub:'التهيئة القصيرة، وجسر البطاقات إلى الملايين، وملعب الأعداد، وسكان المملكة',nodeIds:[0,1,2],cls:'u1'},
  {id:1,num:2,title:'أفهم المنزلة والقيمة',rangeLabel:'المحطات 4-6',sub:'تحديد منزلة الرقم الملوّن وسر الأصفار لإيجاد القيمة المنزلية',nodeIds:[3,4,5],cls:'u1'},
@@ -240,6 +269,24 @@ function totalPoints(){
  const u2L1Pts = typeof getU2L1Points==='function'?getU2L1Points():0;
  return l2Pts + l3Pts + l4Pts + l5Pts + u1ExamPts + u2L1Pts + state.completed.size*20+(state.infiniteStats?.bonusPoints||0)+(playgroundState?.questsDone?.size||0)*5+state.nodesCompleted.size*5+starBonus+(state.unitProjectDone?25:0)+(state.unit2ProjectDone?25:0);
 }
+function serializeGrade1State(sourceGrade1){
+ const d=createDefaultGrade1State();
+ const g=sourceGrade1&&typeof sourceGrade1==='object'?sourceGrade1:{};
+ const reg=typeof G1LessonRegistry!=='undefined'?G1LessonRegistry:null;
+ if(!reg){return Object.assign({},d,g);}
+ const list=reg.list();
+ const validLast=reg.findByStoreKey(g.lastActiveLesson)?g.lastActiveLesson:((list[0]&&list[0].storeKey)||'u0Lesson1');
+ const out={lastActiveLesson:validLast};
+ list.forEach(entry=>{
+  out[entry.storeKey]=reg.normalizeStore(entry,g[entry.storeKey]||d[entry.storeKey]);
+ });
+ Object.keys(g).forEach(k=>{
+  if(k!=='lastActiveLesson'&&!Object.prototype.hasOwnProperty.call(out,k)&&g[k]&&typeof g[k]==='object'){
+   out[k]=g[k];
+  }
+ });
+ return out;
+}
 function serializeLessonRecordMap(recs){
  return Object.fromEntries(Object.entries(recs||{}).map(([k,r])=>[k,{index:Number(r?.index)||0,passed:[...(r?.passed||[])],assistedSteps:[...(r?.assistedSteps||[])],independentSteps:[...(r?.independentSteps||[])],errors:Number(r?.errors)||0,data:r?.data&&typeof r.data==='object'?r.data:{}}]));
 }
@@ -249,7 +296,7 @@ function saveState(){
    scene:state.scene,cursors:state.cursors,completed:[...state.completed],hearts:state.hearts,errors:state.errors,
    muted:state.muted,story:state.story,finished:state.finished,studentName:state.studentName||'',streak:state.streak||0,maxSessionStreak:state.maxSessionStreak||0,badges:[...(state.badges||[])],
    skillStats:state.skillStats,infiniteStats:state.infiniteStats,exitTicket:state.exitTicket,lesson2:state.lesson2?{activeNode:state.lesson2.activeNode,completedNodes:[...(state.lesson2.completedNodes||[])],nodeStars:state.lesson2.nodeStars||{},expandedStages:[...(state.lesson2.expandedStages||[0])],records:serializeLessonRecordMap(state.lesson2.records),stats:state.lesson2.stats||null,exitTicket:state.lesson2.exitTicket,unlocked:!!state.lesson2.unlocked}:null,lesson3:state.lesson3?{activeNode:state.lesson3.activeNode,completedNodes:[...(state.lesson3.completedNodes||[])],nodeStars:state.lesson3.nodeStars||{},expandedStages:[...(state.lesson3.expandedStages||[0])],records:serializeLessonRecordMap(state.lesson3.records),stats:state.lesson3.stats||null,exitTicket:state.lesson3.exitTicket,unlocked:state.lesson3.unlocked!==false}:null,lesson4:state.lesson4?{activeNode:state.lesson4.activeNode,completedNodes:[...(state.lesson4.completedNodes||[])],nodeStars:state.lesson4.nodeStars||{},expandedStages:[...(state.lesson4.expandedStages||[0])],records:serializeLessonRecordMap(state.lesson4.records),stats:state.lesson4.stats||null,exitTicket:state.lesson4.exitTicket||null,exitResults:state.lesson4.exitResults||{},unlocked:state.lesson4.unlocked!==false}:null,lesson5:state.lesson5?{activeNode:state.lesson5.activeNode,completedNodes:[...(state.lesson5.completedNodes||[])],nodeStars:state.lesson5.nodeStars||{},expandedStages:[...(state.lesson5.expandedStages||[0])],records:serializeLessonRecordMap(state.lesson5.records),stats:state.lesson5.stats||null,exitTicket:state.lesson5.exitTicket||null,exitResults:state.lesson5.exitResults||{},unlocked:state.lesson5.unlocked!==false}:null,aiQuiz:state.aiQuiz?{day:state.aiQuiz.day,rewarded:state.aiQuiz.rewarded,seen:Array.isArray(state.aiQuiz.seen)?state.aiQuiz.seen.slice(-100):[]}:{day:getLocalDateString(),rewarded:0,seen:[]},
-   viewMode:state.viewMode,runnerStep:state.runnerStep||null,mapSubView:state.mapSubView||'sections',lastActiveLesson:state.lastActiveLesson||'lesson1',unitProjectDone:!!state.unitProjectDone,unit2ProjectDone:!!state.unit2ProjectDone,u2Lesson1:state.u2Lesson1?{activeNode:state.u2Lesson1.activeNode,completedNodes:[...(state.u2Lesson1.completedNodes||[])],nodeStars:state.u2Lesson1.nodeStars||{},expandedStages:[...(state.u2Lesson1.expandedStages||[0])],records:serializeLessonRecordMap(state.u2Lesson1.records),stats:state.u2Lesson1.stats||null,exitTicket:state.u2Lesson1.exitTicket||null,exitResults:state.u2Lesson1.exitResults||{}}:null,unit1Exam:(state.unit1Exam&&typeof serializeUnit1ExamState==='function')?serializeUnit1ExamState(state.unit1Exam):null,
+   viewMode:state.viewMode,runnerStep:state.runnerStep||null,activeGrade:state.activeGrade||'grades',mapSubView:state.mapSubView||'grades',lastActiveLesson:state.lastActiveLesson||'lesson1',catalog:state.catalog&&typeof state.catalog==='object'?{tab:state.catalog.tab==='topics'?'topics':'grades',expandedGrade:['grade1','grade5'].includes(state.catalog.expandedGrade)?state.catalog.expandedGrade:null,expandedUnit:typeof state.catalog.expandedUnit==='string'?state.catalog.expandedUnit:null}:createDefaultCatalogState(),grade1:serializeGrade1State(state.grade1),unitProjectDone:!!state.unitProjectDone,unit2ProjectDone:!!state.unit2ProjectDone,u2Lesson1:state.u2Lesson1?{activeNode:state.u2Lesson1.activeNode,completedNodes:[...(state.u2Lesson1.completedNodes||[])],nodeStars:state.u2Lesson1.nodeStars||{},expandedStages:[...(state.u2Lesson1.expandedStages||[0])],records:serializeLessonRecordMap(state.u2Lesson1.records),stats:state.u2Lesson1.stats||null,exitTicket:state.u2Lesson1.exitTicket||null,exitResults:state.u2Lesson1.exitResults||{}}:null,unit1Exam:(state.unit1Exam&&typeof serializeUnit1ExamState==='function')?serializeUnit1ExamState(state.unit1Exam):null,
    activeNode:state.activeNode,nodesCompleted:[...state.nodesCompleted],
    nodeStars:state.nodeStars||{},
    viewedSlides:[...(state.viewedSlides||[])].map(s=>[...s]),
@@ -281,12 +328,41 @@ function loadState(){
   if(data.nodeStars&&typeof data.nodeStars==='object')state.nodeStars=data.nodeStars;
   if(typeof data.unitProjectDone==='boolean')state.unitProjectDone=data.unitProjectDone;
   if(typeof data.unit2ProjectDone==='boolean')state.unit2ProjectDone=data.unit2ProjectDone;
-  if(typeof data.mapSubView==='string'&&['units','sections','lesson1','lesson2','lesson3','lesson4','lesson5','unit1_exam','u2_sections','u2_lesson1'].includes(data.mapSubView))state.mapSubView=data.mapSubView;
+  if(typeof data.mapSubView==='string'&&['grades','g1_units','g1_u0_sections','units','sections','lesson1','lesson2','lesson3','lesson4','lesson5','unit1_exam','u2_sections','u2_lesson1'].includes(data.mapSubView))state.mapSubView=data.mapSubView;
+  if(typeof data.activeGrade==='string'&&['grades','grade1','grade5'].includes(data.activeGrade))state.activeGrade=data.activeGrade;
+  else if(state.mapSubView==='g1_units'||state.mapSubView==='g1_u0_sections')state.activeGrade='grade1';
+  else if(state.mapSubView==='grades')state.activeGrade='grades';
+  else state.activeGrade='grade5';
+  if(data.catalog&&typeof data.catalog==='object'){
+   state.catalog={
+    tab:data.catalog.tab==='topics'?'topics':'grades',
+    expandedGrade:['grade1','grade5'].includes(data.catalog.expandedGrade)?data.catalog.expandedGrade:null,
+    expandedUnit:typeof data.catalog.expandedUnit==='string'?data.catalog.expandedUnit:null
+   };
+  }else{
+   const catMap={
+    grades:{tab:'grades',expandedGrade:null,expandedUnit:null},
+    g1_units:{tab:'grades',expandedGrade:'grade1',expandedUnit:null},
+    g1_u0_sections:{tab:'grades',expandedGrade:'grade1',expandedUnit:'g1_u0'},
+    units:{tab:'grades',expandedGrade:'grade5',expandedUnit:null},
+    sections:{tab:'grades',expandedGrade:'grade5',expandedUnit:'g5_u1'},
+    u2_sections:{tab:'grades',expandedGrade:'grade5',expandedUnit:'g5_u2'}
+   };
+   state.catalog=catMap[state.mapSubView]||createDefaultCatalogState();
+  }
+  if(data.grade1&&typeof data.grade1==='object'){
+   state.grade1=serializeGrade1State(data.grade1);
+  }else{
+   state.grade1=createDefaultGrade1State();
+  }
   if(typeof data.lastActiveLesson==='string'&&['lesson1','lesson2','lesson3','lesson4','lesson5','u2_lesson1'].includes(data.lastActiveLesson))state.lastActiveLesson=data.lastActiveLesson;
   else if(['lesson1','lesson2','lesson3','lesson4','lesson5','u2_lesson1'].includes(state.mapSubView))state.lastActiveLesson=state.mapSubView;
   if(Array.isArray(data.viewedSlides)&&data.viewedSlides.length===2)state.viewedSlides=data.viewedSlides.map(arr=>new Set(Array.isArray(arr)?arr:[0]));
   if(typeof data.activeNode==='number')state.activeNode=Math.max(0,Math.min(PATH_NODES.length-1,data.activeNode));
-  if(typeof data.viewMode==='string'&&['map','story','playground','mission','exit_ticket','lesson2','lesson3','lesson4','lesson5','unit1_exam','u2_lesson1','recharge','scratchpad','result'].includes(data.viewMode))state.viewMode=data.viewMode;
+  const regView=typeof G1LessonRegistry!=='undefined'?G1LessonRegistry:null;
+  const isG1SavedView=Boolean(regView&&typeof data.viewMode==='string'&&regView.isGrade1ViewMode(data.viewMode));
+  if(typeof data.viewMode==='string'&&(isG1SavedView||['map','g1_lesson','g1_lesson2','g1_lesson3','story','playground','mission','exit_ticket','lesson2','lesson3','lesson4','lesson5','unit1_exam','u2_lesson1','recharge','scratchpad','result'].includes(data.viewMode)))state.viewMode=data.viewMode;
+  if((regView&&regView.isGrade1ViewMode(state.viewMode))||state.viewMode==='g1_lesson'||state.viewMode==='g1_lesson2'||state.viewMode==='g1_lesson3')state.activeGrade='grade1';
   if(data.unit1Exam&&typeof data.unit1Exam==='object'&&typeof hydrateUnit1ExamState==='function'){
    state.unit1Exam=hydrateUnit1ExamState(data.unit1Exam);
   }
@@ -441,6 +517,21 @@ function loadState(){
    const u2DoneCount=u2Done instanceof Set?u2Done.size:(Array.isArray(u2Done)?u2Done.length:0);
    const hasU2L1Progress=Boolean(state.unit2ProjectDone||(state.u2Lesson1&&(u2DoneCount>0||Object.keys(state.u2Lesson1.records||{}).length>0))||state.mapSubView==='u2_lesson1'||state.mapSubView==='u2_sections');
    const hasRunnerProgress=Boolean(state.runnerStep&&Number.isInteger(state.runnerStep.nodeId));
-   return hasLegacyProgress||hasObProgress||hasL2Progress||hasL3Progress||hasL4Progress||hasL5Progress||hasU1ExamProgress||hasU2L1Progress||hasRunnerProgress;
+   const regCheck=typeof G1LessonRegistry!=='undefined'?G1LessonRegistry:null;
+   const g1StoresOk=regCheck
+    ?regCheck.list().some(entry=>{
+      const s=state.grade1?.[entry.storeKey];
+      return Boolean(s&&(s.started||(Array.isArray(s.completedSlides)&&s.completedSlides.length>0)||s.lastSlideIndex>0));
+     })
+    :['u0Lesson1','u0Lesson2','u0Lesson3'].some(k=>{
+      const s=state.grade1?.[k];
+      return Boolean(s&&(s.started||(Array.isArray(s.completedSlides)&&s.completedSlides.length>0)||s.lastSlideIndex>0));
+     });
+   const hasG1Progress=Boolean(
+    g1StoresOk||
+    (regCheck?regCheck.isGrade1ViewMode(state.viewMode):(state.viewMode==='g1_lesson'||state.viewMode==='g1_lesson2'||state.viewMode==='g1_lesson3'))||
+    state.mapSubView==='g1_units'||state.mapSubView==='g1_u0_sections'
+   );
+   return hasLegacyProgress||hasObProgress||hasL2Progress||hasL3Progress||hasL4Progress||hasL5Progress||hasU1ExamProgress||hasU2L1Progress||hasRunnerProgress||hasG1Progress;
  }catch{return false;}
 }

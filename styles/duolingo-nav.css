@@ -478,8 +478,14 @@ body[data-view="map"] #duo-lesson-topbar .duo-sec-prog-pct {
     border-radius: 16px !important;
     box-shadow: 0 -16px 0 10px var(--surface-canvas, #f8faf7), 0 8px 18px rgba(10, 42, 34, 0.16) !important;
   }
-  /* Hide breadcrumb row on small phones since 1-tap quick strip is right above */
+  /* Keep compact back breadcrumb on a single clean line on phones (matches Duolingo top banner) */
   body[data-view="map"] #duo-lesson-topbar .lesson-breadcrumb {
+    display: inline-flex !important;
+    flex-wrap: nowrap;
+    margin-bottom: 4px;
+  }
+  body[data-view="map"] #duo-lesson-topbar #bc-cur-lesson,
+  body[data-view="map"] #duo-lesson-topbar #duo-back-sections + .bc-sep {
     display: none !important;
   }
   .duo-sticky-kicker {
@@ -1374,6 +1380,8 @@ body[data-view="map"] #duo-jump-current.duo-jump-current {
   .duo-rl-title {
     font-size: 0.88rem;
     font-weight: 800;
+    line-height: 1.65;
+    padding-block: 2px;
     color: var(--ink-dark);
     white-space: nowrap;
     overflow: hidden;
@@ -1527,7 +1535,1013 @@ body[data-view="map"] #duo-jump-current.duo-jump-current {
   #duolingo-map .dp-node,
   .duo-banner-cta,
   .duo-next-cta,
-  .duo-rail-action-btn {
+  .duo-rail-action-btn,
+  .grade-card {
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Multi-Grade Hub («الصفوف») & Grade 1 Overview Hierarchy (Mobile-First RTL)
+   ========================================================================== */
+.duo-stat-item.is-g1-slides {
+  color: var(--g1-primary, #1b734c);
+}
+
+.duo-stat-item.is-g1-pct {
+  color: var(--g1-keyword-ink, #6b4200);
+}
+
+.lp-quick-switch.lp-grade-switch {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.duo-sec-backbar-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.duo-sec-backbtn.is-subtle {
+  background: var(--surface-muted);
+  color: var(--ink-slate);
+}
+
+.grades-welcome-banner {
+  background: linear-gradient(135deg, #e8f5ef 0%, #f7f4e9 100%);
+  border: 1.5px solid #bdd9cb;
+  padding: var(--space-2-5, 10px) var(--space-3, 12px);
+}
+
+.grades-welcome-mark,
+.grades-welcome-svg {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.g1-welcome-banner {
+  background: linear-gradient(135deg, var(--g1-primary-wash, #e6f6ec) 0%, var(--g1-canvas, #faf6ee) 100%);
+  border: 1.5px solid var(--g1-primary-border, #78bd96);
+}
+
+.g1-welcome-banner .overview-welcome-owl svg {
+  width: 48px !important;
+  height: 48px !important;
+}
+
+.grades-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3, 12px);
+  padding-bottom: var(--space-5, 20px);
+}
+
+.grade-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 8px);
+  padding: var(--space-3, 12px) var(--space-3-5, 14px);
+  border-radius: var(--radius-xl, 20px);
+  background: var(--surface-card, #ffffff);
+  border: 1.5px solid var(--border-muted, #dbe3de);
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.grade-card:hover {
+  border-color: var(--brand-primary-border, #7cc0a8);
+  box-shadow: var(--shadow-sm);
+}
+
+.grade-card-g1.is-lead {
+  background: linear-gradient(180deg, #fffdf8 0%, #f4fbf6 100%);
+  border: 1.5px solid var(--g1-primary-border, #78bd96);
+}
+
+.grade-card-g5 {
+  background: var(--surface-card, #ffffff);
+  border: 1.5px solid var(--border-muted, #dbe3de);
+}
+
+.grade-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2-5, 10px);
+  min-width: 0;
+}
+
+.grade-card-emblem {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-lg, 16px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--g1-canvas, #faf6ee);
+  border: 1.5px solid var(--g1-border-subtle, #e4dac8);
+  overflow: hidden;
+}
+
+.grade-card-emblem-g5 {
+  background: var(--brand-primary-tint, #e8f5f0);
+  border-color: var(--brand-primary-border, #7cc0a8);
+  padding: 6px;
+}
+
+.grade-emblem-svg,
+.grade-card-emblem .duo-sec-owl {
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  display: block;
+}
+
+.grade-card-titles {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.grade-card-title {
+  margin: 0;
+  font-family: var(--heading);
+  font-size: clamp(1.18rem, 3.6vw, 1.42rem);
+  font-weight: 800;
+  color: var(--ink-dark);
+  line-height: 1.3;
+}
+
+.grade-card-desc {
+  margin: 0;
+  font-size: var(--text-sm-plus, 0.92rem);
+  color: var(--ink-slate);
+  line-height: 1.55;
+}
+
+.grade-meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.grade-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--surface-muted, #f3f7f4);
+  border: 1px solid var(--border-muted, #dbe3de);
+  color: var(--ink-slate);
+  font-size: var(--text-xs, 0.8rem);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.grade-meta-pill.is-ready {
+  background: var(--g1-primary-wash, #e6f6ec);
+  border-color: var(--g1-primary-border, #78bd96);
+  color: var(--g1-success-ink, #124c33);
+}
+
+.grade-card .duo-sec-cta-btn {
+  min-height: var(--touch-min, 44px);
+  padding-inline: var(--space-4, 16px);
+  font-weight: 800;
+}
+
+.grade-card-g1 .grade-cta-g1 {
+  background: var(--g1-primary, #1b734c);
+  border-color: var(--g1-primary-depth, #104a30);
+  color: var(--g1-ink-on-primary, #fffdf8);
+}
+
+.grade-card-g1 .grade-cta-g1:hover {
+  background: var(--g1-primary-hover, #145c3c);
+}
+
+.g1-continue-card {
+  border-color: var(--g1-primary, #1b734c);
+  background: linear-gradient(180deg, #fffdf8 0%, #f5fbf7 100%);
+}
+
+.g1-continue-card .clc-kicker {
+  color: var(--g1-primary, #1b734c);
+}
+
+.g1-continue-card .clc-cta-btn {
+  background: var(--g1-primary, #1b734c);
+  border-color: var(--g1-primary-depth, #104a30);
+}
+
+.g1-continue-card .clc-cta-btn:hover {
+  background: var(--g1-primary-hover, #145c3c);
+}
+
+.duo-sec-badge.is-g1-badge {
+  background: var(--g1-primary, #1b734c) !important;
+  color: var(--g1-ink-on-primary, #fffdf8) !important;
+  border-color: var(--g1-primary-depth, #104a30) !important;
+}
+
+@media (min-width: 36em) {
+  .grades-welcome-banner {
+    padding: var(--space-3, 12px) var(--space-4, 16px);
+  }
+
+  .grades-welcome-mark,
+  .grades-welcome-svg {
+    width: 48px;
+    height: 48px;
+  }
+
+  .grade-card {
+    gap: var(--space-3);
+    padding: var(--space-5, 20px);
+  }
+
+  .grade-card-head {
+    gap: var(--space-3);
+  }
+
+  .grade-card-emblem {
+    width: 76px;
+    height: 76px;
+  }
+}
+
+a.skip {
+  min-height: var(--touch-min, 44px);
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ==========================================================================
+   Unified Duolingo-Math-Inspired Catalog (Grades -> Units -> Lessons)
+   Mobile-First (320px base -> min-width), Strict RTL, Full 8 States, WCAG AA
+   ========================================================================== */
+.duo-catalog-shell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3, 12px);
+  width: 100%;
+  padding-bottom: var(--space-6, 24px);
+}
+
+.duo-catalog-back-row {
+  display: flex;
+  align-items: center;
+  padding-bottom: var(--space-2, 8px);
+  border-bottom: 1px solid var(--border-muted, #dfe7e2);
+}
+
+.duo-catalog-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2, 8px);
+  min-height: var(--touch-min, 44px);
+  padding: var(--space-1-5, 6px) var(--space-2-5, 10px);
+  border-radius: var(--radius-card, 12px);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-slate, #2b473d);
+  font-family: var(--heading);
+  font-size: var(--text-sm-plus, 0.92rem);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: background-color var(--dur-fast, 160ms) ease, color var(--dur-fast, 160ms) ease, border-color var(--dur-fast, 160ms) ease;
+}
+
+.duo-catalog-back-btn:hover {
+  background: var(--surface-muted, #f2f6f3);
+  border-color: var(--border-muted, #dfe7e2);
+  color: var(--ink-dark, #102820);
+  filter: none;
+}
+
+.duo-catalog-back-btn:active {
+  background: var(--surface-subtle, #e8eeea);
+}
+
+.duo-catalog-back-btn:focus-visible {
+  outline: 2.5px solid var(--focus-ring, #116b55);
+  outline-offset: 2px;
+}
+
+/* Search Bar */
+.duo-catalog-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2, 8px);
+  min-height: var(--control-md, 48px);
+  padding-inline: var(--space-3, 12px);
+  border-radius: 14px;
+  background: var(--surface-muted, #f2f6f3);
+  border: 1.5px solid var(--border-muted, #dfe7e2);
+  transition: background-color var(--dur-fast, 160ms) ease, border-color var(--dur-fast, 160ms) ease, box-shadow var(--dur-fast, 160ms) ease;
+}
+
+.duo-catalog-search:focus-within {
+  background: var(--surface-card, #ffffff);
+  border-color: var(--brand-primary, #116b55);
+  box-shadow: 0 0 0 3px rgba(17, 107, 85, 0.14);
+}
+
+.duo-catalog-search-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted, #4e665c);
+  flex-shrink: 0;
+}
+
+.duo-catalog-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--touch-min, 44px);
+  border: 0 !important;
+  background: transparent !important;
+  padding: var(--space-2, 8px) 0 !important;
+  color: var(--ink-dark, #102820);
+  font-family: var(--body);
+  font-size: var(--text-md, 0.96rem);
+  font-weight: 600;
+  outline: none !important;
+}
+
+.duo-catalog-search-input::placeholder {
+  color: var(--muted, #4e665c);
+  font-weight: 500;
+}
+
+.duo-catalog-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.duo-catalog-search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-min, 44px);
+  min-height: var(--touch-min, 44px);
+  padding: 0;
+  margin-inline-end: -8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted, #4e665c);
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: none !important;
+}
+
+.duo-catalog-search-clear:hover {
+  background: var(--surface-subtle, #e8eeea);
+  color: var(--ink-dark, #102820);
+  filter: none;
+}
+
+.duo-catalog-search-clear:focus-visible {
+  outline: 2.5px solid var(--focus-ring, #116b55);
+  outline-offset: -2px;
+}
+
+/* Unified White Catalog Card */
+.duo-catalog-card {
+  background: var(--surface-card, #ffffff);
+  border: 1.5px solid var(--border-muted, #dfe7e2);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(16, 40, 32, 0.04);
+}
+
+/* Top Tabs: الصفوف | المواضيع */
+.duo-catalog-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-bottom: 1.5px solid var(--border-muted, #dfe7e2);
+  background: var(--surface-card, #ffffff);
+}
+
+.duo-catalog-tab {
+  min-height: var(--control-md, 48px);
+  padding: var(--space-2-5, 10px) var(--space-3, 12px);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted, #4e665c);
+  font-family: var(--heading);
+  font-size: var(--text-md, 0.95rem);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: color 80ms ease, background-color 80ms ease;
+}
+
+.duo-catalog-tab:hover {
+  background: var(--surface-muted, #f2f6f3);
+  color: var(--ink-dark, #102820);
+  filter: none;
+}
+
+.duo-catalog-tab.is-active {
+  color: var(--brand-primary, #116b55);
+  background: var(--surface-card, #ffffff);
+  box-shadow: inset 0 -3px 0 0 var(--brand-primary, #116b55) !important;
+}
+
+.duo-catalog-tab:focus-visible {
+  outline: 2.5px solid var(--focus-ring, #116b55);
+  outline-offset: -3px;
+}
+
+/* Grade Rows (Level 1) */
+.duo-grade-group + .duo-grade-group {
+  border-top: 1.5px solid var(--border-muted, #dfe7e2);
+}
+
+.duo-grade-row {
+  width: 100%;
+  min-height: 82px;
+  padding: var(--space-3-5, 14px) var(--space-4, 16px);
+  border: 0;
+  border-radius: 0;
+  background: var(--surface-card, #ffffff);
+  color: var(--ink-dark, #102820);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3-5, 14px);
+  text-align: start;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: background-color var(--dur-fast, 160ms) ease;
+}
+
+.duo-grade-row:hover {
+  background: #f7faf8;
+  filter: none;
+}
+
+.duo-grade-row:active {
+  background: #edf4f0;
+}
+
+.duo-grade-row:focus-visible {
+  outline: 2.5px solid var(--focus-ring, #116b55);
+  outline-offset: -3px;
+}
+
+.duo-grade-square {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #ffffff;
+  font-family: var(--heading);
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.18);
+}
+
+.duo-grade-square.is-g1 {
+  background: #278f46;
+}
+
+.duo-grade-square.is-g5 {
+  background: #1772ad;
+}
+
+.duo-grade-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 8px);
+}
+
+.duo-grade-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2, 8px);
+}
+
+.duo-grade-title {
+  font-family: var(--heading);
+  font-size: clamp(1.04rem, 3.2vw, 1.18rem);
+  font-weight: 800;
+  color: var(--ink-dark, #102820);
+  line-height: 1.3;
+}
+
+.duo-grade-toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted, #4e665c);
+  flex-shrink: 0;
+}
+
+.duo-cat-chev {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  transition: transform var(--dur-fast, 160ms) ease;
+}
+
+.duo-grade-row.is-open .duo-cat-chev,
+.duo-unit-row.is-open .duo-cat-chev {
+  transform: rotate(-90deg);
+}
+
+.duo-grade-prog-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5, 10px);
+  width: 100%;
+}
+
+.duo-grade-prog-track {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 20px;
+  border-radius: 999px;
+  background: #e7ede9;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.duo-grade-prog-fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-radius: 999px;
+  transition: width 300ms ease;
+}
+
+.duo-grade-row.is-g1 .duo-grade-prog-fill {
+  background: #278f46;
+}
+
+.duo-grade-row.is-g5 .duo-grade-prog-fill {
+  background: #1772ad;
+}
+
+.duo-grade-prog-num {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--ink-dark, #102820);
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  font-size: 0.74rem;
+  font-weight: 800;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.duo-cat-trophy {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  color: #b4c2ba;
+}
+
+.duo-cat-trophy.is-done {
+  color: var(--brand-gold, #c88d21);
+}
+
+/* Units Drawer (Level 2 — expands directly under selected Grade) */
+.duo-units-drawer {
+  border-top: 1px solid var(--border-muted, #dfe7e2);
+  background: var(--surface-card, #ffffff);
+  animation: duo-drawer-in 180ms ease-out both;
+}
+
+.duo-unit-block + .duo-unit-block {
+  border-top: 1px solid var(--border-muted, #dfe7e2);
+}
+
+.duo-unit-row {
+  width: 100%;
+  min-height: 54px;
+  padding: var(--space-3, 12px) var(--space-4, 16px);
+  border: 0;
+  border-radius: 0;
+  background: var(--surface-card, #ffffff);
+  color: var(--ink-dark, #102820);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3, 12px);
+  text-align: start;
+  font-family: var(--body);
+  font-size: var(--text-md, 0.96rem);
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: background-color var(--dur-fast, 160ms) ease, color var(--dur-fast, 160ms) ease;
+}
+
+.duo-unit-row:hover {
+  background: #f5f9f6;
+  filter: none;
+}
+
+.duo-unit-row:active {
+  background: #eaf2ed;
+}
+
+.duo-unit-row:focus-visible {
+  outline: 2.5px solid var(--focus-ring, #116b55);
+  outline-offset: -3px;
+}
+
+.duo-unit-row.is-g1.is-featured {
+  background: #e4f7e9;
+  color: #0e4c32;
+}
+
+.duo-unit-row.is-g1.is-featured:hover {
+  background: #d5f1dd;
+}
+
+.duo-unit-row.is-g5.is-featured {
+  background: #e6f3fa;
+  color: #0a4263;
+}
+
+.duo-unit-row.is-g5.is-featured:hover {
+  background: #d6ebf7;
+}
+
+.duo-unit-row.is-upcoming {
+  background: #fcfdfc;
+  color: var(--muted, #4e665c);
+}
+
+.duo-unit-row.is-upcoming:hover {
+  background: var(--surface-muted, #f2f6f3);
+}
+
+.duo-unit-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.duo-row-end {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2, 8px);
+  flex-shrink: 0;
+  color: inherit;
+}
+
+.duo-row-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(16, 40, 32, 0.07);
+  color: var(--ink-dark, #102820);
+  font-size: 0.76rem;
+  font-weight: 800;
+  line-height: 1.45;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.duo-row-pill.is-done {
+  background: #dff3e6;
+  color: #0e4c32;
+}
+
+.duo-row-pill.is-muted {
+  background: #eef2ef;
+  color: var(--muted, #4e665c);
+}
+
+.duo-cat-lock,
+.duo-cat-check {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* Lessons Drawer (Level 3 — expands directly under selected Unit) */
+.duo-lessons-drawer {
+  border-top: 1px solid var(--border-muted, #dfe7e2);
+  background: #f7faf8;
+  animation: duo-drawer-in 180ms ease-out both;
+}
+
+.duo-lessons-drawer.is-g5 {
+  background: #f6fafc;
+}
+
+.duo-lesson-row {
+  width: 100%;
+  min-height: 56px;
+  padding: var(--space-2-5, 10px) var(--space-4, 16px);
+  padding-inline-start: var(--space-5, 20px);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-dark, #102820);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3, 12px);
+  text-align: start;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: background-color var(--dur-fast, 160ms) ease;
+}
+
+.duo-lesson-row + .duo-lesson-row {
+  border-top: 1px solid rgba(16, 40, 32, 0.08);
+}
+
+.duo-lesson-row.is-available:hover {
+  background: #ffffff;
+  filter: none;
+}
+
+.duo-lesson-row.is-available:active {
+  background: #eaf4ee;
+}
+
+.duo-lesson-row.is-upcoming {
+  color: var(--muted, #4e665c);
+}
+
+.duo-lesson-row.is-upcoming:hover {
+  background: rgba(255, 255, 255, 0.7);
+  filter: none;
+}
+
+.duo-lesson-row:focus-visible {
+  outline: 2.5px solid var(--focus-ring, #116b55);
+  outline-offset: -3px;
+}
+
+.duo-lesson-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: var(--heading);
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #ffffff;
+  background: #278f46;
+}
+
+.duo-lesson-row.is-g5 .duo-lesson-badge {
+  background: #1772ad;
+}
+
+.duo-lesson-badge.is-muted {
+  background: #e4ece7 !important;
+  color: var(--muted, #4e665c) !important;
+}
+
+.duo-lesson-badge svg {
+  width: 16px;
+  height: 16px;
+}
+
+.duo-lesson-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.duo-lesson-title {
+  font-size: var(--text-sm-plus, 0.92rem);
+  font-weight: 800;
+  color: inherit;
+  line-height: 1.35;
+}
+
+.duo-lesson-kicker {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--muted, #4e665c);
+  line-height: 1.3;
+}
+
+/* Topics Tab & Instant Search Results */
+.duo-topic-row {
+  width: 100%;
+  min-height: 60px;
+  padding: var(--space-3, 12px) var(--space-4, 16px);
+  border: 0;
+  border-radius: 0;
+  background: var(--surface-card, #ffffff);
+  color: var(--ink-dark, #102820);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3, 12px);
+  text-align: start;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: background-color var(--dur-fast, 160ms) ease;
+}
+
+.duo-topic-row + .duo-topic-row {
+  border-top: 1px solid var(--border-muted, #dfe7e2);
+}
+
+.duo-topic-row:hover {
+  background: #f5f9f6;
+  filter: none;
+}
+
+.duo-topic-row:focus-visible {
+  outline: 2.5px solid var(--focus-ring, #116b55);
+  outline-offset: -3px;
+}
+
+.duo-topic-row.is-upcoming {
+  background: #fcfdfc;
+  color: var(--muted, #4e665c);
+}
+
+.duo-topic-grade-pill {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #ffffff;
+  font-family: var(--heading);
+  font-size: 0.96rem;
+  font-weight: 800;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+}
+
+.duo-topic-grade-pill.is-g1 {
+  background: #278f46;
+}
+
+.duo-topic-grade-pill.is-g5 {
+  background: #1772ad;
+}
+
+.duo-topic-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.duo-topic-title {
+  font-size: var(--text-md, 0.95rem);
+  font-weight: 800;
+  color: inherit;
+  line-height: 1.35;
+}
+
+.duo-topic-meta {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted, #4e665c);
+  line-height: 1.3;
+}
+
+/* Search Empty State */
+.duo-cat-empty {
+  padding: var(--space-6, 24px) var(--space-4, 16px);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2, 8px);
+}
+
+.duo-cat-empty-title {
+  margin: 0;
+  font-family: var(--heading);
+  font-size: var(--text-base, 1rem);
+  font-weight: 800;
+  color: var(--ink-dark, #102820);
+}
+
+.duo-cat-empty-sub {
+  margin: 0;
+  font-size: var(--text-sm, 0.86rem);
+  color: var(--muted, #4e665c);
+}
+
+.duo-cat-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2, 8px);
+  margin-top: var(--space-2, 8px);
+}
+
+.duo-cat-sug-btn {
+  min-height: var(--touch-min, 44px);
+  padding: var(--space-2, 8px) var(--space-3-5, 14px);
+  border-radius: 999px;
+  border: 1.5px solid var(--brand-primary-border, #8ec4b4);
+  background: var(--brand-primary-tint, #ebf5f1);
+  color: var(--brand-primary-dark, #0b4f3f);
+  font-family: var(--body);
+  font-size: var(--text-sm, 0.86rem);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: none !important;
+}
+
+.duo-cat-sug-btn:hover {
+  background: var(--brand-primary-tint-deep, #d6ebe3);
+  filter: none;
+}
+
+@keyframes duo-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (min-width: 36em) {
+  .duo-catalog-shell {
+    gap: var(--space-4, 16px);
+  }
+
+  .duo-grade-row {
+    min-height: 90px;
+    padding: var(--space-4, 16px) var(--space-5, 20px);
+    gap: var(--space-4, 16px);
+  }
+
+  .duo-grade-square {
+    width: 56px;
+    height: 56px;
+    font-size: 1.85rem;
+  }
+
+  .duo-unit-row {
+    min-height: 56px;
+    padding: var(--space-3-5, 14px) var(--space-5, 20px);
+  }
+
+  .duo-lesson-row {
+    padding: var(--space-3, 12px) var(--space-5, 20px);
+    padding-inline-start: var(--space-7, 28px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duo-units-drawer,
+  .duo-lessons-drawer {
+    animation: none !important;
+  }
+  .duo-cat-chev,
+  .duo-grade-prog-fill,
+  .duo-catalog-tab,
+  .duo-grade-row,
+  .duo-unit-row,
+  .duo-lesson-row,
+  .duo-topic-row {
     transition: none !important;
   }
 }

@@ -152,6 +152,121 @@ function below1000(n){return[hundreds[Math.floor(n/100)],below100(n%100)].filter
 function groupWords(n,single,dual,plural){if(!n)return'';const h=Math.floor(n/100),r=n%100;if(!r)return(h===2?'مئتا':hundreds[h])+' '+single;const last=(!h&&r===1)?single:(!h&&r===2)?dual:below100(r)+' '+(r>=3&&r<=10?plural:single+'ًا');return[hundreds[h],last].filter(Boolean).join(' و');}
 function words(n){if(n===0)return'صفر';const b=Math.floor(n/1e9),m=Math.floor(n/1e6)%1e3,k=Math.floor(n/1e3)%1e3,o=n%1000;return[groupWords(b,'مليار','ملياران','مليارات'),groupWords(m,'مليون','مليونان','ملايين'),groupWords(k,'ألف','ألفان','آلاف'),below1000(o)].filter(Boolean).join(' و');}
 
+const TTS_DIGIT_WORDS=['صفر','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة'];
+const TTS_FEM_COUNT_3_10=['','','','ثلاث','أربع','خمس','ست','سبع','ثماني','تسع','عشر'];
+const TTS_PLAIN_NUM_WORDS=/^(?:صفر|واحد|واحدة|اثنان|اثنتان|ثلاث|ثلاثة|أربع|أربعة|خمس|خمسة|ست|ستة|سبع|سبعة|ثمان|ثمانية|تسع|تسعة|عشر|عشرة)$/;
+
+function intStrToArabicSpeechWords(digitStr){
+ const raw=String(digitStr||'').trim();
+ if(!raw)return'';
+ if(raw.length>1&&raw.startsWith('0'))return raw.split('').map(c=>TTS_DIGIT_WORDS[Number(c)]??c).join(' ');
+ const n=Number(raw);
+ if(!Number.isSafeInteger(n)||n<0||n>999999999999)return raw.split('').map(c=>TTS_DIGIT_WORDS[Number(c)]??c).join(' ');
+ return words(n);
+}
+
+function numericTokenToArabicSpeech(token){
+ let s=String(token||'').trim();
+ let prefix='';
+ if(s.startsWith('-')||s.startsWith('\u2212')){prefix='سالب ';s=s.slice(1).trim();}
+ s=s.replace(/,/g,'');
+ if(s.includes('.')){
+  const parts=s.split('.');
+  const intPart=intStrToArabicSpeechWords(parts[0]||'0');
+  const fracDigits=parts[1]||'';
+  if(!fracDigits)return prefix+intPart;
+  const fracWord=(fracDigits.startsWith('0')||fracDigits.length>3)
+   ?fracDigits.split('').map(c=>TTS_DIGIT_WORDS[Number(c)]??c).join(' ')
+   :intStrToArabicSpeechWords(fracDigits);
+  return prefix+intPart+' فاصلة '+fracWord;
+ }
+ return prefix+intStrToArabicSpeechWords(s);
+}
+
+function normalizeArabicSpeech(rawText){
+ let txt=String(rawText||'')
+  .replace(/[\u0660-\u0669]/g,c=>String(c.charCodeAt(0)-1632))
+  .replace(/[\u06F0-\u06F9]/g,c=>String(c.charCodeAt(0)-1776))
+  .replace(/(\d)\u066C(\d)/g,'$1,$2')
+  .replace(/(\d)\u066B(\d)/g,'$1.$2');
+ txt=txt
+  .replace(/(\d)\s*\(([^()]+)\)/g,(_,d,inner)=>{
+   const plain=inner.replace(/[\u064B-\u065F\u0670]/g,'').trim();
+   if(TTS_PLAIN_NUM_WORDS.test(plain))return inner.trim();
+   return intStrToArabicSpeechWords(d)+'، '+inner.trim();
+  })
+  .replace(/(\d)\s+(مرات|محاولات|ملاعق|خطوات|شاشات|فراشات|حمامات|بطات|أصداف)/g,(_,d,noun)=>{
+   const v=Number(d);
+   if(v===1&&noun==='مرات')return'مرة واحدة';
+   if(v===2&&noun==='مرات')return'مرتين';
+   if(v>=3&&v<=10)return TTS_FEM_COUNT_3_10[v]+' '+noun;
+   return intStrToArabicSpeechWords(d)+' '+noun;
+  })
+  .replace(/(\d)\s*×\s*(\d)/g,'$1 ضرب $2')
+  .replace(/(\d)\s*÷\s*(\d)/g,'$1 قسمة $2')
+  .replace(/(\d)\s*\+\s*(\d)/g,'$1 زائد $2')
+  .replace(/(\d)(?:\s+\u2212\s+|\s*−\s*|\s+-\s+)(\d)/g,'$1 ناقص $2')
+  .replace(/(\d)\s*=\s*(\d)/g,'$1 يساوي $2')
+  .replace(/(\d)\s*≠\s*(\d)/g,'$1 لا يساوي $2')
+  .replace(/(\d)\s*<\s*(\d)/g,'$1 أصغر من $2')
+  .replace(/(\d)\s*>\s*(\d)/g,'$1 أكبر من $2')
+  .replace(/(-?\d+(?:,\d{3})*(?:\.\d+)?)\s*[%٪]/g,(_,num)=>numericTokenToArabicSpeech(num)+' بالمئة')
+  .replace(/(\d+)\s*\/\s*(\d+)/g,(_,a,b)=>intStrToArabicSpeechWords(a)+' من '+intStrToArabicSpeechWords(b))
+  .replace(/\b\d{1,3}(?:,\d{3})+\b/g,num=>intStrToArabicSpeechWords(num.replace(/,/g,'')))
+  .replace(/(\d+)\.(\d+)/g,num=>numericTokenToArabicSpeech(num))
+  .replace(/(^|[\s:(])[-−](\d+)/g,'$1سالب $2')
+  .replace(/\d+/g,d=>intStrToArabicSpeechWords(d))
+  .replace(/[()]/g,' ')
+  .replace(/\s{2,}/g,' ')
+  .trim();
+ return txt;
+}
+
+function getArabicVoices(){
+ try{
+  if(typeof window==='undefined'||!window.speechSynthesis||typeof window.speechSynthesis.getVoices!=='function')return [];
+  const voices=window.speechSynthesis.getVoices()||[];
+  return voices.filter(v=>v&&((v.lang&&/^(?:ar(?:[-_]|$)|ara\b)/i.test(v.lang))||(v.name&&/arabic|العربية/i.test(v.name))));
+ }catch{return [];}
+}
+
+function pickArabicVoice(opts){
+ try{
+  const arVoices=getArabicVoices();
+  if(!arVoices.length)return null;
+  if(opts&&opts.preferNatural){
+   if(typeof window!=='undefined'&&window.G1Audio&&typeof window.G1Audio.selectNaturalArabicVoice==='function'){
+    return window.G1Audio.selectNaturalArabicVoice(arVoices);
+   }
+   return (
+    arVoices.find(v=>/natural|online|google/i.test(v.name)&&/^ar[-_](JO|SA)/i.test(v.lang))||
+    arVoices.find(v=>/^ar[-_]JO/i.test(v.lang))||
+    arVoices.find(v=>/^ar[-_]SA/i.test(v.lang))||
+    arVoices.find(v=>/natural|online|google/i.test(v.name))||
+    arVoices[0]
+   );
+  }
+  const scoreVoice=v=>{
+   const lang=String(v.lang||'').toLowerCase().replace(/_/g,'-');
+   let score=0;
+   if(lang==='ar-sa'||lang.startsWith('ar-sa-'))score+=100;
+   else if(lang==='ar-jo'||lang.startsWith('ar-eg')||lang.startsWith('ar-ae')||lang.startsWith('ar-kw')||lang.startsWith('ar-qa'))score+=80;
+   else if(lang.startsWith('ar'))score+=60;
+   else score+=30;
+   if(v.localService)score+=20;
+   if(v.name&&!/network/i.test(v.name))score+=5;
+   return score;
+  };
+  return arVoices.slice().sort((a,b)=>scoreVoice(b)-scoreVoice(a))[0];
+ }catch{return null;}
+}
+
+if(typeof window!=='undefined'){
+ window.normalizeArabicSpeech=normalizeArabicSpeech;
+ window.getArabicVoices=getArabicVoices;
+ window.pickArabicVoice=pickArabicVoice;
+}
+
 const teensOnes = ['','أحد','اثنا','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة'];
 
 function buildCycleTokens(groupVal, cycleKey, cycleLabel, cycleStartPlace, isHighestCycle, cycleNames){
