@@ -21,6 +21,9 @@ BOOK.rar
 .env.local
 .env.*.local
 
+# Vite React production output
+dist/
+
 # OS & Editor artifacts
 .DS_Store
 Thumbs.db

@@ -1,0 +1,106 @@
+@import "../../styles/fonts.css";
+@import "../../styles/tokens.css";
+@import "tailwindcss";
+
+@theme {
+  --font-body: var(--body);
+  --font-heading: var(--heading);
+
+  --color-canvas-desk: var(--canvas-desk);
+  --color-canvas-desk-deep: var(--canvas-desk-deep);
+  --color-surface-card: var(--surface-card);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-border-muted: var(--border-muted);
+  --color-border-neutral: var(--border-neutral);
+  --color-border-soft: var(--border-soft);
+
+  --color-ink-dark: var(--ink-dark);
+  --color-ink: var(--ink);
+  --color-ink-slate: var(--ink-slate);
+  --color-ink-muted: var(--muted);
+
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-primary-dark: var(--brand-primary-dark);
+  --color-brand-primary-tint: var(--brand-primary-tint);
+  --color-brand-primary-border: var(--brand-primary-border);
+  --color-brand-gold: var(--brand-gold);
+  --color-brand-gold-wash: var(--brand-gold-wash);
+  --color-brand-gold-border: var(--brand-gold-border);
+
+  --color-action-primary: var(--action-primary);
+  --color-action-primary-hover: var(--action-primary-hover);
+  --color-action-primary-shadow: var(--action-primary-shadow);
+  --color-action-info: var(--action-info);
+  --color-action-info-wash: var(--action-info-wash);
+  --color-action-destructive: var(--red);
+
+  --color-success-ink: var(--success-ink);
+  --color-success-wash: var(--success-wash);
+  --color-success-border: var(--success-border);
+  --color-warn-ink: var(--warn-ink);
+  --color-warn-wash: var(--warn-wash);
+  --color-warn-border: var(--warn-border);
+
+  --color-millions: var(--c-millions);
+  --color-millions-wash: var(--c-millions-wash);
+  --color-thousands: var(--c-thousands);
+  --color-thousands-wash: var(--c-thousands-wash);
+  --color-ones: var(--c-ones);
+  --color-ones-wash: var(--c-ones-wash);
+
+  --radius-chip: var(--radius-chip);
+  --radius-card: var(--radius-card);
+  --radius-panel: var(--radius-panel);
+  --radius-pill: var(--radius-pill);
+}
+
+:root {
+  direction: rtl;
+}
+
+html,
+body {
+  font-family: var(--body);
+  background-color: var(--canvas-desk);
+  color: var(--ink-dark);
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+html.hc {
+  filter: contrast(1.18);
+}
+
+html.calm *,
+html.calm *::before,
+html.calm *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+bdi,
+.num {
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.num,
+bdi[dir='ltr'],
+[dir='ltr'] {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
