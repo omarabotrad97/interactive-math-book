@@ -1,0 +1,188 @@
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+
+const DIST_DIR = path.resolve(process.cwd(), 'dist');
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.ttf': 'font/ttf',
+};
+
+function startDistServer() {
+  const notFound = [];
+  const server = http.createServer((req, res) => {
+    const cleanUrl = (req.url || '/').split('?')[0];
+    if (cleanUrl === '/api/ai/health') {
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: true, configured: false, staticTestMock: true }));
+      return;
+    }
+    const relPath =
+      cleanUrl === '/' ? 'index.html' : decodeURIComponent(cleanUrl).replace(/^\/+/, '');
+    const fullPath = path.resolve(DIST_DIR, relPath);
+    if (!fullPath.startsWith(DIST_DIR)) {
+      res.writeHead(403);
+      res.end('Forbidden');
+      return;
+    }
+    fs.readFile(fullPath, (err, buf) => {
+      if (err) {
+        notFound.push(req.url);
+        res.writeHead(404);
+        res.end('Not found');
+        return;
+      }
+      const ext = path.extname(fullPath).toLowerCase();
+      res.writeHead(200, {
+        'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
+      });
+      res.end(buf);
+    });
+  });
+
+  return new Promise((resolve) => {
+    server.listen(0, '127.0.0.1', () => {
+      const addr = server.address();
+      resolve({
+        url: `http://127.0.0.1:${addr.port}`,
+        notFound,
+        close: () => new Promise((r) => server.close(r)),
+      });
+    });
+  });
+}
+
+async function run() {
+  assert.ok(fs.existsSync(path.join(DIST_DIR, 'index.html')), 'dist/index.html must exist');
+  const srv = await startDistServer();
+  const browser = await chromium.launch({ headless: true });
+
+  const consoleErrors = [];
+  const pageErrors = [];
+
+  try {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      locale: 'ar-JO',
+    });
+    const page = await context.newPage();
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
+    });
+    page.on('pageerror', (err) => pageErrors.push(String(err)));
+
+    // 1. Multi-viewport RTL & zero-overflow sweep on Home Catalog
+    for (const vp of [
+      { width: 320, height: 568 },
+      { width: 390, height: 844 },
+      { width: 768, height: 1024 },
+      { width: 1280, height: 800 },
+    ]) {
+      await page.setViewportSize(vp);
+      await page.goto(srv.url, { waitUntil: 'networkidle' });
+      await page.waitForSelector('#grades-grid');
+      const overflow = await page.evaluate(() => ({
+        dir: document.documentElement.dir,
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+        g1Card: Boolean(document.querySelector('[data-grade-card="grade1"]')),
+        g5Card: Boolean(document.querySelector('[data-grade-card="grade5"]')),
+      }));
+      assert.equal(overflow.dir, 'rtl', `RTL dir must hold at ${vp.width}px`);
+      assert.ok(
+        overflow.scrollWidth <= overflow.clientWidth,
+        `Zero horizontal overflow failed at ${vp.width}px (${overflow.scrollWidth} > ${overflow.clientWidth})`,
+      );
+      assert.ok(overflow.g1Card && overflow.g5Card, 'Both Grade 1 and Grade 5 cards visible');
+    }
+
+    // Back to mobile phone size 390x844
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(srv.url, { waitUntil: 'networkidle' });
+
+    // 2. Grade 1 Catalog -> Unit 0 expansion shows all 5 G1 lessons
+    await page.click('[data-open-grade="grade1"]');
+    await page.waitForURL(/#\/grade\/1$/);
+    await page.click('text=الوحدة التمهيدية: الأعداد حتى 10');
+    await page.waitForURL(/#\/grade\/1\/u0$/);
+    await page.locator('text=الدرس 5: الأعداد: 6، 7، 8').waitFor({ state: 'visible' });
+
+    // 3. Search & Topics tabs work cleanly
+    await page.fill('input[placeholder="ماذا تريد أن تتعلّم؟"]', 'الملايين');
+    await page.waitForSelector('text=الدرس 1: القيمة المنزلية ضمن الملايين');
+    await page.click('button[aria-label="مسح البحث"]');
+    await page.click('button[role="tab"]:has-text("المواضيع")');
+    await page.waitForSelector('div[role="tabpanel"][aria-label="قائمة المواضيع"]');
+
+    // 4. Native React Lesson Maps + Station Sheet + Display Prefs + Finish Report
+    await page.goto(`${srv.url}/#/lesson/lesson1`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('h1:has-text("القيمة المنزلية ضمن الملايين")');
+    await page.click('button[aria-label*="فكرة الدرس وأستكشف"]');
+    await page.waitForSelector('div[role="dialog"]');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(260);
+    assert.equal(await page.locator('div[role="dialog"]').count(), 0, 'Escape closes StationInfoSheet');
+
+    // Display Prefs toggle hc & calm persists to rihla-prefs-v1
+    await page.click('button[aria-label*="إعدادات العرض"]');
+    await page.waitForSelector('div[role="dialog"] h2:has-text("إعدادات العرض")');
+    await page.click('div[role="dialog"] button[aria-pressed="false"] >> nth=0');
+    await page.click('div[role="dialog"] button:has-text("تم")');
+    await page.waitForTimeout(260);
+    const hcOn = await page.evaluate(() => ({
+      hasClass: document.documentElement.classList.contains('hc'),
+      stored: JSON.parse(localStorage.getItem('rihla-prefs-v1') || '{}').hc,
+    }));
+    assert.equal(hcOn.hasClass, true, 'html.hc class applied');
+    assert.equal(hcOn.stored, true, 'rihla-prefs-v1 persisted hc=true');
+
+    // Finish Report modal opens and updates certificate name live
+    await page.click('nav[aria-label="التنقل الرئيسي"] button:has-text("تقدمي")');
+    await page.waitForSelector('#react-student-name-input');
+    await page.fill('#react-student-name-input', 'سارة');
+    await page.waitForSelector('text=شهادة أسطورة الملايين');
+    assert.ok(await page.locator('div[role="dialog"]:has-text("سارة")').isVisible());
+    await page.click('div[role="dialog"] button:has-text("أكمل التصفح")');
+
+    // Unit 1 Exam Hub & Unit 2 Lesson 1 render natively cleanly
+    await page.goto(`${srv.url}/#/lesson/unit1_exam`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('h2:has-text("الاختبار الشامل المتواصل للوحدة الأولى")');
+    await page.goto(`${srv.url}/#/lesson/u2_lesson1`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('h1:has-text("الضرب الذهني")');
+
+    // 5. Bridge transition: open G1 Lesson 5 -> interact -> exit back into React Grade 1 drawer
+    await page.goto(`${srv.url}/#/grade/1/u0`, { waitUntil: 'networkidle' });
+    await page.click('text=الدرس 5: الأعداد: 6، 7، 8');
+    await page.waitForURL(/#\/g1\/u0-lesson5$/);
+    const frameLocator = page.frameLocator('iframe');
+    await frameLocator.locator('#g1-numbers678-view').waitFor({ state: 'visible' });
+    await frameLocator.locator('#g1n5-exit-btn').click();
+    await page.waitForURL(/#\/grade\/1\/u0$/);
+    await page.waitForSelector('#grades-grid');
+
+    assert.equal(consoleErrors.length, 0, `Unexpected console errors: ${consoleErrors.join('; ')}`);
+    assert.equal(pageErrors.length, 0, `Unexpected page errors: ${pageErrors.join('; ')}`);
+    assert.equal(srv.notFound.length, 0, `Unexpected 404s: ${srv.notFound.join(', ')}`);
+
+    console.log('PASS: React Phase 3 shell, catalog, lesson maps, prefs, report & bridge round-trip OK');
+  } finally {
+    await browser.close();
+    await srv.close();
+  }
+}
+
+run().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

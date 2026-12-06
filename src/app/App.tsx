@@ -1,33 +1,51 @@
-import { Suspense, useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { HashRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { ErrorBoundary } from './ErrorBoundary';
+import { AppShell } from '../components/shell';
 import { LegacyBridgeHost } from '../legacy-bridge/LegacyBridgeHost';
 import { resolveLegacyLocation } from '../utils/legacyUrlResolver';
 
-function LegacyEntryRedirect() {
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    const resolved = resolveLegacyLocation(window.location.search, window.location.hash);
-    if (resolved) {
-      navigate(resolved.reactPath, { replace: true });
-    }
-  }, [navigate]);
-
-  return <LegacyBridgeHost />;
-}
+const CatalogPage = lazy(() =>
+  import('../pages/CatalogPage').then((m) => ({ default: m.CatalogPage })),
+);
+const LessonMapPage = lazy(() =>
+  import('../pages/LessonMapPage').then((m) => ({ default: m.LessonMapPage })),
+);
 
 function LoadingFallback() {
   return (
-    <div
-      dir="rtl"
-      className="flex min-h-[100dvh] items-center justify-center bg-canvas-desk p-6 text-sm font-bold text-ink-muted"
-      role="status"
-      aria-live="polite"
-    >
-      جارٍ تجهيز الشاشة التعليمية…
+    <div className="flex min-h-[100dvh] items-center justify-center bg-canvas-desk p-6 text-center">
+      <div className="rounded-[var(--radius-card)] border border-[var(--border-muted)] bg-[var(--surface-card)] px-6 py-4 shadow-[var(--shadow-sm)]">
+        <p className="font-[family-name:var(--font-heading)] text-[var(--text-lg)] font-bold text-[var(--brand-primary-dark)]">
+          جارٍ تحميل كتاب الرياضيات التفاعلي...
+        </p>
+      </div>
     </div>
+  );
+}
+
+/**
+ * Resolves initial `?view=...`, `?grade=...`, or `#hash` entry URLs into canonical React Router paths.
+ */
+function LegacyEntryRedirect() {
+  const navigate = useNavigate();
+  const initialResolution = resolveLegacyLocation(window.location.search, window.location.hash);
+
+  useEffect(() => {
+    if (initialResolution && initialResolution.reactPath !== '/') {
+      navigate(initialResolution.reactPath, { replace: true });
+    }
+  }, [initialResolution, navigate]);
+
+  if (initialResolution && initialResolution.reactPath !== '/') {
+    return <LoadingFallback />;
+  }
+
+  return (
+    <AppShell>
+      <CatalogPage />
+    </AppShell>
   );
 }
 
@@ -39,13 +57,44 @@ export function App() {
           <Suspense fallback={<LoadingFallback />}>
             <Routes>
               <Route path="/" element={<LegacyEntryRedirect />} />
-              <Route path="/grades" element={<LegacyBridgeHost />} />
-              <Route path="/grade/:gradeId" element={<LegacyBridgeHost />} />
-              <Route path="/grade/:gradeId/:unitId" element={<LegacyBridgeHost />} />
-              <Route path="/lesson/:lessonKey" element={<LegacyBridgeHost />} />
+              <Route
+                path="/grades"
+                element={
+                  <AppShell>
+                    <CatalogPage />
+                  </AppShell>
+                }
+              />
+              <Route
+                path="/grade/:gradeId"
+                element={
+                  <AppShell>
+                    <CatalogPage />
+                  </AppShell>
+                }
+              />
+              <Route
+                path="/grade/:gradeId/:unitId"
+                element={
+                  <AppShell>
+                    <CatalogPage />
+                  </AppShell>
+                }
+              />
+              <Route
+                path="/lesson/:lessonKey"
+                element={
+                  <AppShell>
+                    <LessonMapPage />
+                  </AppShell>
+                }
+              />
+              <Route path="/lesson/unit1_exam/play" element={<LegacyBridgeHost />} />
               <Route path="/lesson/:lessonKey/station/:stationId" element={<LegacyBridgeHost />} />
+              <Route path="/project/:projectId" element={<LegacyBridgeHost />} />
               <Route path="/g1/:lessonKey" element={<LegacyBridgeHost />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
+              <Route path="/bridge" element={<LegacyBridgeHost />} />
+              <Route path="*" element={<Navigate to="/grades" replace />} />
             </Routes>
           </Suspense>
         </HashRouter>
@@ -53,5 +102,3 @@ export function App() {
     </ErrorBoundary>
   );
 }
-
-export default App;

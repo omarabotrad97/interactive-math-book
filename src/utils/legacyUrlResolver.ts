@@ -68,7 +68,7 @@ export function resolveLegacyLocation(search: string, hash: string): LegacyRoute
     };
   }
 
-  const lessonMatch = rawHash.match(/^(lesson[1-5]|u2_lesson1|u2_sections)$/);
+  const lessonMatch = rawHash.match(/^(lesson[1-5]|u2_lesson1|u2_sections|unit1_exam)$/);
   if (lessonMatch) {
     const target = lessonMatch[1];
     if (target === 'u2_sections') {
@@ -120,9 +120,40 @@ export function reactRouteToLegacyUrl(pathname: string, search: string): string 
     return `./legacy.html?${q.toString()}`;
   }
 
-  const stationMatch = clean.match(/^\/lesson\/lesson1\/station\/(\d+)$/);
-  if (stationMatch) {
-    return `./legacy.html#station-${stationMatch[1]}`;
+  const l1StationMatch = clean.match(/^\/lesson\/lesson1\/station\/(\d+)$/);
+  if (l1StationMatch) {
+    return `./legacy.html#station-${l1StationMatch[1]}`;
+  }
+
+  const subStationMatch = clean.match(/^\/lesson\/(lesson[2-5]|u2_lesson1)\/station\/(\d+)$/);
+  if (subStationMatch) {
+    const q = new URLSearchParams();
+    q.set('bridgeAction', 'station');
+    q.set('lesson', subStationMatch[1]);
+    q.set('station', subStationMatch[2]);
+    return `./legacy.html?${q.toString()}#${subStationMatch[1]}`;
+  }
+
+  if (clean === '/lesson/unit1_exam/play') {
+    const q = new URLSearchParams();
+    q.set('bridgeAction', 'exam');
+    if (params.get('mode')) q.set('mode', params.get('mode')!);
+    if (params.get('section')) q.set('section', params.get('section')!);
+    if (params.get('resume')) q.set('resume', params.get('resume')!);
+    return `./legacy.html?${q.toString()}#unit1_exam`;
+  }
+
+  const projectMatch = clean.match(/^\/project\/(u1|u2)$/);
+  if (projectMatch) {
+    return `./legacy.html?bridgeAction=project&id=${projectMatch[1]}`;
+  }
+
+  if (clean === '/bridge') {
+    const q = new URLSearchParams(params);
+    if (!q.has('bridgeAction') && q.has('action')) {
+      q.set('bridgeAction', q.get('action')!);
+    }
+    return `./legacy.html?${q.toString()}`;
   }
 
   const lessonMatch = clean.match(/^\/lesson\/(lesson[1-5]|u2_lesson1)$/);
