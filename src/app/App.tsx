@@ -3,6 +3,7 @@ import { HashRouter, Navigate, Route, Routes, useNavigate } from 'react-router-d
 import { MotionConfig } from 'motion/react';
 import { ErrorBoundary } from './ErrorBoundary';
 import { AppShell } from '../components/shell';
+import { GlobalOverlaysHost } from '../components/shell/GlobalOverlaysHost';
 import { LegacyBridgeHost } from '../legacy-bridge/LegacyBridgeHost';
 import { resolveLegacyLocation } from '../utils/legacyUrlResolver';
 
@@ -14,6 +15,9 @@ const LessonMapPage = lazy(() =>
 );
 const Grade1LessonPage = lazy(() =>
   import('../pages/Grade1LessonPage').then((m) => ({ default: m.Grade1LessonPage })),
+);
+const Grade5StationPage = lazy(() =>
+  import('../pages/Grade5StationPage').then((m) => ({ default: m.Grade5StationPage })),
 );
 
 function LoadingFallback() {
@@ -93,6 +97,14 @@ export function App() {
                 }
               />
               <Route path="/lesson/unit1_exam/play" element={<LegacyBridgeHost />} />
+              <Route
+                path="/lesson/lesson1/station/:stationId"
+                element={<Grade5StationPage modeOverride="station" />}
+              />
+              <Route
+                path="/lesson/lesson1/infinite"
+                element={<Grade5StationPage modeOverride="infinite" />}
+              />
               <Route path="/lesson/:lessonKey/station/:stationId" element={<LegacyBridgeHost />} />
               <Route path="/project/:projectId" element={<LegacyBridgeHost />} />
               <Route path="/g1/:lessonKey" element={<Grade1LessonPage />} />
@@ -100,6 +112,7 @@ export function App() {
               <Route path="*" element={<Navigate to="/grades" replace />} />
             </Routes>
           </Suspense>
+          <GlobalOverlaysHost />
         </HashRouter>
       </MotionConfig>
     </ErrorBoundary>

@@ -539,7 +539,11 @@ export const useTutorStore = create<TutorStoreState>((set, get) => ({
       }));
     };
 
-    if (st.staticTutorMode || !st.backendAvailable || !st.serverConfigured) {
+    if (!get().healthChecked) {
+      await get().checkHealth();
+    }
+    const latestState = get();
+    if (latestState.staticTutorMode || !latestState.backendAvailable || !latestState.serverConfigured) {
       await applyLocalExplanation();
       return;
     }

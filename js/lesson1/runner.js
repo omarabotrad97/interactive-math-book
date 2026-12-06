@@ -15533,6 +15533,9 @@
     if (typeof renderHUD === 'function') renderHUD();
     if (typeof renderDuolingoMap === 'function') renderDuolingoMap(true);
     saveState();
+    if (typeof global.__onGrade5ReturnToMap === 'function') {
+      global.__onGrade5ReturnToMap(state.mapSubView || resolvedLesson);
+    }
   }
 
   function resumeFromSavedState() {

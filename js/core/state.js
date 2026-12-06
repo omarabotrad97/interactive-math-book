@@ -145,6 +145,7 @@ function isNodeCompleted(nodeId){
 const TEST_MODE_KEY = "interactiveBookTestMode";
 let testModeEnabled = true;
 try { testModeEnabled = localStorage.getItem(TEST_MODE_KEY) !== "off"; } catch {}
+window.__syncBookTestMode = function(){ try { testModeEnabled = localStorage.getItem(TEST_MODE_KEY) !== "off"; } catch {} };
 function isNodeUnlocked(nodeId){
  if(testModeEnabled)return true;
  if(nodeId<=0)return true;

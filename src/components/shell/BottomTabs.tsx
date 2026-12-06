@@ -37,7 +37,8 @@ export function BottomTabs() {
         ? 'report'
         : activeModal?.type === 'more' || activeModal?.type === 'prefs' || activeModal?.type === 'reset'
           ? 'more'
-          : location.pathname.startsWith('/bridge') && location.search.includes('action=infinite')
+          : location.pathname.endsWith('/infinite') ||
+              (location.pathname.startsWith('/bridge') && location.search.includes('action=infinite'))
             ? 'challenge'
             : 'map';
 
@@ -70,7 +71,7 @@ export function BottomTabs() {
           showGuide('يُفتح التحدي المتجدد بعد إتمام مهام الدرس الأول (أو تفعيل وضع الاختبار).', 3600);
           return;
         }
-        navigate('/bridge?action=infinite');
+        navigate('/lesson/lesson1/infinite');
       },
     },
     {

@@ -64,7 +64,7 @@ export function FinishReportDialog({
     const pick = sorted[0];
     onClose();
     if (isL1 && pick) {
-      navigate(`/bridge?action=infinite&skill=${encodeURIComponent(pick.key)}`);
+      navigate(`/lesson/lesson1/infinite?skill=${encodeURIComponent(pick.key)}`);
     } else if (pick) {
       navigate(`/lesson/${report.lessonKey}/station/${pick.targetNodeId}`);
     } else {
@@ -75,7 +75,7 @@ export function FinishReportDialog({
   const handleTrainRow = (rowKey: string, targetNodeId: number) => {
     onClose();
     if (isL1) {
-      navigate(`/bridge?action=infinite&skill=${encodeURIComponent(rowKey)}`);
+      navigate(`/lesson/lesson1/infinite?skill=${encodeURIComponent(rowKey)}`);
     } else {
       navigate(`/lesson/${report.lessonKey}/station/${targetNodeId}`);
     }
@@ -111,7 +111,7 @@ export function FinishReportDialog({
               startIcon={<Icon name="infinity" size={16} />}
               onClick={() => {
                 onClose();
-                navigate('/bridge?action=infinite');
+                navigate('/lesson/lesson1/infinite');
               }}
             >
               تحدٍّ متجدد

@@ -1,14 +1,7 @@
-import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react';
-import { useLocation } from 'react-router-dom';
+import { type ReactNode } from 'react';
 import { useTutorStore } from '../../stores/useTutorStore';
-import { SharedModalsHost } from '../modals/SharedModalsHost';
-import { ToastGuide } from '../ui';
 import { BottomTabs } from './BottomTabs';
 import { HudHeader } from './HudHeader';
-
-const LazyAiTutorDrawer = lazy(() =>
-  import('../tutor/AiTutorDrawer').then((m) => ({ default: m.AiTutorDrawer })),
-);
 
 export interface AppShellProps {
   children: ReactNode;
@@ -16,21 +9,10 @@ export interface AppShellProps {
 
 /**
  * Primary RTL Mobile-First Application Chrome wrapping migrated React views with
- * sticky HUD, responsive bottom tabs / desktop side rail, guide toast, and shared modals.
+ * sticky HUD and responsive bottom tabs / desktop side rail.
  */
 export function AppShell({ children }: AppShellProps) {
-  const location = useLocation();
   const tutorOpen = useTutorStore((s) => s.isOpen);
-  const syncRoutePath = useTutorStore((s) => s.syncRoutePath);
-  const [tutorMounted, setTutorMounted] = useState(tutorOpen);
-
-  useEffect(() => {
-    syncRoutePath(location.pathname);
-  }, [location.pathname, syncRoutePath]);
-
-  useEffect(() => {
-    if (tutorOpen) setTutorMounted(true);
-  }, [tutorOpen]);
 
   return (
     <div
@@ -63,13 +45,6 @@ export function AppShell({ children }: AppShellProps) {
       </main>
 
       <BottomTabs />
-      <ToastGuide />
-      <SharedModalsHost />
-      {tutorMounted ? (
-        <Suspense fallback={null}>
-          <LazyAiTutorDrawer />
-        </Suspense>
-      ) : null}
     </div>
   );
 }

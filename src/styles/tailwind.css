@@ -1,5 +1,6 @@
 @import "../../styles/fonts.css";
 @import "../../styles/tokens.css";
+@layer theme, base, g5legacy, components, utilities;
 @import "tailwindcss";
 
 @theme {
@@ -55,17 +56,48 @@
   --radius-pill: var(--radius-pill);
 }
 
-:root {
-  direction: rtl;
+@layer base {
+  :root {
+    direction: rtl;
+  }
+
+  html,
+  body {
+    font-family: var(--body);
+    background-color: var(--canvas-desk);
+    color: var(--ink-dark);
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  bdi,
+  .num {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .num,
+  bdi[dir='ltr'],
+  [dir='ltr'] {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
 }
 
-html,
-body {
-  font-family: var(--body);
-  background-color: var(--canvas-desk);
-  color: var(--ink-dark);
-  min-height: 100dvh;
-  overflow-x: clip;
+#g5-workspace-portal {
+  display: contents;
+}
+
+#g5-workspace-portal[hidden] {
+  display: none !important;
+}
+
+body[data-l1-mode] > #root,
+body[data-view='unit1_exam'] > #root {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 html.hc {
@@ -90,17 +122,4 @@ html.calm *::after {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-bdi,
-.num {
-  font-family: 'Segoe UI', Tahoma, sans-serif;
-  font-variant-numeric: tabular-nums;
-}
-
-.num,
-bdi[dir='ltr'],
-[dir='ltr'] {
-  direction: ltr;
-  unicode-bidi: isolate;
 }
