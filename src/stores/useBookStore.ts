@@ -8,6 +8,7 @@ import {
   STORAGE_KEY,
   computeTotalPoints,
   createDefaultBookState,
+  getLocalDateString,
   hydrateBookState,
   readPersistedBookState,
   readTestModeEnabled,
@@ -41,6 +42,7 @@ export interface BookStoreState {
     lessonKey: Grade1LessonKey,
     updater: (prev: Grade1LessonStore) => Grade1LessonStore,
   ) => void;
+  awardAiQuizBonus: (quizId: string) => boolean;
   resetAllProgress: (preservePrefs?: boolean) => void;
 }
 
@@ -149,6 +151,52 @@ export const useBookStore = create<BookStoreState>((set) => ({
         },
       });
     }),
+
+  awardAiQuizBonus: (quizId) => {
+    let granted = false;
+    set((state) => {
+      const today = getLocalDateString();
+      const prevQuiz = state.book.aiQuiz;
+      const isSameDay = prevQuiz.day === today;
+      const currentRewarded = isSameDay ? prevQuiz.rewarded : 0;
+      const seenList = [...(prevQuiz.seen || [])];
+      const normalizedId = String(quizId || '');
+
+      if (currentRewarded < 3 && (!normalizedId || !seenList.includes(normalizedId))) {
+        granted = true;
+        if (normalizedId) {
+          seenList.push(normalizedId);
+          if (seenList.length > 100) seenList.shift();
+        }
+        return commitBook({
+          ...state.book,
+          infiniteStats: {
+            ...state.book.infiniteStats,
+            bonusPoints: (state.book.infiniteStats.bonusPoints || 0) + 10,
+          },
+          aiQuiz: {
+            day: today,
+            rewarded: currentRewarded + 1,
+            seen: seenList,
+          },
+        });
+      }
+
+      if (!isSameDay) {
+        return commitBook({
+          ...state.book,
+          aiQuiz: {
+            day: today,
+            rewarded: 0,
+            seen: seenList,
+          },
+        });
+      }
+
+      return state;
+    });
+    return granted;
+  },
 
   resetAllProgress: () =>
     set((state) => {

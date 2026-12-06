@@ -161,6 +161,50 @@ async function run() {
     await page.goto(`${srv.url}/#/lesson/u2_lesson1`, { waitUntil: 'networkidle' });
     await page.waitForSelector('h1:has-text("الضرب الذهني")');
 
+    // 4b. Native React AI Tutor Drawer (Chat, Interactive Visual Tabs, Quiz + Bonus Points, Live Voice & Zero Overflow at 390px)
+    await page.goto(`${srv.url}/#/lesson/lesson1`, { waitUntil: 'networkidle' });
+    await page.click('nav[aria-label="التنقل الرئيسي"] button:has-text("المعلم الذكي")');
+    await page.waitForSelector('#ai-tutor-sheet h2:has-text("المعلم الذكي")');
+
+    const mobileTutorOv = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }));
+    assert.ok(
+      mobileTutorOv.scrollWidth <= mobileTutorOv.clientWidth,
+      `AI Tutor mobile overflow failed (${mobileTutorOv.scrollWidth} > ${mobileTutorOv.clientWidth})`,
+    );
+
+    // Ask computed math question -> receives offline step reply + interactive Place Value visual
+    await page.fill('textarea[aria-label="اسأل عن الدرس"]', 'ما القيمة المنزلية للرقم 5 في 2,540,310؟');
+    await page.click('button[aria-label="إرسال السؤال"]');
+    await page.waitForSelector('#ai-tutor-sheet :text("500,000")');
+    await page.waitForSelector('div[role="tablist"][aria-label="اختر نوع الرسم"]');
+
+    // Switch interactive diagram tabs (comparison -> number_line -> pattern_table)
+    await page.click('button[role="tab"]:has-text("مقارنة عددين")');
+    await page.waitForSelector('svg[aria-label="مخطط مقارنة حجم العددين"]');
+    await page.click('button[role="tab"]:has-text("خط الأعداد السالبة")');
+    await page.waitForSelector('svg[aria-label="خط الأعداد التفاعلي من سالب 10 إلى موجب 10"]');
+    await page.click('button[role="tab"]:has-text("جدول النمط")');
+    await page.waitForSelector('svg[aria-label="رسم بياني لنمو جدول النمط"]');
+
+    // Launch quick quiz -> check rendered card -> close AI Tutor drawer cleanly
+    await page.click('#ai-tutor-sheet button:has-text("المزيد")');
+    await page.click('#ai-tutor-sheet button:has-text("اختبر فهمي")');
+    await page.waitForSelector('#ai-tutor-sheet [data-quiz-id]');
+    await page.click('#ai-tutor-sheet button[aria-label="إغلاق المعلم الذكي"]');
+    await page.waitForTimeout(260);
+    assert.equal(await page.locator('#ai-tutor-sheet').count(), 0, 'Close button dismisses AI Tutor cleanly');
+
+    // Desktop viewport check for HUD AI Tutor button + side drawer layout
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.click('#ai-tutor-hud-btn');
+    await page.waitForSelector('#ai-tutor-sheet');
+    await page.click('#ai-tutor-sheet button[aria-label="إغلاق المعلم الذكي"]');
+    await page.waitForTimeout(260);
+    await page.setViewportSize({ width: 390, height: 844 });
+
     // 5. Bridge transition: open G1 Lesson 5 -> interact -> exit back into React Grade 1 drawer
     await page.goto(`${srv.url}/#/grade/1/u0`, { waitUntil: 'networkidle' });
     await page.click('text=الدرس 5: الأعداد: 6، 7، 8');

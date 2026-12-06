@@ -3,6 +3,7 @@ import { isL1NodeCompleted } from '../../stores/persistence';
 import { useBookStore } from '../../stores/useBookStore';
 import { useModalStore } from '../../stores/useModalStore';
 import { useToastStore } from '../../stores/useToastStore';
+import { useTutorStore } from '../../stores/useTutorStore';
 import type { Grade5LessonKey } from '../../types/book';
 import { Icon } from '../ui';
 import { BookBrandMark } from './BookBrandMark';
@@ -19,6 +20,8 @@ export function BottomTabs() {
   const activeModal = useModalStore((s) => s.active);
   const openReport = useModalStore((s) => s.openReport);
   const openMore = useModalStore((s) => s.openMore);
+  const tutorOpen = useTutorStore((s) => s.isOpen);
+  const openTutor = useTutorStore((s) => s.openTutor);
   const showGuide = useToastStore((s) => s.showGuide);
 
   const infUnlocked =
@@ -28,12 +31,12 @@ export function BottomTabs() {
   const activeLesson = lessonMatch?.[1] as Grade5LessonKey | undefined;
 
   const activeTab: 'map' | 'challenge' | 'report' | 'ai' | 'more' | '' =
-    activeModal?.type === 'report'
-      ? 'report'
-      : activeModal?.type === 'more' || activeModal?.type === 'prefs' || activeModal?.type === 'reset'
-        ? 'more'
-        : location.pathname.startsWith('/bridge') && location.search.includes('action=aiTutor')
-          ? 'ai'
+    tutorOpen
+      ? 'ai'
+      : activeModal?.type === 'report'
+        ? 'report'
+        : activeModal?.type === 'more' || activeModal?.type === 'prefs' || activeModal?.type === 'reset'
+          ? 'more'
           : location.pathname.startsWith('/bridge') && location.search.includes('action=infinite')
             ? 'challenge'
             : 'map';
@@ -80,7 +83,7 @@ export function BottomTabs() {
       key: 'ai',
       label: 'المعلم الذكي',
       icon: 'sparkle',
-      onClick: () => navigate('/bridge?action=aiTutor'),
+      onClick: () => openTutor(),
     },
     {
       key: 'more',

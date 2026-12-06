@@ -6,6 +6,7 @@ import {
 import { GRADE1_LESSONS } from '../../data/grade1Registry';
 import { useBookStore } from '../../stores/useBookStore';
 import { useModalStore } from '../../stores/useModalStore';
+import { useTutorStore } from '../../stores/useTutorStore';
 import type { Grade5LessonKey } from '../../types/book';
 import { BidiNumber, Button, Card, Icon, ProgressBar } from '../ui';
 
@@ -24,6 +25,7 @@ export function CompanionRail({ scope, activeLessonKey }: CompanionRailProps) {
   const totalPoints = useBookStore((s) => s.totalPoints);
   const testModeEnabled = useBookStore((s) => s.testModeEnabled);
   const openReport = useModalStore((s) => s.openReport);
+  const openTutor = useTutorStore((s) => s.openTutor);
 
   const ov = computeCurriculumOverview(book, testModeEnabled);
   const unitMetrics =
@@ -181,7 +183,7 @@ export function CompanionRail({ scope, activeLessonKey }: CompanionRailProps) {
             size="sm"
             fullWidth
             startIcon={<Icon name="sparkle" size={16} />}
-            onClick={() => navigate('/bridge?action=aiTutor')}
+            onClick={() => openTutor()}
           >
             اسأل المعلم الذكي
           </Button>

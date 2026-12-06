@@ -1,8 +1,14 @@
-import type { ReactNode } from 'react';
+import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
+import { useTutorStore } from '../../stores/useTutorStore';
 import { SharedModalsHost } from '../modals/SharedModalsHost';
 import { ToastGuide } from '../ui';
 import { BottomTabs } from './BottomTabs';
 import { HudHeader } from './HudHeader';
+
+const LazyAiTutorDrawer = lazy(() =>
+  import('../tutor/AiTutorDrawer').then((m) => ({ default: m.AiTutorDrawer })),
+);
 
 export interface AppShellProps {
   children: ReactNode;
@@ -13,8 +19,28 @@ export interface AppShellProps {
  * sticky HUD, responsive bottom tabs / desktop side rail, guide toast, and shared modals.
  */
 export function AppShell({ children }: AppShellProps) {
+  const location = useLocation();
+  const tutorOpen = useTutorStore((s) => s.isOpen);
+  const syncRoutePath = useTutorStore((s) => s.syncRoutePath);
+  const [tutorMounted, setTutorMounted] = useState(tutorOpen);
+
+  useEffect(() => {
+    syncRoutePath(location.pathname);
+  }, [location.pathname, syncRoutePath]);
+
+  useEffect(() => {
+    if (tutorOpen) setTutorMounted(true);
+  }, [tutorOpen]);
+
   return (
-    <div className="min-h-[100dvh] bg-[var(--canvas-desk)] text-[var(--ink-dark)] lg:ps-[230px]">
+    <div
+      className={[
+        'min-h-[100dvh] bg-[var(--canvas-desk)] text-[var(--ink-dark)] lg:ps-[230px] transition-[padding] duration-200',
+        tutorOpen ? 'lg:pe-[448px]' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-[2000] focus:rounded-[var(--radius-sm)] focus:bg-[var(--brand-primary)] focus:px-4 focus:py-2 focus:text-white focus:font-bold"
@@ -39,6 +65,11 @@ export function AppShell({ children }: AppShellProps) {
       <BottomTabs />
       <ToastGuide />
       <SharedModalsHost />
+      {tutorMounted ? (
+        <Suspense fallback={null}>
+          <LazyAiTutorDrawer />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { computeLevelMeta } from '../../data/reportDiagnostics';
 import { useBookStore } from '../../stores/useBookStore';
 import { useModalStore } from '../../stores/useModalStore';
 import { useToastStore } from '../../stores/useToastStore';
+import { useTutorStore } from '../../stores/useTutorStore';
 import type { Grade5LessonKey } from '../../types/book';
 import { ar } from '../../utils/arabicMath';
 import { BidiNumber, HeartsDisplay, Icon, ProgressBar } from '../ui';
@@ -33,6 +34,7 @@ export function HudHeader() {
   const openPrefs = useModalStore((s) => s.openPrefs);
   const openReset = useModalStore((s) => s.openReset);
   const openBadge = useModalStore((s) => s.openBadge);
+  const openTutor = useTutorStore((s) => s.openTutor);
   const showGuide = useToastStore((s) => s.showGuide);
 
   const l1Ctx = getLessonMapContext('lesson1', book, testModeEnabled);
@@ -237,7 +239,8 @@ export function HudHeader() {
 
           <button
             type="button"
-            onClick={() => navigate('/bridge?action=aiTutor')}
+            id="ai-tutor-hud-btn"
+            onClick={() => openTutor()}
             aria-label="المعلم الذكي"
             title="المعلم الذكي"
             className="hidden sm:inline-flex min-h-[var(--touch-min)] min-w-[var(--touch-min)] items-center justify-center rounded-[var(--radius-sm)] border border-[var(--brand-primary-border)] bg-[var(--brand-primary-tint)] text-[var(--brand-primary-dark)] hover:bg-[var(--brand-primary-tint-deep)] focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] cursor-pointer"
