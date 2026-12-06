@@ -55,13 +55,13 @@ export function HudHeader() {
         aria-label="شريط التنقل والمحطة والتقدم"
         className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-4"
       >
-        {/* Start: Brand & Contextual Back */}
+        {/* Start: Brand (Mobile/Tablet) & Contextual Back */}
         <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
             onClick={() => navigate('/grades')}
             aria-label="كتاب الرياضيات: العودة إلى الصفوف الدراسية"
-            className="flex min-h-[var(--touch-min)] items-center gap-2 rounded-[var(--radius-sm)] px-1.5 text-start hover:bg-[var(--surface-muted)] focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] cursor-pointer"
+            className="flex lg:hidden min-h-[var(--touch-min)] items-center gap-2 rounded-[var(--radius-sm)] px-1.5 text-start hover:bg-[var(--surface-muted)] focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] cursor-pointer"
           >
             <BookBrandMark size={34} />
             <span className="leading-tight">

@@ -1,4 +1,5 @@
-export { AiTutorDrawer } from './AiTutorDrawer';
-export { InteractiveMathVisual, type InteractiveMathVisualProps } from './InteractiveMathVisual';
-export { TutorQuizCard, type TutorQuizCardProps } from './TutorQuizCard';
-export { MathInlineText, RichMathText } from './RichMathText';
+export * from './AiTutorDrawer';
+export * from './InteractiveMathVisual';
+export * from './RichMathText';
+export * from './SmartTeacher';
+export * from './TutorQuizCard';

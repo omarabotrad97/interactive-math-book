@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   GRADE1_HOST_CONFIGS,
   Grade1LessonShell,
 } from '../components/grade1/Grade1LessonShell';
+import { PositionAbovePilotSlide } from '../components/grade1/pilots/PositionAbovePilotSlide';
 import {
   activateGrade1HostDom,
   bindGrade1Navigator,
@@ -19,8 +20,9 @@ import { useTutorStore } from '../stores/useTutorStore';
 
 /**
  * Native React page hosting all 5 Grade 1 Unit 0 interactive lessons (`u0-lesson1..5`)
- * and `cars-preview`, with per-lesson Vite code splitting, lossless Zustand persistence,
- * and zero iframe overhead.
+ * and `cars-preview`. Uses the unified `LessonLayout` pilot architecture for
+ * `u0-lesson1` Slide 1 (`?slide=0` / default initial slide) while preserving
+ * Slides 2-16 and Lessons 2-5 untouched until pilot approval.
  */
 export function Grade1LessonPage() {
   const { lessonKey } = useParams<{ lessonKey: string }>();
@@ -30,18 +32,44 @@ export function Grade1LessonPage() {
   const slug = resolveGrade1Slug(lessonKey);
   const config = GRADE1_HOST_CONFIGS[slug];
   const [isLoading, setIsLoading] = useState(true);
+  const lastSavedL1Slide = useBookStore(
+    (s) => s.book.grade1?.u0Lesson1?.lastSlideIndex ?? 0,
+  );
   const setGrade1LastActive = useBookStore((s) => s.setGrade1LastActive);
   const setSlideContext = useTutorStore((s) => s.setSlideContext);
 
+  const searchParams = new URLSearchParams(location.search);
+  const slideRaw = searchParams.get('slide');
+  const parsedSlide =
+    slideRaw !== null && /^\d+$/.test(slideRaw) ? Number(slideRaw) : undefined;
+  const isFresh =
+    searchParams.get('fresh') === '1' || searchParams.get('fresh') === 'true';
+
+  // Render the Pilot React LessonLayout on Grade 1 Lesson 1 Slide 1 (`?slide=0`, `?fresh=1`, or default Slide 0)
+  const usePilotSlide1 =
+    slug === 'u0-lesson1' &&
+    (parsedSlide === 0 ||
+      isFresh ||
+      (parsedSlide === undefined && lastSavedL1Slide === 0));
+
+  const handleExitToMap = useCallback(() => {
+    deactivateGrade1HostDom();
+    navigate('/grade/1/u0');
+  }, [navigate]);
+
   useEffect(() => {
+    if (usePilotSlide1) {
+      return;
+    }
+
     let disposed = false;
     let activeController: Grade1LessonController | null = null;
     const params = new URLSearchParams(location.search);
-    const slideRaw = params.get('slide');
-    const stepRaw = params.get('step');
-    const parsedSlide = slideRaw !== null && /^\d+$/.test(slideRaw) ? Number(slideRaw) : undefined;
-    const parsedStep = stepRaw !== null && /^\d+$/.test(stepRaw) ? Number(stepRaw) : undefined;
-    const isFresh = params.get('fresh') === '1' || params.get('fresh') === 'true';
+    const sRaw = params.get('slide');
+    const stRaw = params.get('step');
+    const slideNum = sRaw !== null && /^\d+$/.test(sRaw) ? Number(sRaw) : undefined;
+    const stepNum = stRaw !== null && /^\d+$/.test(stRaw) ? Number(stRaw) : undefined;
+    const freshFlag = params.get('fresh') === '1' || params.get('fresh') === 'true';
     const skipWarmup = params.get('skipWarmup') === '1';
 
     bindGrade1Navigator((targetPath) => navigate(targetPath));
@@ -73,9 +101,9 @@ export function Grade1LessonPage() {
             navigate('/grade/1/u0');
           },
         };
-        if (parsedSlide !== undefined) openOpts.slideIndex = parsedSlide;
-        if (parsedStep !== undefined) openOpts.stepIndex = parsedStep;
-        if (isFresh) openOpts.fresh = true;
+        if (slideNum !== undefined) openOpts.slideIndex = slideNum;
+        if (stepNum !== undefined) openOpts.stepIndex = stepNum;
+        if (freshFlag) openOpts.fresh = true;
         if (skipWarmup) openOpts.skipWarmup = true;
 
         controller.open?.(openOpts);
@@ -98,14 +126,31 @@ export function Grade1LessonPage() {
       bindGrade1Navigator(null);
       setSlideContext(null);
     };
-  }, [slug, config, location.search, navigate, setGrade1LastActive, setSlideContext]);
+  }, [
+    usePilotSlide1,
+    slug,
+    config,
+    location.search,
+    navigate,
+    setGrade1LastActive,
+    setSlideContext,
+  ]);
+
+  if (usePilotSlide1) {
+    return (
+      <PositionAbovePilotSlide
+        onExit={handleExitToMap}
+        onContinueToNextSlide={() => navigate('/g1/u0-lesson1?slide=1')}
+      />
+    );
+  }
 
   return (
     <Grade1LessonShell
       key={`${slug}:${location.search}`}
       config={config}
       isLoading={isLoading}
-      onExitBeforeReady={() => navigate('/grade/1/u0')}
+      onExitBeforeReady={handleExitToMap}
     />
   );
 }

@@ -56,6 +56,11 @@ function stranglerEntryPlugin(): Plugin {
 
 export default defineConfig({
   base: './',
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, 'src'),
+    },
+  },
   plugins: [react(), tailwindcss(), stranglerEntryPlugin()],
   server: {
     port: 5173,

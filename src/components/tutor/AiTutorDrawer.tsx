@@ -248,7 +248,7 @@ export function AiTutorDrawer() {
   return (
     <AnimatePresence>
       {isOpen ? (
-        <motion.aside
+        <motion.div
           id="ai-tutor-sheet"
           role="dialog"
           aria-modal="false"
@@ -257,14 +257,14 @@ export function AiTutorDrawer() {
           animate={{ opacity: 1, x: 0 }}
           exit={prefersReduced ? { opacity: 0 } : { opacity: 0, x: -24 }}
           transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          style={vvHeight ? { height: vvHeight, maxHeight: vvHeight } : undefined}
-          className="fixed inset-0 z-[75] flex h-[100dvh] flex-col overflow-hidden bg-[var(--canvas-desk)] text-[var(--ink-dark)] lg:inset-y-0 lg:inset-inline-start-auto lg:inset-inline-end-0 lg:w-[448px] lg:border-s lg:border-[var(--border-neutral)] lg:shadow-[var(--shadow-md)]"
+          style={vvHeight ? { height: `min(88dvh, ${vvHeight})`, maxHeight: vvHeight } : undefined}
+          className="fixed inset-x-0 bottom-0 z-[75] flex h-[min(86dvh,680px)] flex-col overflow-hidden rounded-t-[var(--radius-2xl)] border-t-2 border-[var(--border-neutral)] bg-[var(--canvas-desk)] text-[var(--ink-dark)] shadow-[var(--shadow-sheet)] lg:inset-y-0 lg:inset-inline-start-auto lg:inset-inline-end-0 lg:h-[100dvh] lg:w-[420px] lg:rounded-none lg:border-t-0 lg:border-s lg:shadow-[var(--shadow-md)]"
         >
           {/* Header */}
           <header className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--border-muted)] bg-[var(--surface-card)] px-3.5 py-2.5">
             <div className="flex min-w-0 items-center gap-2.5">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--brand-primary-border)] bg-[var(--brand-primary-tint)] text-[var(--brand-primary)]">
-                <Icon name="sparkle" size={20} />
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[var(--brand-primary-border)] bg-[var(--brand-primary-tint)] text-[var(--brand-primary)]">
+                <Icon name="owl" size={26} />
               </span>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
@@ -578,14 +578,22 @@ export function AiTutorDrawer() {
                 return (
                   <div
                     key={msg.id}
-                    className={`flex ${isUser ? 'justify-start' : 'justify-end'}`.trim()}
+                    className={`flex items-end gap-2 ${isUser ? 'justify-start' : 'justify-end'}`.trim()}
                   >
+                    {!isUser ? (
+                      <span
+                        aria-hidden="true"
+                        className="mb-1 hidden sm:inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--brand-primary-border)] bg-[var(--brand-primary-tint)]"
+                      >
+                        <Icon name="owl" size={20} />
+                      </span>
+                    ) : null}
                     <article
                       className={[
-                        'max-w-[92%] rounded-[var(--radius-md)] border p-3 text-[var(--text-sm)] shadow-[var(--shadow-xs)]',
+                        'max-w-[88%] rounded-[var(--radius-card)] border-2 p-3 text-[var(--text-sm)] shadow-[var(--shadow-xs)]',
                         isUser
-                          ? 'border-[var(--brand-primary-border)] bg-[var(--brand-primary-tint)] text-[var(--ink-dark)]'
-                          : 'border-[var(--border-neutral)] bg-[var(--surface-card)] text-[var(--ink-dark)]',
+                          ? 'rounded-ss-[4px] border-[var(--brand-primary-border)] bg-[var(--brand-primary-tint)] text-[var(--ink-dark)]'
+                          : 'rounded-se-[4px] border-[var(--border-neutral)] bg-[var(--surface-card)] text-[var(--ink-dark)]',
                       ].join(' ')}
                     >
                       {msg.customLabel ? (
@@ -664,7 +672,7 @@ export function AiTutorDrawer() {
                             aria-label="استمع إلى شرح المعلم"
                             onClick={() => void toggleSpeakMessage(msg.id)}
                             className={[
-                              'inline-flex min-h-[36px] items-center gap-1.5 rounded-[var(--radius-pill)] border px-2.5 text-[var(--text-2xs)] font-bold transition-colors cursor-pointer',
+                              'inline-flex min-h-[var(--touch-min)] items-center gap-1.5 rounded-[var(--radius-pill)] border px-3 text-[var(--text-2xs)] font-bold transition-colors cursor-pointer',
                               isMsgSpeaking
                                 ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white'
                                 : 'border-[var(--border-muted)] bg-[var(--surface-muted)] text-[var(--ink-dark)] hover:bg-[var(--surface-subtle)]',
@@ -714,7 +722,7 @@ export function AiTutorDrawer() {
                   <button
                     type="button"
                     onClick={() => stopLiveSession()}
-                    className="inline-flex min-h-[36px] items-center rounded-[var(--radius-sm)] bg-[var(--red)] px-3 text-[var(--text-xs)] font-bold text-white cursor-pointer"
+                    className="inline-flex min-h-[var(--touch-min)] items-center rounded-[var(--radius-sm)] bg-[var(--red)] px-3 text-[var(--text-xs)] font-bold text-white cursor-pointer"
                   >
                     إنهاء
                   </button>
@@ -831,7 +839,7 @@ export function AiTutorDrawer() {
               </button>
             </form>
           </footer>
-        </motion.aside>
+        </motion.div>
       ) : null}
     </AnimatePresence>
   );

@@ -1,5 +1,6 @@
 @import "../../styles/fonts.css";
 @import "../../styles/tokens.css";
+@import "./design-tokens.css";
 @layer theme, base, g5legacy, components, utilities;
 @import "tailwindcss";
 
@@ -121,5 +122,34 @@ html.calm *::after {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Landscape ultra-short mobile layout adaptation (e.g. 568x320) inside Pilot Lesson */
+@media (max-height: 440px) and (min-width: 480px) {
+  .g1-pilot-body {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 8px 12px;
+    padding-block: 0 !important;
+  }
+  .g1-pilot-scene-wrap {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .g1-pilot-scene-box {
+    max-height: 152px !important;
+  }
+  .g1-pilot-right-col {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .g1-pilot-choices {
+    grid-column: 2;
+    grid-row: 2;
   }
 }

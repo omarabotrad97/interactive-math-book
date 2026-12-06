@@ -1,9 +1,11 @@
 import { Suspense, lazy, useEffect } from 'react';
 import { HashRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
+import { Direction } from 'radix-ui';
 import { ErrorBoundary } from './ErrorBoundary';
 import { AppShell } from '../components/shell';
 import { GlobalOverlaysHost } from '../components/shell/GlobalOverlaysHost';
+import { LoadingScreen } from '../components/ui';
 import { BridgeRedirectPage } from '../pages/BridgeRedirectPage';
 import { resolveLegacyLocation } from '../utils/legacyUrlResolver';
 
@@ -28,13 +30,10 @@ const Grade5ProjectPage = lazy(() =>
 
 function LoadingFallback() {
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-canvas-desk p-6 text-center">
-      <div className="rounded-[var(--radius-card)] border border-[var(--border-muted)] bg-[var(--surface-card)] px-6 py-4 shadow-[var(--shadow-sm)]">
-        <p className="font-[family-name:var(--font-heading)] text-[var(--text-lg)] font-bold text-[var(--brand-primary-dark)]">
-          جارٍ تحميل كتاب الرياضيات التفاعلي...
-        </p>
-      </div>
-    </div>
+    <LoadingScreen
+      title="جارٍ تحميل كتاب الرياضيات التفاعلي..."
+      subtitle="يتم تحضير الدروس والأنشطة التفاعلية."
+    />
   );
 }
 
@@ -65,10 +64,11 @@ function LegacyEntryRedirect() {
 export function App() {
   return (
     <ErrorBoundary>
-      <MotionConfig reducedMotion="user">
-        <HashRouter>
-          <Suspense fallback={<LoadingFallback />}>
-            <Routes>
+      <Direction.DirectionProvider dir="rtl">
+        <MotionConfig reducedMotion="user">
+          <HashRouter>
+            <Suspense fallback={<LoadingFallback />}>
+              <Routes>
               <Route path="/" element={<LegacyEntryRedirect />} />
               <Route
                 path="/grades"
@@ -121,9 +121,10 @@ export function App() {
               <Route path="*" element={<Navigate to="/grades" replace />} />
             </Routes>
           </Suspense>
-          <GlobalOverlaysHost />
-        </HashRouter>
-      </MotionConfig>
+            <GlobalOverlaysHost />
+          </HashRouter>
+        </MotionConfig>
+      </Direction.DirectionProvider>
     </ErrorBoundary>
   );
 }

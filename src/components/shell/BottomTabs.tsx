@@ -99,7 +99,7 @@ export function BottomTabs() {
       {/* Desktop Sticky RTL Sidebar Rail */}
       <aside
         aria-label="التنقل الرئيسي الجانبي"
-        className="hidden lg:flex fixed inset-y-0 start-0 z-30 w-[230px] flex-col border-e border-[var(--border-muted)] bg-[var(--surface-card)] px-3 py-4"
+        className="hidden lg:flex fixed inset-y-0 start-0 z-30 w-[232px] flex-col border-e border-[var(--border-muted)] bg-[var(--surface-card)] px-3 py-4"
       >
         <button
           type="button"
@@ -163,7 +163,7 @@ export function BottomTabs() {
               aria-disabled={item.disabled || undefined}
               onClick={item.onClick}
               className={[
-                'flex min-h-[56px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[var(--text-2xs)] font-bold transition-colors cursor-pointer',
+                'flex min-h-[56px] flex-col items-center justify-center gap-0.5 px-0.5 py-1.5 text-[10px] sm:text-[var(--text-2xs)] font-bold transition-colors cursor-pointer',
                 'focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[var(--focus-ring)]',
                 item.disabled ? 'opacity-60' : '',
                 isOn
@@ -172,7 +172,7 @@ export function BottomTabs() {
               ].join(' ')}
             >
               <Icon name={item.icon} size={20} />
-              <span className="truncate max-w-full">{item.label}</span>
+              <span className="truncate max-w-full leading-tight">{item.label}</span>
             </button>
           );
         })}

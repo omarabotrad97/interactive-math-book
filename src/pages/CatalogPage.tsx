@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
+import { ArrowLeft, Search, X } from 'lucide-react';
 import {
   buildUnifiedCatalogModel,
   computeCurriculumOverview,
@@ -12,15 +12,22 @@ import {
 import { GRADE1_LESSONS } from '../data/grade1Registry';
 import { CompanionRail } from '../components/maps/CompanionRail';
 import { QuickStrip } from '../components/maps/QuickStrip';
-import { Button, Card, Icon, InteractiveCard, ProgressBar, Tabs } from '../components/ui';
+import { GradeCard, LessonCard, UnitCard } from '../components/catalog';
+import {
+  BidiNumber,
+  Card,
+  Icon,
+  PrimaryButton,
+  SecondaryButton,
+  Tabs,
+} from '../components/ui';
 import { useBookStore } from '../stores/useBookStore';
 import { useModalStore } from '../stores/useModalStore';
-import type { Grade5LessonKey } from '../types/book';
-import { BidiNumber } from '../components/ui/BidiNumber';
 
 /**
- * Interactive Grade & Curriculum Catalog View (`/`, `/grades`, `/grade/:gradeId`, `/grade/:gradeId/:unitId`).
- * Preserves Grade 1 & Grade 5 cards, Unit drawers, Arabic instant search, Topics view, and quick resume.
+ * Interactive Duolingo-inspired Home, Grade, Unit, and Lesson Catalog (`/`, `/grades`, `/grade/:gradeId/:unitId`).
+ * Features a focused Welcome/Resume hero card, illustrated `GradeCard`s, expandable `UnitCard`s,
+ * unified `LessonCard` items, instant Arabic search, and live Zustand progress.
  */
 export function CatalogPage() {
   const { gradeId, unitId } = useParams<{ gradeId?: string; unitId?: string }>();
@@ -157,6 +164,7 @@ export function CatalogPage() {
       title: string;
       meta: string;
       available: boolean;
+      pct: number;
       progressText: string;
       onClick: () => void;
     }> = [];
@@ -178,6 +186,7 @@ export function CatalogPage() {
                 title: l.title,
                 meta: `${g.title} · ${u.title}`,
                 available: l.available,
+                pct: l.pct,
                 progressText: l.progressText,
                 onClick: () => activateLesson(l),
               });
@@ -190,6 +199,7 @@ export function CatalogPage() {
             title: u.title,
             meta: g.title,
             available: u.available,
+            pct: u.pct,
             progressText: u.upcoming ? 'قريباً' : `${u.pct}%`,
             onClick: () => activateUnit(u, false),
           });
@@ -225,35 +235,64 @@ export function CatalogPage() {
           ? 'g5_u1'
           : 'grades';
 
+  const handleResumeOrStart = () => {
+    if (hasG1Resume || hasG5Resume) {
+      if (preferG1Resume) {
+        navigate(`/g1/${resumeG1Entry.curriculumId.replace('g1_u0_l', 'u0-lesson')}`);
+      } else {
+        navigate(`/lesson/${resume.key}`);
+      }
+      return;
+    }
+    navigate('/g1/u0-lesson1');
+  };
+
   return (
     <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
       <div className="min-w-0 flex-1 space-y-4">
-        <QuickStrip mode={stripMode} />
+        {expandedGrade ? <QuickStrip mode={stripMode} /> : null}
 
-        {/* Smart Resume Card */}
-        {hasG1Resume || hasG5Resume ? (
-          <div>
-            <Button
-              variant="info"
-              size="md"
-              fullWidth
-              startIcon={<Icon name="arrowLeft" size={18} />}
-              onClick={() => {
-                if (preferG1Resume) {
-                  navigate(
-                    `/g1/${resumeG1Entry.curriculumId.replace('g1_u0_l', 'u0-lesson')}`,
-                  );
-                } else {
-                  navigate(`/lesson/${resume.key}`);
-                }
-              }}
-            >
-              {preferG1Resume
-                ? `متابعة: ${resumeG1Entry.shortTitle} (${resumeG1Entry.unitWord} ${resumeG1Idx + 1} من ${resumeG1Metrics?.total ?? resumeG1Entry.defaultTotalSlides})`
-                : `متابعة: ${resume.title}`}
-            </Button>
+        {/* Hero Lead Card — One clear eye anchor & CTA */}
+        <section
+          aria-label="الترحيب ومتابعة التعلّم"
+          className="rounded-[var(--radius-panel)] border-2 border-[var(--brand-primary-border)] bg-[var(--surface-card)] p-4 sm:p-5 shadow-[var(--shadow-sm)]"
+        >
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0 space-y-1.5">
+              <div className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--brand-primary-border)] bg-[var(--brand-primary-tint)] px-3 py-1 text-[var(--text-xs)] font-extrabold text-[var(--brand-primary-dark)]">
+                <Icon name="owl" size={18} />
+                <span>رحلتك اليومية في الرياضيات</span>
+              </div>
+              <h1 className="font-[family-name:var(--font-heading)] text-[var(--text-2xl)] sm:text-[var(--text-3xl)] font-extrabold leading-snug text-[var(--ink-dark)]">
+                {hasG1Resume || hasG5Resume
+                  ? preferG1Resume
+                    ? `تابع درس ${resumeG1Entry.shortTitle}`
+                    : `واصل رحلتك: ${resume.title}`
+                  : 'اختر صفّك وابدأ التعلّم الممتع'}
+              </h1>
+              <p className="text-[var(--text-sm)] text-[var(--muted)] leading-relaxed max-w-[46ch]">
+                {hasG1Resume || hasG5Resume
+                  ? preferG1Resume
+                    ? `${resumeG1Entry.unitWord} ${resumeG1Idx + 1} من ${resumeG1Metrics?.total ?? resumeG1Entry.defaultTotalSlides} — خطوة قصيرة وممتعة تثبّت مهارتك.`
+                    : `تم إنجاز ${ov.grade5.done} من ${ov.grade5.total} محطات في مسار الصف الخامس.`
+                  : 'أنشطة تفاعلية قصيرة بالصوت والرسوم المتحركة، مناسبة للهاتف والتابلت مع حفظ تلقائي للتقدّم.'}
+              </p>
+            </div>
+
+            <div className="shrink-0">
+              <PrimaryButton
+                size="lg"
+                tone={preferG1Resume || (!hasG1Resume && !hasG5Resume) ? 'emerald' : 'info'}
+                fullWidth
+                onClick={handleResumeOrStart}
+                endIcon={<ArrowLeft className="h-[18px] w-[18px]" aria-hidden="true" />}
+                className="sm:w-auto sm:min-w-[180px]"
+              >
+                {hasG1Resume || hasG5Resume ? 'متابعة التعلّم' : 'جرّب الدرس الأول'}
+              </PrimaryButton>
+            </div>
           </div>
-        ) : null}
+        </section>
 
         {/* Instant Arabic Catalog Search */}
         <div className="relative">
@@ -261,7 +300,7 @@ export function CatalogPage() {
             aria-hidden="true"
             className="pointer-events-none absolute inset-y-0 start-3.5 flex items-center text-[var(--muted)]"
           >
-            <Icon name="search" size={18} />
+            <Search className="h-[18px] w-[18px]" />
           </span>
           <input
             type="search"
@@ -270,26 +309,26 @@ export function CatalogPage() {
             placeholder="ماذا تريد أن تتعلّم؟"
             aria-label="ابحث عن صف أو وحدة أو درس"
             autoComplete="off"
-            className="min-h-[var(--control-lg)] w-full rounded-[var(--radius-panel)] border border-[var(--border-neutral)] bg-[var(--surface-card)] ps-10 pe-11 py-2.5 text-[var(--text-md)] text-[var(--ink-dark)] shadow-[var(--shadow-xs)] placeholder:text-[var(--muted)] focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"
+            className="min-h-[var(--control-lg)] w-full rounded-[var(--radius-panel)] border-2 border-[var(--border-neutral)] bg-[var(--surface-card)] ps-10 pe-12 py-2.5 text-[var(--text-md)] font-bold text-[var(--ink-dark)] shadow-[var(--shadow-xs)] placeholder:font-normal placeholder:text-[var(--muted)] focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"
           />
           {searchQuery ? (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
               aria-label="مسح البحث"
-              className="absolute inset-y-0 end-1.5 my-auto inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-sm)] text-[var(--muted)] hover:bg-[var(--surface-muted)] cursor-pointer"
+              className="absolute inset-y-0 end-1.5 my-auto inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[var(--radius-sm)] text-[var(--muted)] hover:bg-[var(--surface-muted)] cursor-pointer"
             >
-              <Icon name="close" size={16} />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           ) : null}
         </div>
 
-        {/* Main Unified Catalog Card */}
+        {/* Main Unified Catalog Section */}
         <Card id="grades-grid" tone="elevated" padding="md" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h1 className="font-[family-name:var(--font-heading)] text-[var(--text-xl)] font-bold text-[var(--ink-dark)]">
-              فهرس الصفوف والوحدات والدروس
-            </h1>
+            <h2 className="font-[family-name:var(--font-heading)] text-[var(--text-xl)] font-extrabold text-[var(--ink-dark)]">
+              الصفوف والوحدات الدراسية
+            </h2>
             <Tabs
               ariaLabel="طريقة عرض المنهج"
               activeId={book.catalog.tab}
@@ -306,47 +345,23 @@ export function CatalogPage() {
 
           {normQ ? (
             searchHits.length ? (
-              <div className="space-y-2" role="list">
+              <div className="space-y-2.5" role="list">
                 {searchHits.map((hit) => (
-                  <InteractiveCard
+                  <LessonCard
                     key={hit.id}
-                    padding="sm"
+                    title={hit.title}
+                    kicker={hit.meta}
+                    gradeTag={hit.gradeNum}
+                    available={hit.available}
+                    pct={hit.pct}
+                    progressText={hit.progressText}
                     onClick={hit.onClick}
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <span
-                          className={[
-                            'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] font-extrabold text-white',
-                            hit.gradeNum === 1
-                              ? 'bg-[var(--brand-primary)]'
-                              : 'bg-[var(--action-info)]',
-                          ].join(' ')}
-                        >
-                          <BidiNumber value={hit.gradeNum} />
-                        </span>
-                        <div className="min-w-0">
-                          <strong className="block truncate text-[var(--text-sm)] font-bold text-[var(--ink-dark)]">
-                            {hit.title}
-                          </strong>
-                          <small className="block truncate text-[var(--text-xs)] text-[var(--muted)]">
-                            {hit.meta}
-                          </small>
-                        </div>
-                      </div>
-                      <span className="inline-flex shrink-0 items-center gap-1.5 text-[var(--text-xs)] font-bold text-[var(--ink-slate)]">
-                        <span className="rounded-[var(--radius-pill)] border border-[var(--border-muted)] bg-[var(--surface-muted)] px-2.5 py-0.5">
-                          {hit.progressText}
-                        </span>
-                        <Icon name={hit.available ? 'chevronLeft' : 'lock'} size={15} />
-                      </span>
-                    </div>
-                  </InteractiveCard>
+                  />
                 ))}
               </div>
             ) : (
-              <div className="rounded-[var(--radius-card)] border border-[var(--border-muted)] bg-[var(--surface-muted)] p-5 text-center space-y-2.5">
-                <p className="text-[var(--text-md)] font-bold text-[var(--ink-dark)]">
+              <div className="rounded-[var(--radius-card)] border-2 border-[var(--border-muted)] bg-[var(--surface-muted)] p-5 text-center space-y-3">
+                <p className="text-[var(--text-md)] font-extrabold text-[var(--ink-dark)]">
                   لم نعثر على نتائج مطابقة لـ «{searchQuery}»
                 </p>
                 <p className="text-[var(--text-xs)] text-[var(--muted)]">
@@ -354,263 +369,92 @@ export function CatalogPage() {
                 </p>
                 <div className="flex flex-wrap justify-center gap-2">
                   {['الموقع والاتجاه', 'الملايين', 'الضرب الذهني'].map((sug) => (
-                    <Button
+                    <SecondaryButton
                       key={sug}
-                      variant="secondary"
                       size="sm"
                       onClick={() => setSearchQuery(sug)}
                     >
                       {sug}
-                    </Button>
+                    </SecondaryButton>
                   ))}
                 </div>
               </div>
             )
           ) : book.catalog.tab === 'topics' ? (
-            <div className="space-y-2" role="tabpanel" aria-label="قائمة المواضيع">
+            <div className="space-y-2.5" role="tabpanel" aria-label="قائمة المواضيع">
               {model.topics.map((t) => (
-                <InteractiveCard
+                <LessonCard
                   key={t.lesson.id}
-                  padding="sm"
+                  title={t.lesson.title}
+                  kicker={`${t.gradeTitle} · ${t.unitTitle}`}
+                  gradeTag={t.gradeNum}
+                  available={t.lesson.available}
+                  pct={t.lesson.pct}
+                  progressText={t.lesson.progressText}
                   onClick={() => activateLesson(t.lesson)}
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span
-                        className={[
-                          'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] font-extrabold text-white',
-                          t.gradeNum === 1
-                            ? 'bg-[var(--brand-primary)]'
-                            : 'bg-[var(--action-info)]',
-                        ].join(' ')}
-                      >
-                        <BidiNumber value={t.gradeNum} />
-                      </span>
-                      <div className="min-w-0">
-                        <strong className="block truncate text-[var(--text-sm)] font-bold text-[var(--ink-dark)]">
-                          {t.lesson.title}
-                        </strong>
-                        <small className="block truncate text-[var(--text-xs)] text-[var(--muted)]">
-                          {t.gradeTitle} · {t.unitTitle}
-                        </small>
-                      </div>
-                    </div>
-                    <span className="inline-flex shrink-0 items-center gap-1.5 text-[var(--text-xs)] font-bold">
-                      <span
-                        className={[
-                          'rounded-[var(--radius-pill)] border px-2.5 py-0.5',
-                          t.lesson.pct >= 100
-                            ? 'border-[var(--success-border)] bg-[var(--success-wash)] text-[var(--success-ink)]'
-                            : 'border-[var(--border-muted)] bg-[var(--surface-muted)] text-[var(--ink-slate)]',
-                        ].join(' ')}
-                      >
-                        {t.lesson.progressText}
-                      </span>
-                      <Icon name="chevronLeft" size={15} className="text-[var(--muted)]" />
-                    </span>
-                  </div>
-                </InteractiveCard>
+                />
               ))}
             </div>
           ) : (
-            <div className="space-y-3" role="tabpanel" aria-label="قائمة الصفوف">
+            <div className="space-y-3.5" role="tabpanel" aria-label="قائمة الصفوف">
               {model.grades.map((grade) => {
                 const isGradeOpen = expandedGrade === grade.id;
+                const recommended =
+                  book.activeGrade === grade.id ||
+                  (book.activeGrade === 'grades' && grade.id === 'grade1');
+
                 return (
-                  <div
+                  <GradeCard
                     key={grade.id}
-                    data-grade-card={grade.id}
-                    className="overflow-hidden rounded-[var(--radius-card)] border border-[var(--border-neutral)] bg-[var(--surface-card)]"
+                    gradeId={grade.id as 'grade1' | 'grade5'}
+                    gradeNum={grade.num}
+                    title={grade.title}
+                    subtitle={
+                      grade.num === 1
+                        ? 'الموقع والاتجاه، العدّ المبكر للأرقام 0–8'
+                        : 'الأعداد الكبيرة، العمليات، الأعداد السالبة، والضرب الذهني'
+                    }
+                    pct={grade.pct}
+                    counterLabel={grade.counterLabel}
+                    isExpanded={isGradeOpen}
+                    isRecommended={recommended}
+                    onToggle={() => navigate(isGradeOpen ? '/grades' : grade.routePath)}
                   >
-                    <button
-                      type="button"
-                      data-open-grade={grade.id}
-                      aria-expanded={isGradeOpen}
-                      aria-controls={`units-drawer-${grade.id}`}
-                      onClick={() =>
-                        navigate(isGradeOpen ? '/grades' : grade.routePath)
-                      }
-                      className="flex w-full min-h-[72px] items-center gap-3 p-3.5 text-start transition-colors hover:bg-[var(--surface-muted)] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[var(--focus-ring)] cursor-pointer"
-                    >
-                      <span
-                        className={[
-                          'inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--text-2xl)] font-extrabold text-white shadow-[var(--shadow-xs)]',
-                          grade.num === 1
-                            ? 'bg-[var(--brand-primary)]'
-                            : 'bg-[var(--action-info)]',
-                        ].join(' ')}
-                      >
-                        <BidiNumber value={grade.num} />
-                      </span>
+                    {grade.units.map((unit) => {
+                      const isUnitOpen = unit.available && expandedUnit === unit.id;
+                      const availCount = unit.lessons.filter((l) => l.available).length;
 
-                      <div className="min-w-0 flex-1 space-y-1.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <strong className="font-[family-name:var(--font-heading)] text-[var(--text-lg)] font-bold text-[var(--ink-dark)]">
-                            {grade.title}
-                          </strong>
-                          <Icon
-                            name={isGradeOpen ? 'chevronDown' : 'chevronLeft'}
-                            size={18}
-                            className="text-[var(--ink-slate)]"
-                          />
-                        </div>
-
-                        <div className="flex items-center gap-2.5">
-                          <div className="min-w-0 flex-1">
-                            <ProgressBar
-                              value={grade.pct}
-                              size="sm"
-                              label={`تقدّم ${grade.title}`}
-                              accent={
-                                grade.num === 1 ? 'var(--brand-primary)' : 'var(--action-info)'
-                              }
-                            />
-                          </div>
-                          <span className="shrink-0 text-[var(--text-xs)] font-bold text-[var(--ink-slate)]">
-                            <BidiNumber value={grade.counterLabel} />
-                          </span>
-                          <Icon
-                            name="trophy"
-                            size={16}
-                            className={
-                              grade.pct >= 100
-                                ? 'text-[var(--brand-gold)]'
-                                : 'text-[var(--border-soft)]'
-                            }
-                          />
-                        </div>
-                      </div>
-                    </button>
-
-                    <AnimatePresence initial={false}>
-                      {isGradeOpen ? (
-                        <motion.div
-                          id={`units-drawer-${grade.id}`}
-                          role="region"
-                          aria-label={`وحدات ${grade.title}`}
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          exit={{ opacity: 0 }}
-                          transition={{ duration: 0.16 }}
-                          className="space-y-2.5 border-t border-[var(--border-muted)] bg-[var(--surface-muted)] p-3"
+                      return (
+                        <UnitCard
+                          key={unit.id}
+                          title={unit.title}
+                          kicker={unit.kicker}
+                          available={unit.available}
+                          upcoming={unit.upcoming}
+                          pct={unit.pct}
+                          availableLessonsCount={availCount}
+                          isExpanded={isUnitOpen}
+                          onToggle={() => activateUnit(unit, isUnitOpen)}
                         >
-                          {grade.units.map((unit) => {
-                            const isUnitOpen = unit.available && expandedUnit === unit.id;
-                            const availCount = unit.lessons.filter((l) => l.available).length;
-                            return (
-                              <div
-                                key={unit.id}
-                                className="overflow-hidden rounded-[var(--radius-sm)] border border-[var(--border-muted)] bg-[var(--surface-card)]"
-                              >
-                                <button
-                                  type="button"
-                                  aria-expanded={unit.available ? isUnitOpen : undefined}
-                                  onClick={() => activateUnit(unit, isUnitOpen)}
-                                  className={[
-                                    'flex w-full min-h-[var(--touch-min)] items-center justify-between gap-2 px-3 py-2.5 text-start transition-colors hover:bg-[var(--surface-muted)] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[var(--focus-ring)] cursor-pointer',
-                                    !unit.available ? 'opacity-75' : '',
-                                  ].join(' ')}
-                                >
-                                  <div className="min-w-0">
-                                    <span className="block text-[var(--text-sm)] font-bold text-[var(--ink-dark)]">
-                                      {unit.title}
-                                    </span>
-                                    <small className="text-[var(--text-xs)] text-[var(--muted)]">
-                                      {unit.kicker}
-                                    </small>
-                                  </div>
-                                  <span className="inline-flex shrink-0 items-center gap-1.5 text-[var(--text-xs)] font-bold">
-                                    {unit.available ? (
-                                      <>
-                                        <span className="rounded-[var(--radius-pill)] border border-[var(--brand-primary-border)] bg-[var(--brand-primary-tint)] px-2.5 py-0.5 text-[var(--brand-primary-dark)]">
-                                          {unit.pct > 0 ? (
-                                            <BidiNumber value={`${unit.pct}%`} />
-                                          ) : (
-                                            `${availCount} متاح`
-                                          )}
-                                        </span>
-                                        <Icon
-                                          name={isUnitOpen ? 'chevronDown' : 'chevronLeft'}
-                                          size={16}
-                                        />
-                                      </>
-                                    ) : (
-                                      <>
-                                        <span className="rounded-[var(--radius-pill)] border border-[var(--border-muted)] bg-[var(--surface-muted)] px-2.5 py-0.5 text-[var(--muted)]">
-                                          {unit.upcoming ? 'قريباً' : 'مقفل'}
-                                        </span>
-                                        <Icon name="lock" size={14} className="text-[var(--muted)]" />
-                                      </>
-                                    )}
-                                  </span>
-                                </button>
-
-                                {isUnitOpen && unit.lessons.length ? (
-                                  <div className="space-y-1.5 border-t border-[var(--border-muted)] bg-[var(--canvas-desk)] p-2.5">
-                                    {unit.lessons.map((lesson) => (
-                                      <InteractiveCard
-                                        key={lesson.id}
-                                        padding="sm"
-                                        onClick={() => activateLesson(lesson)}
-                                      >
-                                        <div className="flex items-center justify-between gap-2">
-                                          <div className="flex min-w-0 items-center gap-2.5">
-                                            <span
-                                              className={[
-                                                'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-chip)] text-[var(--text-xs)] font-extrabold',
-                                                lesson.available
-                                                  ? 'bg-[var(--brand-primary-tint)] text-[var(--brand-primary-dark)] border border-[var(--brand-primary-border)]'
-                                                  : 'bg-[var(--surface-muted)] text-[var(--muted)] border border-[var(--border-muted)]',
-                                              ].join(' ')}
-                                            >
-                                              {lesson.badgeType === 'project' ? (
-                                                <Icon name="map" size={15} />
-                                              ) : lesson.badgeType === 'exam' ? (
-                                                <Icon name="shieldCheck" size={15} />
-                                              ) : lesson.badgeType === 'locked' ? (
-                                                <Icon name="lock" size={14} />
-                                              ) : (
-                                                <BidiNumber value={lesson.badgeNum} />
-                                              )}
-                                            </span>
-                                            <div className="min-w-0">
-                                              <strong className="block truncate text-[var(--text-sm)] font-bold text-[var(--ink-dark)]">
-                                                {lesson.title}
-                                              </strong>
-                                              <small className="text-[var(--text-2xs)] text-[var(--muted)]">
-                                                {lesson.kicker}
-                                              </small>
-                                            </div>
-                                          </div>
-                                          <span className="inline-flex shrink-0 items-center gap-1.5 text-[var(--text-xs)] font-bold">
-                                            <span
-                                              className={[
-                                                'rounded-[var(--radius-pill)] border px-2 py-0.5',
-                                                lesson.pct >= 100
-                                                  ? 'border-[var(--success-border)] bg-[var(--success-wash)] text-[var(--success-ink)]'
-                                                  : 'border-[var(--border-muted)] bg-[var(--surface-muted)] text-[var(--ink-slate)]',
-                                              ].join(' ')}
-                                            >
-                                              {lesson.progressText}
-                                            </span>
-                                            <Icon
-                                              name={lesson.available ? 'chevronLeft' : 'lock'}
-                                              size={14}
-                                              className="text-[var(--muted)]"
-                                            />
-                                          </span>
-                                        </div>
-                                      </InteractiveCard>
-                                    ))}
-                                  </div>
-                                ) : null}
-                              </div>
-                            );
-                          })}
-                        </motion.div>
-                      ) : null}
-                    </AnimatePresence>
-                  </div>
+                          {isUnitOpen && unit.lessons.length
+                            ? unit.lessons.map((lesson) => (
+                                <LessonCard
+                                  key={lesson.id}
+                                  title={lesson.title}
+                                  kicker={lesson.kicker}
+                                  badgeType={lesson.badgeType}
+                                  badgeNum={lesson.badgeNum}
+                                  available={lesson.available}
+                                  pct={lesson.pct}
+                                  progressText={lesson.progressText}
+                                  onClick={() => activateLesson(lesson)}
+                                />
+                              ))
+                            : null}
+                        </UnitCard>
+                      );
+                    })}
+                  </GradeCard>
                 );
               })}
             </div>

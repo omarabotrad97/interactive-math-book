@@ -92,7 +92,7 @@ export function CompanionRail({ scope, activeLessonKey }: CompanionRailProps) {
           <button
             type="button"
             onClick={() => navigate('/grades')}
-            className="text-[var(--text-xs)] font-bold text-[var(--brand-primary)] hover:underline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] cursor-pointer"
+            className="inline-flex min-h-[var(--touch-min)] min-w-[var(--touch-min)] items-center rounded-[var(--radius-sm)] px-2.5 text-[var(--text-xs)] font-bold text-[var(--brand-primary)] hover:bg-[var(--brand-primary-tint)] hover:underline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] cursor-pointer"
           >
             كل الصفوف
           </button>
