@@ -146,6 +146,8 @@
     let currentIndex = 0;
     let isLessonOpen = false;
     let chromeBound = false;
+    let boundExitBtn = null;
+    let keyboardBound = false;
     let onExitCallback = null;
     let activeCleanup = null;
     let activeSlideObj = null;
@@ -670,10 +672,10 @@
     }
 
     function bindChrome() {
-      if (chromeBound) return;
-      chromeBound = true;
-
       const exitBtn = resolveEl(dom.exitBtnId);
+      if (chromeBound && (!exitBtn || boundExitBtn === exitBtn)) return;
+      chromeBound = true;
+      boundExitBtn = exitBtn || null;
       const prevBtn = resolveEl(dom.prevBtnId);
       const nextBtn = resolveEl(dom.nextBtnId);
       const speakBtn = resolveEl(dom.speakBtnId);
@@ -734,7 +736,8 @@
       if (primaryAdapter) primaryAdapter.bind();
       if (legacyRowAdapter) legacyRowAdapter.bind();
 
-      if (kbCfg.escape !== false || kbCfg.arrows) {
+      if (!keyboardBound && (kbCfg.escape !== false || kbCfg.arrows)) {
+        keyboardBound = true;
         document.addEventListener('keydown', (e) => {
           if (!isLessonOpen) return;
           if (kbCfg.escape !== false && e.key === 'Escape') {

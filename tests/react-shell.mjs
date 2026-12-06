@@ -205,13 +205,50 @@ async function run() {
     await page.waitForTimeout(260);
     await page.setViewportSize({ width: 390, height: 844 });
 
-    // 5. Bridge transition: open G1 Lesson 5 -> interact -> exit back into React Grade 1 drawer
+    // 5. Native React Grade 1 Lessons (L1, L2, L3, L4, L5 & Cars Preview — zero iframe!)
     await page.goto(`${srv.url}/#/grade/1/u0`, { waitUntil: 'networkidle' });
     await page.click('text=الدرس 5: الأعداد: 6، 7، 8');
     await page.waitForURL(/#\/g1\/u0-lesson5$/);
-    const frameLocator = page.frameLocator('iframe');
-    await frameLocator.locator('#g1-numbers678-view').waitFor({ state: 'visible' });
-    await frameLocator.locator('#g1n5-exit-btn').click();
+    await page.waitForSelector('#g1-numbers678-view[data-g1-ready="true"]');
+    await page.waitForSelector('#g1n5-slide-badge:has-text("1 / 18")');
+    assert.equal(await page.locator('iframe').count(), 0, 'G1 Lesson 5 runs natively in React without iframe');
+    await page.click('#g1n5-exit-btn');
+    await page.waitForURL(/#\/grade\/1\/u0$/);
+
+    // G1 Lesson 1 native mount, nav & Escape exit
+    await page.goto(`${srv.url}/#/g1/u0-lesson1`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('#g1-position-view[data-g1-ready="true"]');
+    await page.waitForSelector('#g1-slide-badge:has-text("1 / 16")');
+    await page.click('#g1-exit-btn');
+    await page.waitForURL(/#\/grade\/1\/u0$/);
+
+    // G1 Lesson 2, 3, 4 & Cars Preview native mounts at 320px compact mobile viewport
+    await page.setViewportSize({ width: 320, height: 568 });
+    for (const checkG1 of [
+      { url: '/#/g1/u0-lesson2', sel: '#g1-numbers123-view[data-g1-ready="true"]', badge: '#g1n-slide-badge:has-text("1 / 15")' },
+      { url: '/#/g1/u0-lesson3', sel: '#g1-numbers45-view[data-g1-ready="true"]', badge: '#g1n3-slide-badge:has-text("1 / 11")' },
+      { url: '/#/g1/u0-lesson4', sel: '#g1-zero-view[data-g1-ready="true"]', badge: '#g1n4-slide-badge:has-text("1 / 13")' },
+      { url: '/#/g1/cars-preview', sel: '#g1-l5-cars-preview-view[data-g1-ready="true"]', badge: '#g1p-slide-badge:has-text("تمهيد")' },
+    ]) {
+      await page.goto(`${srv.url}${checkG1.url}`, { waitUntil: 'networkidle' });
+      await page.waitForSelector(checkG1.sel);
+      await page.waitForSelector(checkG1.badge);
+      const ovG1 = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      assert.ok(
+        ovG1.scrollWidth <= ovG1.clientWidth,
+        `Zero horizontal overflow failed on ${checkG1.url} at 320px (${ovG1.scrollWidth} > ${ovG1.clientWidth})`,
+      );
+    }
+
+    // Re-open G1 Lesson 2 after unmount to confirm button listeners rebind cleanly in React
+    await page.goto(`${srv.url}/#/g1/u0-lesson2`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('#g1-numbers123-view[data-g1-ready="true"]');
+    await page.click('#g1n-next-slide');
+    await page.waitForSelector('#g1n-slide-badge:has-text("2 / 15")');
+    await page.click('#g1n-exit-btn');
     await page.waitForURL(/#\/grade\/1\/u0$/);
     await page.waitForSelector('#grades-grid');
 

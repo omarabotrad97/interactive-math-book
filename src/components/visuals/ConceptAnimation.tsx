@@ -475,7 +475,9 @@ export function ConceptAnimation({
               ) : (
                 <>
                   <span>التناظر:</span>
-                  <BidiNumber value={`−${negState.val} ↔ +${negState.val}`} />
+                  <BidiNumber value={`−${negState.val}`} />
+                  <span>مقابل</span>
+                  <BidiNumber value={`+${negState.val}`} />
                 </>
               )}
             </div>
