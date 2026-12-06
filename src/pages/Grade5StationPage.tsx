@@ -77,24 +77,29 @@ export function Grade5StationPage({ modeOverride }: Grade5StationPageProps) {
               navigate(`/lesson/${lessonKey}`);
             }
           };
-          const attachLabClose = (dlgId: string) => {
-            document.getElementById(dlgId)?.addEventListener('close', onDialogClose, { once: true });
+          const prepLabDialog = (dlgId: string) => {
+            const dlg = document.getElementById(dlgId);
+            if (dlg) {
+              dlg.removeAttribute('inert');
+              dlg.removeAttribute('aria-hidden');
+              dlg.addEventListener('close', onDialogClose, { once: true });
+            }
           };
           if (lessonKey === 'lesson2') {
+            prepLabDialog('cmp-lab-dialog');
             win.openComparisonLab?.();
-            attachLabClose('cmp-lab-dialog');
           } else if (lessonKey === 'lesson3') {
+            prepLabDialog('ops-lab-dialog');
             win.openOperationsLab?.();
-            attachLabClose('ops-lab-dialog');
           } else if (lessonKey === 'lesson4') {
+            prepLabDialog('neg-lab-dialog');
             win.openNegativeNumbersLab?.();
-            attachLabClose('neg-lab-dialog');
           } else if (lessonKey === 'lesson5') {
+            prepLabDialog('table-lab-dialog');
             win.openTableStrategyLab?.();
-            attachLabClose('table-lab-dialog');
           } else if (lessonKey === 'u2_lesson1') {
+            prepLabDialog('mental-mul-lab-dialog');
             win.openMentalMulLab?.();
-            attachLabClose('mental-mul-lab-dialog');
           }
         } else {
           const nid = Number(stationId);

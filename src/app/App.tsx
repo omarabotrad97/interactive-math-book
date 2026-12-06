@@ -98,14 +98,17 @@ export function App() {
               />
               <Route path="/lesson/unit1_exam/play" element={<LegacyBridgeHost />} />
               <Route
-                path="/lesson/lesson1/station/:stationId"
+                path="/lesson/:lessonKey/lab"
+                element={<Grade5StationPage modeOverride="lab" />}
+              />
+              <Route
+                path="/lesson/:lessonKey/station/:stationId"
                 element={<Grade5StationPage modeOverride="station" />}
               />
               <Route
                 path="/lesson/lesson1/infinite"
                 element={<Grade5StationPage modeOverride="infinite" />}
               />
-              <Route path="/lesson/:lessonKey/station/:stationId" element={<LegacyBridgeHost />} />
               <Route path="/project/:projectId" element={<LegacyBridgeHost />} />
               <Route path="/g1/:lessonKey" element={<Grade1LessonPage />} />
               <Route path="/bridge" element={<LegacyBridgeHost />} />

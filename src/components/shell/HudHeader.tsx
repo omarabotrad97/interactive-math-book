@@ -189,7 +189,7 @@ export function HudHeader() {
           {labMeta && activeLessonKey ? (
             <button
               type="button"
-              onClick={() => navigate(`/bridge?action=lab&lesson=${activeLessonKey}`)}
+              onClick={() => navigate(`/lesson/${activeLessonKey}/lab`)}
               className="hidden sm:inline-flex min-h-[var(--touch-min)] items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--action-info-border)] bg-[var(--action-info-wash)] px-3 py-1.5 text-[var(--text-xs)] font-bold text-[var(--action-info)] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] cursor-pointer"
             >
               <Icon name={labMeta.icon} size={16} />

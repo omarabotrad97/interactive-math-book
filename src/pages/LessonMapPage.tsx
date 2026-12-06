@@ -222,7 +222,7 @@ export function LessonMapPage() {
                   } else if (lessonKey === 'lesson1') {
                     navigate('/lesson/lesson1/station/0');
                   } else {
-                    navigate(`/bridge?action=lab&lesson=${lessonKey}`);
+                    navigate(`/lesson/${lessonKey}/lab`);
                   }
                 }}
                 className="inline-flex min-h-[var(--touch-min)] items-center gap-1.5 rounded-[var(--radius-sm)] border border-white/30 bg-white/15 px-3 py-1.5 text-[var(--text-xs)] font-bold text-white hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-white cursor-pointer"
