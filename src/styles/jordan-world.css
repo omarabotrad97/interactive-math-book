@@ -79,6 +79,59 @@
   --jw-star-stroke: var(--jw-golden-brown);
   --jw-star-empty: #d6dfd9;
   --jw-star-empty-stroke: #82948c;
+
+  /* Grade Selection Portal Tokens (harmonized with adventure palette) */
+  --jw-portal-canvas: #eef6ef;
+  --jw-portal-card-bg: #fffdf8;
+  --jw-portal-shadow: 0 10px 26px rgba(11, 56, 40, 0.09);
+  --jw-portal-shadow-hover: 0 14px 32px rgba(11, 56, 40, 0.14);
+
+  --jw-grade-emerald-title: #0b6049;
+  --jw-grade-emerald-border: rgba(11, 96, 73, 0.22);
+  --jw-grade-emerald-btn: #0b6049;
+  --jw-grade-emerald-btn-shadow: #063d2e;
+  --jw-grade-emerald-track: #e1efe7;
+
+  --jw-grade-petra-title: #9a450c;
+  --jw-grade-petra-border: rgba(154, 69, 12, 0.22);
+  --jw-grade-petra-btn: #9e470f;
+  --jw-grade-petra-btn-shadow: #672b05;
+  --jw-grade-petra-track: #f5e6d7;
+}
+
+.jw-grade-portal-canvas {
+  min-height: 100dvh;
+  background: linear-gradient(180deg, #f3f8f3 0%, #eaf3ec 100%);
+  color: var(--jw-ink-primary);
+}
+
+.jw-grade-world-card {
+  background: var(--jw-portal-card-bg);
+  box-shadow: var(--jw-portal-shadow);
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms ease;
+}
+
+.jw-grade-world-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--jw-portal-shadow-hover);
+}
+
+.jw-grade-action-btn {
+  transition:
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 120ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 120ms ease;
+}
+
+.jw-grade-action-btn:hover {
+  filter: brightness(1.04);
+}
+
+.jw-grade-action-btn:active {
+  transform: translateY(3px);
 }
 
 .jw-map-viewport {

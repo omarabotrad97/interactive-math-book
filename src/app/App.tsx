@@ -12,6 +12,9 @@ import { resolveLegacyLocation } from '../utils/legacyUrlResolver';
 const CatalogPage = lazy(() =>
   import('../pages/CatalogPage').then((m) => ({ default: m.CatalogPage })),
 );
+const GradeSelectionPage = lazy(() =>
+  import('../pages/GradeSelectionPage').then((m) => ({ default: m.GradeSelectionPage })),
+);
 const JourneyWorldPage = lazy(() =>
   import('../pages/JourneyWorldPage').then((m) => ({ default: m.JourneyWorldPage })),
 );
@@ -57,11 +60,7 @@ function LegacyEntryRedirect() {
     return <LoadingFallback />;
   }
 
-  return (
-    <AppShell>
-      <CatalogPage />
-    </AppShell>
-  );
+  return <GradeSelectionPage />;
 }
 
 export function App() {
@@ -73,14 +72,7 @@ export function App() {
             <Suspense fallback={<LoadingFallback />}>
               <Routes>
               <Route path="/" element={<LegacyEntryRedirect />} />
-              <Route
-                path="/grades"
-                element={
-                  <AppShell>
-                    <CatalogPage />
-                  </AppShell>
-                }
-              />
+              <Route path="/grades" element={<GradeSelectionPage />} />
               <Route
                 path="/grade/:gradeId"
                 element={

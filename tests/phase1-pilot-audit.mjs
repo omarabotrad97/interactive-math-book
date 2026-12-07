@@ -16,6 +16,7 @@ const MIME = {
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
 };
@@ -387,7 +388,9 @@ async function run() {
     // Exit to unit map and re-open Lesson 1 cleanly -> must reopen React Pilot Slide 1
     await page.click('#g1-exit-btn');
     await page.waitForURL(/#\/grade\/1\/u0$/);
-    await page.click('text=الدرس 1: الموقع والاتجاه');
+    await page.click('[data-lesson-node="g1_u0_l1"]');
+    await page.waitForSelector('div[role="dialog"]:has-text("الدرس 1: الموقع والاتجاه")');
+    await page.locator('div[role="dialog"] button').filter({ hasText: /ابدأ الدرس|متابعة التعلم|مراجعة الدرس/ }).first().click();
     await assertReactPilotMounted('roundtrip-after-exit-reopen');
     await maybeShot(page, 'pilot-after-roundtrip-390.png');
     report.roundtripRegression = '5x cycles + slide3 + goBack + reload + exit/reopen OK';
