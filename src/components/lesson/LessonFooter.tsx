@@ -12,8 +12,9 @@ export interface LessonFooterProps {
   feedbackId?: string;
   feedbackTextId?: string;
   feedbackIconId?: string;
-  primaryLabel: string;
+  primaryLabel?: string;
   primaryMode?: 'check' | 'continue' | 'retry';
+  showPrimary?: boolean;
   primaryDisabled?: boolean;
   primaryLoading?: boolean;
   primaryBtnId?: string;
@@ -44,8 +45,9 @@ export function LessonFooter({
   feedbackId,
   feedbackTextId,
   feedbackIconId,
-  primaryLabel,
+  primaryLabel = 'تحقّق',
   primaryMode = 'check',
+  showPrimary = true,
   primaryDisabled = false,
   primaryLoading = false,
   primaryBtnId,
@@ -102,17 +104,21 @@ export function LessonFooter({
         />
 
         <div className="flex flex-row items-center justify-between gap-2 sm:gap-3">
-          <PrimaryButton
-            id={primaryBtnId}
-            size="md"
-            disabled={primaryDisabled}
-            loading={primaryLoading}
-            onClick={onPrimaryClick}
-            endIcon={primaryIcon}
-            className="flex-1 min-w-0 min-h-[48px] sm:flex-none sm:min-w-[250px] sm:min-h-[52px]"
-          >
-            {primaryLabel}
-          </PrimaryButton>
+          {showPrimary ? (
+            <PrimaryButton
+              id={primaryBtnId}
+              size="md"
+              disabled={primaryDisabled}
+              loading={primaryLoading}
+              onClick={onPrimaryClick}
+              endIcon={primaryIcon}
+              className="flex-1 min-w-0 min-h-[48px] sm:flex-none sm:min-w-[250px] sm:min-h-[52px]"
+            >
+              {primaryLabel}
+            </PrimaryButton>
+          ) : (
+            <div className="flex-1" />
+          )}
 
           {/* Secondary / Last helper cluster */}
           <div className="flex shrink-0 items-center justify-end gap-1.5 sm:gap-2">

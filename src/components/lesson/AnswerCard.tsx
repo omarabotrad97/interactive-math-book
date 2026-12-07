@@ -79,9 +79,10 @@ export function AnswerCard({
       )}
       {...rest}
     >
-      <div className="flex min-w-0 flex-1 items-center gap-3">
+      <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
         {badge ? (
           <span
+            aria-hidden="true"
             className={cn(
               'inline-flex h-7 min-w-[28px] sm:h-10 sm:min-w-[40px] [@media(max-height:440px)]:h-7 [@media(max-height:440px)]:min-w-[26px] shrink-0 items-center justify-center rounded-[var(--radius-xs)] border px-1.5 sm:px-2 text-[length:var(--text-sm)] sm:text-[length:var(--text-base)] [@media(max-height:440px)]:text-[length:12px] font-extrabold',
               state === 'correct'
@@ -102,7 +103,7 @@ export function AnswerCard({
 
         <div className="min-w-0 flex-1">
           {title ? (
-            <strong className="block text-[length:15px] min-[400px]:text-[length:var(--text-base)] sm:text-[length:var(--text-xl)] [@media(max-height:440px)]:text-[length:14px] font-extrabold leading-tight sm:leading-snug">
+            <strong className="block text-[length:14px] min-[380px]:text-[length:15px] sm:text-[length:var(--text-xl)] [@media(max-height:440px)]:text-[length:14px] font-extrabold leading-tight sm:leading-snug">
               {title}
             </strong>
           ) : null}

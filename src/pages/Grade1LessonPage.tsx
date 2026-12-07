@@ -4,7 +4,16 @@ import {
   GRADE1_HOST_CONFIGS,
   Grade1LessonShell,
 } from '../components/grade1/Grade1LessonShell';
-import { PositionAbovePilotSlide } from '../components/grade1/pilots/PositionAbovePilotSlide';
+import { DirectionDragSlide } from '../components/grade1/lesson1/DirectionDragSlide';
+import { FlowerPathMazeSlide } from '../components/grade1/lesson1/FlowerPathMazeSlide';
+import { HomeActivitySlide } from '../components/grade1/lesson1/HomeActivitySlide';
+import {
+  U0_LESSON1_SLIDE_IDS,
+  type U0Lesson1SlideId,
+} from '../components/grade1/lesson1/lesson1Data';
+import { PositionalSceneSlide } from '../components/grade1/lesson1/PositionalSceneSlide';
+import { SpatialCheckChoiceSlide } from '../components/grade1/lesson1/SpatialCheckChoiceSlide';
+import { TalkSummarySlide } from '../components/grade1/lesson1/TalkSummarySlide';
 import {
   activateGrade1HostDom,
   bindGrade1Navigator,
@@ -19,37 +28,76 @@ import { stopAllSpeech } from '../services/audioService';
 import { useBookStore } from '../stores/useBookStore';
 import { useTutorStore } from '../stores/useTutorStore';
 
-const U0_LESSON1_SLIDE_IDS = [
-  'slide-01-above',
-  'slide-02-under',
-  'slide-03-infront',
-  'slide-04-behind',
-  'slide-05-right',
-  'slide-06-left',
-  'slide-07-cat-front',
-  'slide-08-rooster-behind',
-  'slide-09-rabbit-above',
-  'slide-10-chick-under',
-  'slide-11-path-part1',
-  'slide-12-path-part2',
-  'slide-13-path-part3',
-  'slide-14-path-full',
-  'slide-15-talk-summary',
-  'slide-16-home-activity',
-] as const;
-
 /**
  * Static map of slide IDs owned by native React components (`LessonLayout`).
  * Renderer selection depends solely on canonical slide ID — never on
  * completion state, answer phase, retry state, or navigation history.
  */
-const REACT_SLIDE_RENDERED_IDS = new Set<string>(['slide-01-above']);
+const REACT_SLIDE_RENDERED_IDS = new Set<string>(U0_LESSON1_SLIDE_IDS);
+
+function renderLesson1ReactSlide(
+  slideId: U0Lesson1SlideId,
+  onExit: () => void,
+  onGoToSlide: (slideIndex: number) => void,
+) {
+  switch (slideId) {
+    case 'slide-01-above':
+    case 'slide-02-under':
+    case 'slide-03-infront':
+    case 'slide-04-behind':
+      return (
+        <PositionalSceneSlide
+          key={slideId}
+          slideId={slideId}
+          onExit={onExit}
+          onGoToSlide={onGoToSlide}
+        />
+      );
+    case 'slide-05-right':
+    case 'slide-06-left':
+      return (
+        <DirectionDragSlide
+          key={slideId}
+          slideId={slideId}
+          onExit={onExit}
+          onGoToSlide={onGoToSlide}
+        />
+      );
+    case 'slide-07-cat-front':
+    case 'slide-08-rooster-behind':
+    case 'slide-09-rabbit-above':
+    case 'slide-10-chick-under':
+      return (
+        <SpatialCheckChoiceSlide
+          key={slideId}
+          slideId={slideId}
+          onExit={onExit}
+          onGoToSlide={onGoToSlide}
+        />
+      );
+    case 'slide-11-path-part1':
+    case 'slide-12-path-part2':
+    case 'slide-13-path-part3':
+    case 'slide-14-path-full':
+      return (
+        <FlowerPathMazeSlide
+          key={slideId}
+          slideId={slideId}
+          onExit={onExit}
+          onGoToSlide={onGoToSlide}
+        />
+      );
+    case 'slide-15-talk-summary':
+      return <TalkSummarySlide key={slideId} onExit={onExit} onGoToSlide={onGoToSlide} />;
+    case 'slide-16-home-activity':
+      return <HomeActivitySlide key={slideId} onExit={onExit} onGoToSlide={onGoToSlide} />;
+  }
+}
 
 /**
  * Native React page hosting all 5 Grade 1 Unit 0 interactive lessons (`u0-lesson1..5`)
- * and `cars-preview`. Uses the unified `LessonLayout` pilot architecture strictly
- * for canonical Slide ID `slide-01-above` (`u0-lesson1`), blocking any fallback
- * to Legacy `G1Slide01Above` while preserving Slides 2-16 and Lessons 2-5 untouched.
+ * and `cars-preview`. Renders all 16 slides of `u0-lesson1` natively through unified
+ * React `LessonLayout` components, blocking any fallback to legacy renderers.
  */
 export function Grade1LessonPage() {
   const { lessonKey } = useParams<{ lessonKey: string }>();
@@ -83,7 +131,7 @@ export function Grade1LessonPage() {
   const activeSlideId =
     slug === 'u0-lesson1' ? U0_LESSON1_SLIDE_IDS[resolvedL1Index] : undefined;
 
-  const usePilotSlide1 = Boolean(
+  const useReactSlide = Boolean(
     activeSlideId && REACT_SLIDE_RENDERED_IDS.has(activeSlideId),
   );
 
@@ -104,14 +152,23 @@ export function Grade1LessonPage() {
     navigate('/grade/1/u0');
   }, [navigate]);
 
-  const handleExitFromPilot = useCallback(() => {
+  const handleExitFromReactSlide = useCallback(() => {
     syncGrade1RuntimeFromStore();
     deactivateGrade1HostDom();
     navigate('/grade/1/u0');
   }, [navigate]);
 
+  const handleGoToL1Slide = useCallback(
+    (targetIdx: number) => {
+      const maxIdx = U0_LESSON1_SLIDE_IDS.length - 1;
+      const clamped = Math.max(0, Math.min(maxIdx, targetIdx));
+      navigate(`/g1/u0-lesson1?slide=${clamped}`);
+    },
+    [navigate],
+  );
+
   useEffect(() => {
-    if (usePilotSlide1) {
+    if (useReactSlide) {
       return;
     }
     if (slug === 'u0-lesson1' && parsedSlide === undefined) {
@@ -189,7 +246,7 @@ export function Grade1LessonPage() {
       setSlideContext(null);
     };
   }, [
-    usePilotSlide1,
+    useReactSlide,
     slug,
     parsedSlide,
     config,
@@ -199,13 +256,11 @@ export function Grade1LessonPage() {
     setSlideContext,
   ]);
 
-  if (usePilotSlide1) {
-    return (
-      <PositionAbovePilotSlide
-        key={activeSlideId}
-        onExit={handleExitFromPilot}
-        onContinueToNextSlide={() => navigate('/g1/u0-lesson1?slide=1')}
-      />
+  if (useReactSlide && activeSlideId) {
+    return renderLesson1ReactSlide(
+      activeSlideId,
+      handleExitFromReactSlide,
+      handleGoToL1Slide,
     );
   }
 
