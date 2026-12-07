@@ -21,6 +21,7 @@ export function HeartsDisplay({
 
   return (
     <span
+      role="img"
       className={`inline-flex items-center gap-1 ${className}`.trim()}
       aria-label={`${ar(safeCount)} من ${ar(maxHearts)} قلوب`}
       title={`${ar(safeCount)} من ${ar(maxHearts)} قلوب`}

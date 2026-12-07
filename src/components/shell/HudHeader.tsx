@@ -131,9 +131,10 @@ export function HudHeader() {
         {/* End: Points, Badges & Tool Buttons */}
         <div className="flex items-center gap-1.5">
           <div
-            aria-label={`نقاطك: ${ar(totalPoints)}`}
+            title={`نقاطك: ${ar(totalPoints)}`}
             className="inline-flex min-h-[var(--touch-min)] items-center gap-1 rounded-[var(--radius-pill)] border border-[var(--brand-gold-border)] bg-[var(--brand-gold-wash)] px-2.5 py-1 text-[var(--text-xs)] font-extrabold text-[var(--gold-ink)]"
           >
+            <span className="sr-only">نقاطك:</span>
             <Icon name="star" size={14} className="text-[var(--brand-gold)]" />
             <BidiNumber value={totalPoints} format />
             <span className="hidden sm:inline font-semibold">نقطة</span>

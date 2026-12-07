@@ -336,15 +336,16 @@ export function Grade1LessonShell({
                 ref={badgeRef}
                 className="inline-flex shrink-0 items-center rounded-[var(--radius-pill)] border border-[var(--border-neutral)] bg-[var(--surface-muted)] px-2 py-0.5 text-[length:11px] sm:px-2.5 sm:py-1 sm:text-[length:var(--text-xs)] font-extrabold text-[var(--ink-dark)]"
                 id={`${p}-slide-badge`}
-                aria-label={config.slideUnitWord}
+                title={config.slideUnitWord}
               />
             </div>
 
             <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
               <span
-                aria-label="النقاط"
+                title="النقاط"
                 className="hidden sm:inline-flex min-h-[var(--touch-min)] items-center gap-1 rounded-[var(--radius-pill)] border border-[var(--brand-gold-border)] bg-[var(--brand-gold-wash)] px-2.5 py-1 text-[length:var(--text-xs)] font-extrabold text-[var(--gold-ink)]"
               >
+                <span className="sr-only">النقاط:</span>
                 <Star
                   className="h-3.5 w-3.5 fill-current text-[var(--brand-gold)]"
                   aria-hidden="true"
