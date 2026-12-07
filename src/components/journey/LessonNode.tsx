@@ -1,87 +1,125 @@
+import { forwardRef } from 'react';
+import { Check, Star } from 'lucide-react';
 import type { JourneyLessonItem } from '../../data/jordanJourneyData';
-import { BidiNumber, Icon } from '../ui';
-import { CompletedLessonNode } from './CompletedLessonNode';
-import { CurrentLessonNode } from './CurrentLessonNode';
-import { LockedLessonNode } from './LockedLessonNode';
-import { RewardBadge } from './RewardBadge';
+import { LessonStationArt } from './LessonStationArt';
 
 export interface LessonNodeProps {
   lesson: JourneyLessonItem;
   onSelect: (lesson: JourneyLessonItem) => void;
 }
 
-function getKindIcon(kind: JourneyLessonItem['kind']): string {
-  switch (kind) {
-    case 'project':
-      return 'puzzle';
-    case 'game':
-      return 'dice';
-    case 'exam':
-      return 'trophy';
-    default:
-      return 'book';
-  }
+function getStatusArabicLabel(lesson: JourneyLessonItem): string {
+  if (lesson.lessonStatus === 'locked') return 'محطة مقفلة';
+  if (lesson.lessonStatus === 'current') return 'الدرس الحالي';
+  if (lesson.lessonStatus === 'perfect') return `مكتمل بتفوق (${lesson.stars} من 3 نجوم)`;
+  if (lesson.lessonStatus === 'completed') return `مكتمل (${lesson.stars} من 3 نجوم)`;
+  return 'درس متاح';
 }
 
 /**
- * Dispatcher component rendering the exact visual state of a lesson station
- * (`locked`, `available`, `current`, `completed`, `perfect`) along the Jordan trail.
+ * Layer 4 & 5: Circular 2D game-level medallion node synchronized by percentage
+ * coordinates over the world terrain, displaying custom SVG artwork, step badge,
+ * and live 0..3 earned stars indicator without bulky permanent title cards.
  */
-export function LessonNode({ lesson, onSelect }: LessonNodeProps) {
-  if (lesson.lessonStatus === 'current') {
-    return <CurrentLessonNode lesson={lesson} onSelect={onSelect} />;
-  }
-  if (lesson.lessonStatus === 'locked') {
-    return <LockedLessonNode lesson={lesson} onSelect={onSelect} />;
-  }
-  if (lesson.lessonStatus === 'completed' || lesson.lessonStatus === 'perfect') {
-    return <CompletedLessonNode lesson={lesson} onSelect={onSelect} />;
-  }
+export const LessonNode = forwardRef<HTMLButtonElement, LessonNodeProps>(
+  function LessonNode({ lesson, onSelect }, ref) {
+    const isCurrent = lesson.lessonStatus === 'current';
+    const isLocked = lesson.lessonStatus === 'locked';
+    const isDone =
+      lesson.lessonStatus === 'completed' || lesson.lessonStatus === 'perfect';
 
-  /* Available unlocked node */
-  return (
-    <button
-      type="button"
-      data-lesson-node={lesson.lessonId}
-      data-lesson-status="available"
-      onClick={() => onSelect(lesson)}
-      className="group relative flex max-w-[220px] flex-col items-center gap-1.5 rounded-[var(--radius-card)] p-1.5 text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] cursor-pointer"
-    >
-      <span className="sr-only">متاح للفتح: </span>
-      <span
-        className="relative inline-flex h-[74px] w-[74px] flex-col items-center justify-center rounded-full border-2 bg-[var(--surface-card)] text-[var(--ink-dark)] transition-transform duration-[var(--dur-fast)] group-hover:scale-105 group-active:translate-y-[2px]"
+    const statusLabel = getStatusArabicLabel(lesson);
+    const accessibleLabel = `${lesson.lessonNumberLabel}: ${lesson.lessonTitle} - ${statusLabel}`;
+
+    return (
+      <div
+        className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center"
         style={{
-          borderColor: 'var(--jw-node-bg)',
-          boxShadow: '0 4px 0 0 var(--jw-border)',
+          left: `${lesson.xPct}%`,
+          top: `${lesson.yPct}%`,
         }}
       >
-        <Icon
-          name={getKindIcon(lesson.kind)}
-          size={22}
-          className="text-[var(--ink-dark)]"
-        />
-        <span
-          className="mt-0.5 rounded-[var(--radius-pill)] px-1.5 py-0.5 text-[var(--text-2xs)] font-extrabold"
-          style={{
-            backgroundColor: 'var(--jw-badge-bg)',
-            color: 'var(--jw-badge-ink)',
-          }}
-        >
-          <BidiNumber value={lesson.order} />
-        </span>
-      </span>
+        {isCurrent ? (
+          <span
+            dir="rtl"
+            aria-hidden="true"
+            className="mb-1.5 rounded-full bg-[var(--jw-badge-current-bg)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--jw-badge-ink)] shadow-md ring-2 ring-[var(--jw-node-rim-light)] whitespace-nowrap"
+          >
+            ابدأ هنا
+          </span>
+        ) : null}
 
-      <span className="w-full rounded-[var(--radius-md)] border-2 border-[var(--border-neutral)] bg-[var(--surface-card)] px-2.5 py-1.5 shadow-[var(--shadow-xs)] transition-colors group-hover:border-[var(--jw-border)] group-hover:bg-[var(--surface-muted)]">
-        <span className="block text-[var(--text-xs)] sm:text-[var(--text-sm)] font-extrabold leading-snug text-[var(--ink-dark)]">
-          {lesson.lessonTitle}
-        </span>
-        <span className="mt-1 flex items-center justify-center gap-1.5 text-[var(--text-2xs)] font-bold text-[var(--muted)]">
-          <span>متاح · {lesson.durationLabel}</span>
-          {lesson.stars > 0 ? (
-            <RewardBadge stars={lesson.stars} maxStars={lesson.maxStars} variant="node" />
+        <div className="relative flex items-center justify-center">
+          {isCurrent ? (
+            /* Single calm ambient beacon ring centered strictly behind current medallion */
+            <span
+              aria-hidden="true"
+              className="jw-current-halo pointer-events-none absolute h-[calc(var(--jw-node-size)+22px)] w-[calc(var(--jw-node-size)+22px)] rounded-full"
+            />
           ) : null}
-        </span>
-      </span>
-    </button>
-  );
-}
+
+          <button
+            ref={ref}
+            type="button"
+            onClick={() => onSelect(lesson)}
+            data-lesson-node={lesson.lessonId}
+            data-lesson-status={lesson.lessonStatus}
+            aria-current={isCurrent ? 'step' : undefined}
+            className="jw-node-button relative flex items-center justify-center cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)]"
+          >
+            <span className="sr-only">{accessibleLabel}</span>
+
+            <LessonStationArt kind={lesson.iconKind} isLocked={isLocked} />
+
+            {/* Compact lesson index chip anchored on medallion rim */}
+            <span
+              aria-hidden="true"
+              className={[
+                'absolute -top-1.5 -right-1.5 flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-xs font-extrabold shadow ring-2 ring-[var(--jw-node-rim-light)]',
+                isLocked
+                  ? 'bg-[var(--jw-badge-locked-bg)] text-[var(--jw-badge-ink)]'
+                  : isCurrent
+                    ? 'bg-[var(--jw-badge-current-bg)] text-[var(--jw-badge-ink)]'
+                    : 'bg-[var(--jw-badge-bg)] text-[var(--jw-badge-ink)]',
+              ].join(' ')}
+            >
+              {lesson.shortBadge}
+            </span>
+
+            {/* Completion seal */}
+            {isDone ? (
+              <span
+                aria-hidden="true"
+                className="absolute -bottom-1 -left-1 flex h-6 w-6 items-center justify-center rounded-full bg-[var(--jw-node-completed-ring)] text-white shadow ring-2 ring-white"
+              >
+                <Check className="h-3.5 w-3.5 stroke-[3]" />
+              </span>
+            ) : null}
+          </button>
+        </div>
+
+        {/* Layer 5: 3-star progress pod below unlocked/completed medallions */}
+        {!isLocked ? (
+          <div
+            aria-hidden="true"
+            className="mt-2 flex items-center gap-0.5 rounded-full bg-[var(--jw-pill-surface)] px-2 py-0.5 shadow-sm ring-1 ring-[var(--jw-pill-border)]"
+          >
+            {[1, 2, 3].map((slot) => {
+              const earned = slot <= lesson.stars;
+              return (
+                <Star
+                  key={slot}
+                  className={
+                    earned
+                      ? 'h-3.5 w-3.5 fill-[var(--jw-star-fill)] text-[var(--jw-star-stroke)]'
+                      : 'h-3.5 w-3.5 fill-[var(--jw-star-empty)] text-[var(--jw-star-empty-stroke)]'
+                  }
+                />
+              );
+            })}
+          </div>
+        ) : null}
+      </div>
+    );
+  },
+);

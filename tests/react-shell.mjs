@@ -111,15 +111,18 @@ async function run() {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(srv.url, { waitUntil: 'networkidle' });
 
-    // 2. Grade 1 Catalog -> Unit 0 expansion shows all 5 G1 lessons
+    // 2. Grade 1 Adventure Map shows all 5 real stations & launches bottom sheet cleanly
     await page.click('[data-open-grade="grade1"]');
     await page.waitForURL(/#\/grade\/1$/);
     await page.click('text=الوحدة التمهيدية: الأعداد حتى 10');
     await page.waitForURL(/#\/grade\/1\/u0$/);
-    await page.locator('text=الدرس 5: الأعداد: 6، 7، 8').waitFor({ state: 'visible' });
+    await page.click('[data-lesson-node="g1_u0_l5"]');
+    await page.waitForSelector('div[role="dialog"]:has-text("الدرس 5: الأعداد: 6، 7، 8")');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(260);
 
     // 3. Return to Catalog and verify Search & Topics tabs work cleanly
-    await page.click('nav[aria-label="التنقل السريع بين الوحدات والدروس"] button:has-text("الصفوف")');
+    await page.click('[data-open-grades-list="true"]');
     await page.waitForURL(/#\/grades$/);
     await page.fill('input[placeholder="ماذا تريد أن تتعلّم؟"]', 'الملايين');
     await page.waitForSelector('text=الدرس 1: القيمة المنزلية ضمن الملايين');
@@ -209,7 +212,9 @@ async function run() {
 
     // 5. Native React Grade 1 Lessons (L1, L2, L3, L4, L5 & Cars Preview — zero iframe!)
     await page.goto(`${srv.url}/#/grade/1/u0`, { waitUntil: 'networkidle' });
-    await page.click('text=الدرس 5: الأعداد: 6، 7، 8');
+    await page.click('[data-lesson-node="g1_u0_l5"]');
+    await page.waitForSelector('div[role="dialog"]:has-text("الدرس 5: الأعداد: 6، 7، 8")');
+    await page.click('div[role="dialog"] button:has-text("ابدأ الدرس")');
     await page.waitForURL(/#\/g1\/u0-lesson5$/);
     await page.waitForSelector('#g1-numbers678-view[data-g1-ready="true"]');
     await page.waitForSelector('#g1n5-slide-badge:has-text("1 / 18")');

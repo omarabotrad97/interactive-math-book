@@ -1,203 +1,204 @@
 /* ==========================================================================
-   Jordanian Adventure World — Centralized Design Tokens & Layout Styles
+   Jordanian Adventure Map - Game-World Layout Tokens & Medallion Styles
    Mobile-first RTL, zero emoji, zero one-sided accent borders, WCAG AA inks.
    ========================================================================== */
 
 :root {
-  /* World 1: غابات الشمال (عجلون وجرش) */
-  --jw-north-sky: #ebf8ef;
-  --jw-north-ground: #e0f3e6;
-  --jw-north-border: #76ba94;
-  --jw-north-badge-bg: #115e46;
-  --jw-north-badge-ink: #ffffff;
-  --jw-north-path: #68ae84;
-  --jw-north-path-edge: #2f734e;
-  --jw-north-node-bg: #115e46;
-  --jw-north-node-border: #0c4835;
-  --jw-north-node-shadow: #073325;
+  /* Terrain Sky & Ground Seam Tokens (matched to north-forests.webp) */
+  --jw-north-sky-seam: #4597ac;
+  --jw-north-ground-seam: #739933;
+  --jw-backdrop-top: #1d5d73;
+  --jw-backdrop-mid: #276e47;
+  --jw-backdrop-deep: #184228;
 
-  /* World 2: المدينة التعليمية (عمّان والتراث) */
-  --jw-city-sky: #fdf5e4;
-  --jw-city-ground: #f8ecd4;
-  --jw-city-border: #d5ab62;
-  --jw-city-badge-bg: #7a4b09;
-  --jw-city-badge-ink: #ffffff;
-  --jw-city-path: #cf9642;
-  --jw-city-path-edge: #8a5b14;
-  --jw-city-node-bg: #7a4b09;
-  --jw-city-node-border: #593606;
-  --jw-city-node-shadow: #3d2403;
+  /* Map Path Tokens (SVG dotted dirt trail matching game map aesthetic) */
+  --jw-trail-halo: rgba(255, 248, 224, 0.72);
+  --jw-trail-stroke: #5b3b18;
+  --jw-trail-cream: #fff6dc;
 
-  /* World 3: أرض الفسيفساء والقلعة (مادبا والكرك) */
-  --jw-mosaic-sky: #edf5fc;
-  --jw-mosaic-ground: #e2eef9;
-  --jw-mosaic-border: #7aaad7;
-  --jw-mosaic-badge-bg: #124b7d;
-  --jw-mosaic-badge-ink: #ffffff;
-  --jw-mosaic-path: #5a95cb;
-  --jw-mosaic-path-edge: #255b8f;
-  --jw-mosaic-node-bg: #124b7d;
-  --jw-mosaic-node-border: #0b365c;
-  --jw-mosaic-node-shadow: #072642;
+  /* Circular Lesson Node Medallion States */
+  --jw-node-rim-light: #ffffff;
+  --jw-node-available-bg: #fffdf5;
+  --jw-node-available-ring: #176c4e;
+  --jw-node-available-shadow: #0e4a34;
 
-  /* World 4: مملكة البتراء (المدينة الوردية) */
-  --jw-petra-sky: #fdefed;
-  --jw-petra-ground: #fae3df;
-  --jw-petra-border: #d88f84;
-  --jw-petra-badge-bg: #8e2b21;
-  --jw-petra-badge-ink: #ffffff;
-  --jw-petra-path: #cc6d60;
-  --jw-petra-path-edge: #8c382d;
-  --jw-petra-node-bg: #8e2b21;
-  --jw-petra-node-border: #681d15;
-  --jw-petra-node-shadow: #47120c;
+  --jw-node-current-bg: #fff8dc;
+  --jw-node-current-ring: #d68500;
+  --jw-node-current-outer: rgba(255, 206, 56, 0.56);
+  --jw-node-current-shadow: #915200;
 
-  /* World 5: صحراء وادي رم (وادي القمر) */
-  --jw-rum-sky: #fcf1e6;
-  --jw-rum-ground: #f7e6d4;
-  --jw-rum-border: #d79661;
-  --jw-rum-badge-bg: #833c11;
-  --jw-rum-badge-ink: #ffffff;
-  --jw-rum-path: #cf7a44;
-  --jw-rum-path-edge: #8f4719;
-  --jw-rum-node-bg: #833c11;
-  --jw-rum-node-border: #5e2a0b;
-  --jw-rum-node-shadow: #421c06;
+  --jw-node-completed-bg: #eefcf4;
+  --jw-node-completed-ring: #17804f;
+  --jw-node-completed-shadow: #0e5333;
 
-  /* World 6: شاطئ العقبة (البحر الأحمر والاحتفال) */
-  --jw-aqaba-sky: #e8f7f9;
-  --jw-aqaba-ground: #dbf1f5;
-  --jw-aqaba-border: #5bb0c0;
-  --jw-aqaba-badge-bg: #0b5868;
-  --jw-aqaba-badge-ink: #ffffff;
-  --jw-aqaba-path: #349aae;
-  --jw-aqaba-path-edge: #0f6475;
-  --jw-aqaba-node-bg: #0b5868;
-  --jw-aqaba-node-border: #073f4a;
-  --jw-aqaba-node-shadow: #042a32;
+  --jw-node-perfect-bg: #fff7dc;
+  --jw-node-perfect-ring: #c67c08;
+  --jw-node-perfect-shadow: #7a4800;
 
-  /* Storybook Illustration Shared Tokens */
-  --jw-stone-light: #f8f1e2;
-  --jw-stone-mid: #e6d6b8;
-  --jw-stone-deep: #bfa67e;
-  --jw-stone-outline: #7e6746;
-  --jw-pine-hi: #58b970;
-  --jw-pine-mid: #2c8a50;
-  --jw-pine-deep: #1a5c35;
-  --jw-rose-hi: #f2aa9b;
-  --jw-rose-mid: #d97665;
-  --jw-rose-deep: #9c4335;
-  --jw-sand-hi: #fbd7a4;
-  --jw-sand-mid: #e6a45c;
-  --jw-sand-deep: #b8662d;
-  --jw-sea-hi: #64cce0;
-  --jw-sea-mid: #2498b3;
-  --jw-sea-deep: #0e6378;
-  --jw-sun-gold: #ffd45c;
-  --jw-sun-halo: #ffebb0;
-  --jw-perfect-bg: #fff5d6;
-  --jw-perfect-border: #c88d21;
-  --jw-perfect-shadow: #91620e;
-  --jw-perfect-ink: #6e4504;
+  --jw-node-locked-bg: #dde5e1;
+  --jw-node-locked-ring: #8fa099;
+  --jw-node-locked-shadow: #607069;
+
+  /* Floating Badges & Star Indicators */
+  --jw-pill-surface: rgba(255, 255, 255, 0.94);
+  --jw-pill-border: rgba(18, 56, 40, 0.16);
+  --jw-pill-ink: #133829;
+  --jw-pill-shadow: 0 6px 18px rgba(10, 34, 24, 0.22);
+
+  --jw-badge-bg: #0f5f46;
+  --jw-badge-current-bg: #9a4704;
+  --jw-badge-locked-bg: #4b5d56;
+  --jw-badge-ink: #ffffff;
+
+  --jw-star-fill: #f6b319;
+  --jw-star-stroke: #8f5600;
+  --jw-star-empty: #d0dbd5;
+  --jw-star-empty-stroke: #82948c;
+
+  /* Medallion Sizing (touch target >= 58px mobile, >= 68px tablet/desktop) */
+  --jw-node-size: clamp(60px, 16.5vw, 76px);
+  --jw-node-depth: 5px;
+  --jw-hud-top-space: calc(3.75rem + env(safe-area-inset-top, 0px));
+  --jw-nav-bottom-space: calc(4.25rem + env(safe-area-inset-bottom, 0px));
 }
 
-.jw-section-card[data-world-theme='north-forests'] {
-  --jw-sky: var(--jw-north-sky);
-  --jw-ground: var(--jw-north-ground);
-  --jw-border: var(--jw-north-border);
-  --jw-badge-bg: var(--jw-north-badge-bg);
-  --jw-badge-ink: var(--jw-north-badge-ink);
-  --jw-path: var(--jw-north-path);
-  --jw-path-edge: var(--jw-north-path-edge);
-  --jw-node-bg: var(--jw-north-node-bg);
-  --jw-node-border: var(--jw-north-node-border);
-  --jw-node-shadow: var(--jw-north-node-shadow);
+/* Full-bleed game map viewport on phone; rich centered column on tablet/desktop */
+.jw-map-viewport {
+  min-height: 100dvh;
+  background: linear-gradient(
+    180deg,
+    var(--jw-backdrop-top) 0%,
+    var(--jw-north-sky-seam) 28%,
+    var(--jw-backdrop-mid) 68%,
+    var(--jw-backdrop-deep) 100%
+  );
+  color: var(--jw-pill-ink);
 }
 
-.jw-section-card[data-world-theme='edu-city'] {
-  --jw-sky: var(--jw-city-sky);
-  --jw-ground: var(--jw-city-ground);
-  --jw-border: var(--jw-city-border);
-  --jw-badge-bg: var(--jw-city-badge-bg);
-  --jw-badge-ink: var(--jw-city-badge-ink);
-  --jw-path: var(--jw-city-path);
-  --jw-path-edge: var(--jw-city-path-edge);
-  --jw-node-bg: var(--jw-city-node-bg);
-  --jw-node-border: var(--jw-city-node-border);
-  --jw-node-shadow: var(--jw-city-node-shadow);
+.jw-adventure-column {
+  position: relative;
+  width: 100%;
+  max-width: 576px;
+  margin-inline: auto;
+  min-height: calc(100dvh - 56px);
+  background: linear-gradient(
+    180deg,
+    var(--jw-north-sky-seam) 0%,
+    var(--jw-north-sky-seam) 30%,
+    var(--jw-north-ground-seam) 82%,
+    var(--jw-backdrop-deep) 100%
+  );
 }
 
-.jw-section-card[data-world-theme='mosaic-castle'] {
-  --jw-sky: var(--jw-mosaic-sky);
-  --jw-ground: var(--jw-mosaic-ground);
-  --jw-border: var(--jw-mosaic-border);
-  --jw-badge-bg: var(--jw-mosaic-badge-bg);
-  --jw-badge-ink: var(--jw-mosaic-badge-ink);
-  --jw-path: var(--jw-mosaic-path);
-  --jw-path-edge: var(--jw-mosaic-path-edge);
-  --jw-node-bg: var(--jw-mosaic-node-bg);
-  --jw-node-border: var(--jw-mosaic-node-border);
-  --jw-node-shadow: var(--jw-mosaic-node-shadow);
+@media (min-width: 1024px) {
+  .jw-adventure-column {
+    min-height: 100dvh;
+    box-shadow: 0 18px 48px rgba(7, 26, 17, 0.45);
+  }
 }
 
-.jw-section-card[data-world-theme='petra-kingdom'] {
-  --jw-sky: var(--jw-petra-sky);
-  --jw-ground: var(--jw-petra-ground);
-  --jw-border: var(--jw-petra-border);
-  --jw-badge-bg: var(--jw-petra-badge-bg);
-  --jw-badge-ink: var(--jw-petra-badge-ink);
-  --jw-path: var(--jw-petra-path);
-  --jw-path-edge: var(--jw-petra-path-edge);
-  --jw-node-bg: var(--jw-petra-node-bg);
-  --jw-node-border: var(--jw-petra-node-border);
-  --jw-node-shadow: var(--jw-petra-node-shadow);
+.jw-segment-seam-bottom {
+  mask-image: linear-gradient(to bottom, #000000 0%, #000000 94%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000000 0%, #000000 94%, transparent 100%);
 }
 
-.jw-section-card[data-world-theme='wadi-rum'] {
-  --jw-sky: var(--jw-rum-sky);
-  --jw-ground: var(--jw-rum-ground);
-  --jw-border: var(--jw-rum-border);
-  --jw-badge-bg: var(--jw-rum-badge-bg);
-  --jw-badge-ink: var(--jw-rum-badge-ink);
-  --jw-path: var(--jw-rum-path);
-  --jw-path-edge: var(--jw-rum-path-edge);
-  --jw-node-bg: var(--jw-rum-node-bg);
-  --jw-node-border: var(--jw-rum-node-border);
-  --jw-node-shadow: var(--jw-rum-node-shadow);
+/* Medallion tactile elevation & pressed state */
+.jw-node-button {
+  width: var(--jw-node-size);
+  height: var(--jw-node-size);
+  border-radius: 9999px;
+  border: 3px solid var(--jw-node-rim-light);
+  transition:
+    transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.jw-section-card[data-world-theme='aqaba-beach'] {
-  --jw-sky: var(--jw-aqaba-sky);
-  --jw-ground: var(--jw-aqaba-ground);
-  --jw-border: var(--jw-aqaba-border);
-  --jw-badge-bg: var(--jw-aqaba-badge-bg);
-  --jw-badge-ink: var(--jw-aqaba-badge-ink);
-  --jw-path: var(--jw-aqaba-path);
-  --jw-path-edge: var(--jw-aqaba-path-edge);
-  --jw-node-bg: var(--jw-aqaba-node-bg);
-  --jw-node-border: var(--jw-aqaba-node-border);
-  --jw-node-shadow: var(--jw-aqaba-node-shadow);
+.jw-node-button:active {
+  transform: translateY(3px);
 }
 
-/* Single calm highlight ring ONLY for CurrentLessonNode */
+.jw-node-button[data-lesson-status='available'] {
+  background: var(--jw-node-available-bg);
+  box-shadow:
+    0 var(--jw-node-depth) 0 var(--jw-node-available-shadow),
+    0 10px 18px rgba(10, 38, 26, 0.28),
+    inset 0 0 0 3px var(--jw-node-available-ring);
+}
+
+.jw-node-button[data-lesson-status='current'] {
+  background: var(--jw-node-current-bg);
+  box-shadow:
+    0 var(--jw-node-depth) 0 var(--jw-node-current-shadow),
+    0 12px 24px rgba(132, 74, 0, 0.38),
+    inset 0 0 0 3.5px var(--jw-node-current-ring);
+}
+
+.jw-node-button[data-lesson-status='completed'] {
+  background: var(--jw-node-completed-bg);
+  box-shadow:
+    0 var(--jw-node-depth) 0 var(--jw-node-completed-shadow),
+    0 10px 18px rgba(10, 48, 30, 0.28),
+    inset 0 0 0 3px var(--jw-node-completed-ring);
+}
+
+.jw-node-button[data-lesson-status='perfect'] {
+  background: var(--jw-node-perfect-bg);
+  box-shadow:
+    0 var(--jw-node-depth) 0 var(--jw-node-perfect-shadow),
+    0 10px 20px rgba(122, 72, 0, 0.32),
+    inset 0 0 0 3.5px var(--jw-node-perfect-ring);
+}
+
+.jw-node-button[data-lesson-status='locked'] {
+  background: var(--jw-node-locked-bg);
+  box-shadow:
+    0 var(--jw-node-depth) 0 var(--jw-node-locked-shadow),
+    0 8px 14px rgba(16, 30, 24, 0.24),
+    inset 0 0 0 3px var(--jw-node-locked-ring);
+}
+
+.jw-node-button[data-lesson-status='available']:active,
+.jw-node-button[data-lesson-status='current']:active,
+.jw-node-button[data-lesson-status='completed']:active,
+.jw-node-button[data-lesson-status='perfect']:active,
+.jw-node-button[data-lesson-status='locked']:active {
+  box-shadow:
+    0 2px 0 var(--jw-node-available-shadow),
+    0 4px 10px rgba(10, 38, 26, 0.22),
+    inset 0 0 0 3px var(--jw-node-available-ring);
+}
+
+/* Single calm beacon ring for the current active lesson */
 @keyframes jw-current-beacon {
   0%,
   100% {
-    opacity: 0.92;
+    opacity: 0.95;
     transform: scale(1);
   }
   50% {
-    opacity: 0.45;
-    transform: scale(1.07);
+    opacity: 0.42;
+    transform: scale(1.1);
   }
 }
 
 .jw-current-halo {
+  background: radial-gradient(circle, var(--jw-node-current-outer) 40%, transparent 72%);
   animation: jw-current-beacon 2.4s ease-in-out infinite;
+}
+
+.jw-floating-pill {
+  background: var(--jw-pill-surface);
+  border: 1.5px solid var(--jw-pill-border);
+  color: var(--jw-pill-ink);
+  box-shadow: var(--jw-pill-shadow);
+  backdrop-filter: blur(8px);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .jw-current-halo {
     animation: none !important;
+  }
+  .jw-node-button {
+    transition: none;
   }
 }

@@ -89,22 +89,8 @@ export function App() {
                   </AppShell>
                 }
               />
-              <Route
-                path="/grade/1/u0"
-                element={
-                  <AppShell>
-                    <JourneyWorldPage />
-                  </AppShell>
-                }
-              />
-              <Route
-                path="/journey/grade1"
-                element={
-                  <AppShell>
-                    <JourneyWorldPage />
-                  </AppShell>
-                }
-              />
+              <Route path="/grade/1/u0" element={<JourneyWorldPage />} />
+              <Route path="/journey/grade1" element={<JourneyWorldPage />} />
               <Route
                 path="/grade/:gradeId/:unitId"
                 element={

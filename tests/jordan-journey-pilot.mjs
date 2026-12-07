@@ -16,6 +16,9 @@ const MIME = {
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
 };
@@ -95,7 +98,7 @@ async function run() {
     });
     page.on('pageerror', (e) => pageErrors.push(String(e)));
 
-    // 1. Multi-viewport layout, RTL, touch targets >= 44px, and 6 Jordanian regions check
+    // 1. Multi-viewport layout, RTL, full-bleed WebP aspect integrity, touch targets, zero overlap
     for (const vp of [
       { name: '320x568', width: 320, height: 568 },
       { name: '390x844', width: 390, height: 844 },
@@ -104,7 +107,8 @@ async function run() {
     ]) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto(`${srv.url}/#/grade/1/u0`, { waitUntil: 'networkidle' });
-      await page.waitForSelector('h1:has-text("رحلة الصف الأول في عالم المغامرات الأردني")');
+      await page.waitForSelector('[data-world-segment="north-forests"]');
+      await page.waitForSelector('[data-lesson-node="g1_u0_l1"]');
 
       const audit = await page.evaluate(() => {
         const doc = document.documentElement;
@@ -123,15 +127,46 @@ async function run() {
             });
           }
         });
+
+        const img = document.querySelector('[data-world-segment="north-forests"] img');
+        const imgRect = img ? img.getBoundingClientRect() : null;
+        const natRatio = img && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 0;
+        const renRatio = imgRect && imgRect.height ? imgRect.width / imgRect.height : 0;
+
+        const nodeRects = Array.from(document.querySelectorAll('[data-lesson-node]')).map((el) => {
+          const r = el.getBoundingClientRect();
+          return {
+            id: el.getAttribute('data-lesson-node'),
+            left: r.left,
+            top: r.top,
+            right: r.right,
+            bottom: r.bottom,
+          };
+        });
+
+        const overlaps = [];
+        for (let i = 0; i < nodeRects.length; i += 1) {
+          for (let j = i + 1; j < nodeRects.length; j += 1) {
+            const a = nodeRects[i];
+            const b = nodeRects[j];
+            const gapX = Math.max(a.left - b.right, b.left - a.right);
+            const gapY = Math.max(a.top - b.bottom, b.top - a.bottom);
+            if (gapX < 10 && gapY < 10) {
+              overlaps.push(`${a.id}<->${b.id}`);
+            }
+          }
+        }
+
         return {
           dir: doc.getAttribute('dir'),
           lang: doc.getAttribute('lang'),
           scrollWidth: doc.scrollWidth,
           clientWidth: doc.clientWidth,
           selects: document.querySelectorAll('select').length,
-          worlds: Array.from(document.querySelectorAll('[data-world-id]')).map((el) =>
-            el.getAttribute('data-world-id'),
-          ),
+          nodeCount: nodeRects.length,
+          imgLoaded: Boolean(img && img.complete && img.naturalWidth > 0),
+          aspectDiff: Math.abs(natRatio - renRatio),
+          overlaps,
           smallButtons,
         };
       });
@@ -139,18 +174,14 @@ async function run() {
       assert.equal(audit.dir, 'rtl');
       assert.equal(audit.lang, 'ar');
       assert.equal(audit.selects, 0);
+      assert.equal(audit.nodeCount, 5, 'Pilot shows strictly the 5 real Grade 1 lessons');
+      assert.equal(audit.imgLoaded, true, `North Forests WebP failed to load at ${vp.name}`);
+      assert.ok(audit.aspectDiff < 0.02, `Image aspect ratio distorted at ${vp.name}: diff=${audit.aspectDiff}`);
+      assert.deepEqual(audit.overlaps, [], `Node overlaps at ${vp.name}`);
       assert.ok(
         audit.scrollWidth <= audit.clientWidth,
         `Horizontal overflow at ${vp.name}: ${audit.scrollWidth} > ${audit.clientWidth}`,
       );
-      assert.deepEqual(audit.worlds, [
-        'north-forests',
-        'edu-city',
-        'mosaic-castle',
-        'petra-kingdom',
-        'wadi-rum',
-        'aqaba-beach',
-      ]);
       assert.equal(
         audit.smallButtons.length,
         0,
@@ -158,7 +189,7 @@ async function run() {
       );
     }
 
-    // 2. Verify all 5 visual statuses (perfect, completed, current, available, locked) + axe + screenshots
+    // 2. Verify live store states (perfect, completed, current, available) + screenshots + axe
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => {
       const state = JSON.parse(localStorage.getItem('rihlat_almalayeen_state_v1') || '{}');
@@ -177,7 +208,7 @@ async function run() {
         slideRecords: { s1: { status: 'completed_assisted', assisted: true } },
       };
       state.grade1.u0Lesson3 = {
-        completedSlides: ['s1', 's2', 's3', 's4'],
+        completedSlides: ['s1', 's2', 's3', 's4', 's5'],
         totalSlides: 11,
         started: true,
       };
@@ -189,29 +220,31 @@ async function run() {
     await page.waitForSelector('[data-lesson-node="g1_u0_l2"][data-lesson-status="completed"]');
     await page.waitForSelector('[data-lesson-node="g1_u0_l3"][data-lesson-status="current"]');
     await page.waitForSelector('[data-lesson-node="g1_u0_l4"][data-lesson-status="available"]');
-    await page.waitForSelector('[data-lesson-node="g1_u0_l6"][data-lesson-status="locked"]');
+    await page.waitForSelector('[data-lesson-node="g1_u0_l5"][data-lesson-status="available"]');
 
-    const axeMobile = await runAxe(page, 'journey-390x844');
-    await maybeShot(page, 'journey-mobile-top-390x844.png');
-    await maybeShot(page, 'journey-mobile-full-390x844.png', true);
+    const axeMobile = await runAxe(page, 'adventure-map-390x844');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(150);
+    await maybeShot(page, 'map-mobile-top-390x844.png');
+    await maybeShot(page, 'map-mobile-full-390x844.png', true);
 
-    // 3. Test locked node click -> shows CurriculumInfoModal unlock explanation
-    await page.click('[data-lesson-node="g1_u0_l6"]');
-    await page.waitForSelector('div[role="dialog"]:has-text("الدرس 6: العددان: 9، 10")');
-    await page.click('div[role="dialog"] button:has-text("حسنًا، فهمت")');
-    await page.waitForTimeout(250);
-
-    // 4. Test open lesson click -> launches Lesson 5 directly
+    // 3. Click node 5 -> opens LessonDetailsSheet with lesson title, progress bar, CTA -> launches Lesson 5
     await page.click('[data-lesson-node="g1_u0_l5"]');
+    await page.waitForSelector('div[role="dialog"]:has-text("الدرس 5: الأعداد: 6، 7، 8")');
+    await page.waitForTimeout(200);
+    await maybeShot(page, 'map-mobile-sheet-390x844.png');
+    await page.click('div[role="dialog"] button:has-text("ابدأ الدرس")');
     await page.waitForURL(/#\/g1\/u0-lesson5$/);
     await page.waitForSelector('#g1-numbers678-view[data-g1-ready="true"]');
 
-    // 5. Desktop full capture + axe check
+    // 4. Desktop capture + axe check on /#/journey/grade1
     await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto(`${srv.url}/#/journey/grade1`, { waitUntil: 'networkidle' });
-    await page.waitForSelector('[data-world-id="north-forests"]');
-    const axeDesktop = await runAxe(page, 'journey-1366x768');
-    await maybeShot(page, 'journey-desktop-1366x768.png');
+    await page.waitForSelector('[data-world-segment="north-forests"]');
+    const axeDesktop = await runAxe(page, 'adventure-map-1366x768');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(150);
+    await maybeShot(page, 'map-desktop-1366x768.png');
 
     assert.equal(consoleErrors.length, 0, `Console errors: ${consoleErrors.join('; ')}`);
     assert.equal(pageErrors.length, 0, `Page errors: ${pageErrors.join('; ')}`);
@@ -219,7 +252,7 @@ async function run() {
 
     console.log(
       'JORDAN_JOURNEY_PILOT_OK:',
-      JSON.stringify({ axeMobile, axeDesktop, worldsVerified: 6, statusesVerified: 5 }),
+      JSON.stringify({ axeMobile, axeDesktop, lessonsVerified: 5, terrainLoaded: true }),
     );
   } finally {
     await browser.close();
@@ -228,6 +261,6 @@ async function run() {
 }
 
 run().catch((err) => {
-  console.error(err);
+  console.error('JORDAN_JOURNEY_PILOT_FAIL:', err);
   process.exit(1);
 });
