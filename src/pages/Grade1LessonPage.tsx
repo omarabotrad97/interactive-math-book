@@ -29,12 +29,8 @@ import { useBookStore } from '../stores/useBookStore';
 import { useTutorStore } from '../stores/useTutorStore';
 
 /**
- * Static map of slide IDs owned by native React components (`LessonLayout`).
- * Renderer selection depends solely on canonical slide ID — never on
- * completion state, answer phase, retry state, or navigation history.
+ * All 16 Lesson 1 slides are rendered exclusively via React components (`LessonLayout`).
  */
-const REACT_SLIDE_RENDERED_IDS = new Set<string>(U0_LESSON1_SLIDE_IDS);
-
 function renderLesson1ReactSlide(
   slideId: U0Lesson1SlideId,
   onExit: () => void,
@@ -105,7 +101,6 @@ export function Grade1LessonPage() {
   const navigate = useNavigate();
 
   const slug = resolveGrade1Slug(lessonKey);
-  const config = GRADE1_HOST_CONFIGS[slug];
   const [isLoading, setIsLoading] = useState(true);
   const setGrade1LastActive = useBookStore((s) => s.setGrade1LastActive);
   const setSlideContext = useTutorStore((s) => s.setSlideContext);
@@ -130,10 +125,6 @@ export function Grade1LessonPage() {
 
   const activeSlideId =
     slug === 'u0-lesson1' ? U0_LESSON1_SLIDE_IDS[resolvedL1Index] : undefined;
-
-  const useReactSlide = Boolean(
-    activeSlideId && REACT_SLIDE_RENDERED_IDS.has(activeSlideId),
-  );
 
   // Normalize `/g1/u0-lesson1` (or `?fresh=1` / out-of-range `?slide=`) to explicit `?slide=<index>`
   // so browser Back/Forward and page reloads stay deterministically bound to the visited slide ID.
@@ -168,13 +159,11 @@ export function Grade1LessonPage() {
   );
 
   useEffect(() => {
-    if (useReactSlide) {
-      return;
-    }
-    if (slug === 'u0-lesson1' && parsedSlide === undefined) {
+    if (slug === 'u0-lesson1') {
       return;
     }
 
+    const config = GRADE1_HOST_CONFIGS[slug];
     let disposed = false;
     let activeController: Grade1LessonController | null = null;
     const params = new URLSearchParams(location.search);
@@ -218,12 +207,6 @@ export function Grade1LessonPage() {
         if (stepNum !== undefined) openOpts.stepIndex = stepNum;
         if (freshFlag) openOpts.fresh = true;
         if (skipWarmup) openOpts.skipWarmup = true;
-        if (slug === 'u0-lesson1') {
-          openOpts.externalSlideIds = Array.from(REACT_SLIDE_RENDERED_IDS);
-          openOpts.onExternalSlide = (targetIdx) => {
-            navigate(`/g1/u0-lesson1?slide=${targetIdx}`);
-          };
-        }
 
         controller.open?.(openOpts);
         const hostEl = document.getElementById(config.hostId);
@@ -246,17 +229,14 @@ export function Grade1LessonPage() {
       setSlideContext(null);
     };
   }, [
-    useReactSlide,
     slug,
-    parsedSlide,
-    config,
     location.search,
     navigate,
     setGrade1LastActive,
     setSlideContext,
   ]);
 
-  if (useReactSlide && activeSlideId) {
+  if (slug === 'u0-lesson1' && activeSlideId) {
     return renderLesson1ReactSlide(
       activeSlideId,
       handleExitFromReactSlide,
@@ -264,9 +244,12 @@ export function Grade1LessonPage() {
     );
   }
 
+  const shellSlug = slug === 'u0-lesson1' ? 'u0-lesson2' : slug;
+  const config = GRADE1_HOST_CONFIGS[shellSlug];
+
   return (
     <Grade1LessonShell
-      key={`${slug}:${slug === 'u0-lesson1' ? resolvedL1Index : location.search}`}
+      key={`${shellSlug}:${location.search}`}
       config={config}
       isLoading={isLoading}
       onExitBeforeReady={handleExitToMap}

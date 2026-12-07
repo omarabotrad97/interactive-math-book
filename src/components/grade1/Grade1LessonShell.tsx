@@ -23,9 +23,11 @@ export type Grade1RouteSlug =
   | 'u0-lesson5'
   | 'cars-preview';
 
+export type Grade1ShellSlug = Exclude<Grade1RouteSlug, 'u0-lesson1'>;
+
 export interface Grade1HostConfig {
-  slug: Grade1RouteSlug;
-  storeKey?: 'u0Lesson1' | 'u0Lesson2' | 'u0Lesson3' | 'u0Lesson4' | 'u0Lesson5';
+  slug: Grade1ShellSlug;
+  storeKey?: 'u0Lesson2' | 'u0Lesson3' | 'u0Lesson4' | 'u0Lesson5';
   viewMode: string;
   hostId: string;
   appId: string;
@@ -39,7 +41,7 @@ export interface Grade1HostConfig {
   prevAriaLabel: string;
   nextAriaLabel: string;
   defaultTotalSlides: number;
-  actionMode: 'legacyRow' | 'primary' | 'carsPreview';
+  actionMode: 'primary' | 'carsPreview';
   promptBarClass: string;
   promptClass: string;
   stageClass: string;
@@ -50,33 +52,7 @@ export interface Grade1HostConfig {
   hasStepDots?: boolean;
 }
 
-export const GRADE1_HOST_CONFIGS: Record<Grade1RouteSlug, Grade1HostConfig> = {
-  'u0-lesson1': {
-    slug: 'u0-lesson1',
-    storeKey: 'u0Lesson1',
-    viewMode: 'g1_lesson',
-    hostId: 'g1-position-view',
-    appId: 'g1-app',
-    prefix: 'g1',
-    hostClassName: 'g1-lesson-host',
-    appClassName: 'g1-app',
-    ariaLabel: 'الدرس الأول للصف الأول الأساسي: الموقع والاتجاه',
-    progressLabel: 'تقدّم درس الموقع والاتجاه',
-    slideUnitWord: 'رقم الشريحة',
-    navAriaLabel: 'التنقل بين شرائح الدرس',
-    prevAriaLabel: 'الشريحة السابقة',
-    nextAriaLabel: 'الشريحة التالية',
-    defaultTotalSlides: 16,
-    actionMode: 'legacyRow',
-    promptBarClass: 'g1-prompt-wrap',
-    promptClass: 'g1-prompt',
-    stageClass: 'g1-scene-stage',
-    footerClass: 'g1-footer-dock',
-    feedbackClass: 'g1-feedback',
-    feedbackTextClass: 'g1-feedback-text',
-    hideSingleSlideNav: true,
-    hasStepDots: false,
-  },
+export const GRADE1_HOST_CONFIGS: Record<Grade1ShellSlug, Grade1HostConfig> = {
   'u0-lesson2': {
     slug: 'u0-lesson2',
     storeKey: 'u0Lesson2',
@@ -212,8 +188,7 @@ export interface Grade1LessonShellProps {
   onExitBeforeReady?: () => void;
 }
 
-const LESSON_NUM_BY_SLUG: Record<Grade1RouteSlug, number> = {
-  'u0-lesson1': 1,
+const LESSON_NUM_BY_SLUG: Record<Grade1ShellSlug, number> = {
   'u0-lesson2': 2,
   'u0-lesson3': 3,
   'u0-lesson4': 4,
@@ -231,7 +206,7 @@ export function Grade1LessonShell({
   onExitBeforeReady,
 }: Grade1LessonShellProps) {
   const p = config.prefix;
-  const stageId = config.actionMode === 'legacyRow' ? 'g1-scene-stage' : `${p}-stage`;
+  const stageId = `${p}-stage`;
 
   const totalPoints = useBookStore((s) => s.totalPoints);
   const openTutor = useTutorStore((s) => s.openTutor);
@@ -255,11 +230,7 @@ export function Grade1LessonShell({
     if (promptRef.current && !promptRef.current.textContent && isLoading) {
       promptRef.current.textContent = 'جارٍ تحميل الدرس التفاعلي...';
     }
-    if (
-      primaryBtnRef.current &&
-      config.actionMode !== 'legacyRow' &&
-      !primaryBtnRef.current.textContent
-    ) {
+    if (primaryBtnRef.current && !primaryBtnRef.current.textContent) {
       primaryBtnRef.current.textContent = 'تحقّق';
     }
     if (muteIconRef.current && muteIconRef.current.childNodes.length === 0) {
@@ -430,11 +401,7 @@ export function Grade1LessonShell({
       }
       footer={
         <footer
-          aria-label={
-            config.actionMode === 'legacyRow'
-              ? 'التغذية الراجعة وإعادة المحاولة'
-              : 'التغذية الراجعة والإجراء الرئيسي'
-          }
+          aria-label="التغذية الراجعة والإجراء الرئيسي"
           className="shrink-0 border-t border-[var(--border-muted)] bg-[var(--surface-card)]/95 backdrop-blur-sm pb-[max(8px,var(--safe-bottom))] pt-2 px-3 sm:px-6 sm:pt-2.5"
         >
           <div className="mx-auto flex w-full max-w-4xl lg:max-w-5xl flex-col gap-2">
@@ -450,81 +417,59 @@ export function Grade1LessonShell({
               <p className={cn(config.feedbackTextClass, 'g1r-feedback-text')} id={`${p}-feedback-text`} />
             </div>
 
-            {config.actionMode === 'legacyRow' ? (
-              <div className="g1-action-row" id="g1-action-row" hidden>
-                <button
-                  type="button"
-                  className="g1-btn g1-btn-primary"
-                  id="g1-next-action-btn"
-                  data-audio-role="nav"
-                  hidden
-                >
-                  <span>التالي</span>
-                </button>
-                <button
-                  type="button"
-                  className="g1-btn g1-btn-primary"
-                  id="g1-retry-btn"
-                  data-audio-role="action"
-                >
-                  <span id="g1-retry-label">أُعيد المحاولة</span>
-                </button>
-              </div>
-            ) : (
-              <div className="flex w-full items-center justify-between gap-2 sm:gap-3">
-                <button
-                  ref={primaryBtnRef}
-                  type="button"
-                  className="g1n-primary-cta g1r-primary-btn"
-                  id={`${p}-primary-btn`}
-                  data-audio-role="action"
-                  data-mode="check"
-                  disabled={config.actionMode === 'primary'}
-                />
+            <div className="flex w-full items-center justify-between gap-2 sm:gap-3">
+              <button
+                ref={primaryBtnRef}
+                type="button"
+                className="g1n-primary-cta g1r-primary-btn"
+                id={`${p}-primary-btn`}
+                data-audio-role="action"
+                data-mode="check"
+                disabled={config.actionMode === 'primary'}
+              />
 
-                {config.actionMode === 'carsPreview' ? (
+              {config.actionMode === 'carsPreview' ? (
+                <button
+                  type="button"
+                  id="g1p-reset-btn"
+                  data-audio-role="action"
+                  aria-label="إعادة النشاط"
+                  title="إعادة النشاط"
+                  className="inline-flex min-h-[var(--touch-min)] min-w-[44px] items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border-2 border-[var(--border-neutral)] bg-[var(--surface-card)] px-3 py-2 font-bold text-[var(--ink-dark)] shadow-[0_var(--btn-tactile-lip-sm)_0_0_var(--surface-lip)] transition-all hover:bg-[var(--surface-muted)] active:translate-y-[2px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] cursor-pointer select-none"
+                >
+                  <RotateCcw className="h-[18px] w-[18px]" aria-hidden="true" />
+                  <span className="text-[length:var(--text-xs)] font-bold">إعادة</span>
+                </button>
+              ) : (
+                <nav
+                  className="flex shrink-0 items-center gap-1.5"
+                  id={`${p}-slide-nav`}
+                  aria-label={config.navAriaLabel}
+                  hidden={config.hideSingleSlideNav}
+                >
                   <button
                     type="button"
-                    id="g1p-reset-btn"
-                    data-audio-role="action"
-                    aria-label="إعادة النشاط"
-                    title="إعادة النشاط"
-                    className="inline-flex min-h-[var(--touch-min)] min-w-[44px] items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border-2 border-[var(--border-neutral)] bg-[var(--surface-card)] px-3 py-2 font-bold text-[var(--ink-dark)] shadow-[0_var(--btn-tactile-lip-sm)_0_0_var(--surface-lip)] transition-all hover:bg-[var(--surface-muted)] active:translate-y-[2px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] cursor-pointer select-none"
+                    id={`${p}-prev-slide`}
+                    data-audio-role="nav"
+                    aria-label={config.prevAriaLabel}
+                    title={config.prevAriaLabel}
+                    className="g1r-step-nav-btn inline-flex min-h-[var(--touch-min)] min-w-[44px] items-center justify-center rounded-[var(--radius-sm)] border-2 border-[var(--border-neutral)] bg-[var(--surface-card)] px-2.5 py-2 font-bold text-[var(--ink-dark)] shadow-[0_var(--btn-tactile-lip-sm)_0_0_var(--surface-lip)] transition-all hover:bg-[var(--surface-muted)] active:translate-y-[2px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] cursor-pointer select-none"
                   >
-                    <RotateCcw className="h-[18px] w-[18px]" aria-hidden="true" />
-                    <span className="text-[length:var(--text-xs)] font-bold">إعادة</span>
+                    <ArrowRight className="h-[18px] w-[18px]" aria-hidden="true" />
                   </button>
-                ) : (
-                  <nav
-                    className="flex shrink-0 items-center gap-1.5"
-                    id={`${p}-slide-nav`}
-                    aria-label={config.navAriaLabel}
-                    hidden={config.hideSingleSlideNav}
+                  <button
+                    type="button"
+                    id={`${p}-next-slide`}
+                    data-audio-role="nav"
+                    aria-label={config.nextAriaLabel}
+                    title={config.nextAriaLabel}
+                    className="g1r-step-nav-btn inline-flex min-h-[var(--touch-min)] min-w-[44px] items-center justify-center rounded-[var(--radius-sm)] border-2 border-[var(--border-neutral)] bg-[var(--surface-card)] px-2.5 py-2 font-bold text-[var(--ink-dark)] shadow-[0_var(--btn-tactile-lip-sm)_0_0_var(--surface-lip)] transition-all hover:bg-[var(--surface-muted)] active:translate-y-[2px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] cursor-pointer select-none"
                   >
-                    <button
-                      type="button"
-                      id={`${p}-prev-slide`}
-                      data-audio-role="nav"
-                      aria-label={config.prevAriaLabel}
-                      title={config.prevAriaLabel}
-                      className="g1r-step-nav-btn inline-flex min-h-[var(--touch-min)] min-w-[44px] items-center justify-center rounded-[var(--radius-sm)] border-2 border-[var(--border-neutral)] bg-[var(--surface-card)] px-2.5 py-2 font-bold text-[var(--ink-dark)] shadow-[0_var(--btn-tactile-lip-sm)_0_0_var(--surface-lip)] transition-all hover:bg-[var(--surface-muted)] active:translate-y-[2px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] cursor-pointer select-none"
-                    >
-                      <ArrowRight className="h-[18px] w-[18px]" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      id={`${p}-next-slide`}
-                      data-audio-role="nav"
-                      aria-label={config.nextAriaLabel}
-                      title={config.nextAriaLabel}
-                      className="g1r-step-nav-btn inline-flex min-h-[var(--touch-min)] min-w-[44px] items-center justify-center rounded-[var(--radius-sm)] border-2 border-[var(--border-neutral)] bg-[var(--surface-card)] px-2.5 py-2 font-bold text-[var(--ink-dark)] shadow-[0_var(--btn-tactile-lip-sm)_0_0_var(--surface-lip)] transition-all hover:bg-[var(--surface-muted)] active:translate-y-[2px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] cursor-pointer select-none"
-                    >
-                      <ArrowLeft className="h-[18px] w-[18px]" aria-hidden="true" />
-                    </button>
-                  </nav>
-                )}
-              </div>
-            )}
+                    <ArrowLeft className="h-[18px] w-[18px]" aria-hidden="true" />
+                  </button>
+                </nav>
+              )}
+            </div>
           </div>
         </footer>
       }

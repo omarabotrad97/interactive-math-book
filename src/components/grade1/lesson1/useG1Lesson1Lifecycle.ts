@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { GRADE1_HOST_CONFIGS } from '../Grade1LessonShell';
 import {
   activateGrade1HostDom,
-  loadGrade1LessonBundle,
+  loadGrade1Lesson1Art,
   syncGrade1MuteFromAudioModule,
   syncGrade1RuntimeFromStore,
 } from '../../../grade1/grade1RuntimeAdapter';
@@ -67,6 +66,14 @@ export interface UseG1Lesson1LifecycleOptions {
   onExit: () => void;
 }
 
+const L1_HOST_META = {
+  viewMode: 'g1_lesson',
+  hostId: 'g1-position-view',
+  storeKey: 'u0Lesson1' as const,
+  ariaLabel: 'الدرس الأول للصف الأول الأساسي: الموقع والاتجاه',
+  progressLabel: 'تقدّم درس الموقع والاتجاه',
+};
+
 /**
  * Shared React hook governing lifecycle, assets loading, progress persistence,
  * mute/TTS audio triggers, AI Tutor context, Escape exit, and timer cleanup
@@ -78,7 +85,6 @@ export function useG1Lesson1Lifecycle({
   promptOverride,
   onExit,
 }: UseG1Lesson1LifecycleOptions) {
-  const config = GRADE1_HOST_CONFIGS['u0-lesson1'];
   const meta = U0_LESSON1_SLIDE_META[slideId];
 
   const book = useBookStore((s) => s.book);
@@ -243,7 +249,7 @@ export function useG1Lesson1Lifecycle({
       };
     });
 
-    activateGrade1HostDom(config);
+    activateGrade1HostDom(L1_HOST_META);
     setGrade1LastActive('u0Lesson1');
 
     const activePrompt = promptOverride || meta.promptPlain;
@@ -257,7 +263,7 @@ export function useG1Lesson1Lifecycle({
       questionPrompt: activePrompt,
     });
 
-    loadGrade1LessonBundle('u0-lesson1')
+    loadGrade1Lesson1Art()
       .then(() => {
         if (!cancelled) {
           setAssetsReady(true);
@@ -288,7 +294,6 @@ export function useG1Lesson1Lifecycle({
     };
   }, [
     clearAllTimers,
-    config,
     meta.promptPlain,
     meta.title,
     onExit,
@@ -305,7 +310,7 @@ export function useG1Lesson1Lifecycle({
   };
 
   return {
-    config,
+    config: L1_HOST_META,
     meta,
     assetsReady,
     totalPoints,

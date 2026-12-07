@@ -1,4 +1,4 @@
-import type { Grade1HostConfig, Grade1RouteSlug } from '../components/grade1/Grade1LessonShell';
+import type { Grade1RouteSlug } from '../components/grade1/Grade1LessonShell';
 import { G1_MUTE_KEY, type BookState } from '../stores/persistence';
 import { useBookStore } from '../stores/useBookStore';
 import { normalizeArabicSpeech } from '../utils/arabicMath';
@@ -209,35 +209,37 @@ export async function loadGrade1Core(): Promise<void> {
   await coreLoadedPromise;
 }
 
+let lesson1ArtPromise: Promise<void> | null = null;
+
+/**
+ * Loads ONLY shared Grade 1 core + Lesson 1 vector illustration registry (`window.G1Art`)
+ * and stylesheet for native React Lesson 1 slides, excluding all legacy DOM slide scripts.
+ */
+export async function loadGrade1Lesson1Art(): Promise<void> {
+  await loadGrade1Core();
+  if (!lesson1ArtPromise) {
+    lesson1ArtPromise = (async () => {
+      await import('../../styles/g1-position.css');
+      await import('../../js/grade1/u0-lesson1/art-characters.js');
+    })();
+  }
+  await lesson1ArtPromise;
+}
+
 /**
  * Dynamically lazy-loads ONLY the CSS and slide modules for the requested Grade 1 lesson.
  */
 export async function loadGrade1LessonBundle(slug: Grade1RouteSlug): Promise<Grade1LessonController | null> {
+  if (slug === 'u0-lesson1') {
+    await loadGrade1Lesson1Art();
+    return null;
+  }
+
   await loadGrade1Core();
 
   if (!loadedBundles.has(slug)) {
     const p = (async () => {
-      if (slug === 'u0-lesson1') {
-        await import('../../styles/g1-position.css');
-        await import('../../js/grade1/u0-lesson1/art-characters.js');
-        await import('../../js/grade1/u0-lesson1/slide-01-above.js');
-        await import('../../js/grade1/u0-lesson1/slide-02-under.js');
-        await import('../../js/grade1/u0-lesson1/slide-03-infront.js');
-        await import('../../js/grade1/u0-lesson1/slide-04-behind.js');
-        await import('../../js/grade1/u0-lesson1/slide-05-right.js');
-        await import('../../js/grade1/u0-lesson1/slide-06-left.js');
-        await import('../../js/grade1/u0-lesson1/slide-07-cat-front.js');
-        await import('../../js/grade1/u0-lesson1/slide-08-rooster-behind.js');
-        await import('../../js/grade1/u0-lesson1/slide-09-rabbit-above.js');
-        await import('../../js/grade1/u0-lesson1/slide-10-chick-under.js');
-        await import('../../js/grade1/u0-lesson1/slide-11-path-part1.js');
-        await import('../../js/grade1/u0-lesson1/slide-12-path-part2.js');
-        await import('../../js/grade1/u0-lesson1/slide-13-path-part3.js');
-        await import('../../js/grade1/u0-lesson1/slide-14-path-full.js');
-        await import('../../js/grade1/u0-lesson1/slide-15-talk-summary.js');
-        await import('../../js/grade1/u0-lesson1/slide-16-home-activity.js');
-        await import('../../js/grade1/u0-lesson1/lesson-engine.js');
-      } else if (slug === 'u0-lesson2') {
+      if (slug === 'u0-lesson2') {
         await import('../../styles/g1-position.css');
         await import('../../styles/g1-numbers123.css');
         await import('../../js/grade1/u0-lesson2/art-assets.js');
@@ -284,7 +286,6 @@ export async function loadGrade1LessonBundle(slug: Grade1RouteSlug): Promise<Gra
   await loadedBundles.get(slug);
 
   const win = window as Grade1Window;
-  if (slug === 'u0-lesson1') return win.G1PositionLesson ?? null;
   if (slug === 'u0-lesson2') return win.G1Numbers123Lesson ?? null;
   if (slug === 'u0-lesson3') return win.G1Numbers45Lesson ?? null;
   if (slug === 'u0-lesson4') return win.G1ZeroLesson ?? null;
@@ -301,7 +302,11 @@ export function resolveGrade1Slug(rawKey?: string): Grade1RouteSlug {
   return 'u0-lesson1';
 }
 
-export function activateGrade1HostDom(config: Grade1HostConfig) {
+export function activateGrade1HostDom(config: {
+  viewMode: string;
+  hostId: string;
+  storeKey?: 'u0Lesson1' | 'u0Lesson2' | 'u0Lesson3' | 'u0Lesson4' | 'u0Lesson5';
+}) {
   const win = window as Grade1Window;
   ensureGlobalRuntimeSynced();
   if (win.state) {
