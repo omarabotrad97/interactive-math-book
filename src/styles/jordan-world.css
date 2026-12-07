@@ -1,0 +1,203 @@
+/* ==========================================================================
+   Jordanian Adventure World — Centralized Design Tokens & Layout Styles
+   Mobile-first RTL, zero emoji, zero one-sided accent borders, WCAG AA inks.
+   ========================================================================== */
+
+:root {
+  /* World 1: غابات الشمال (عجلون وجرش) */
+  --jw-north-sky: #ebf8ef;
+  --jw-north-ground: #e0f3e6;
+  --jw-north-border: #76ba94;
+  --jw-north-badge-bg: #115e46;
+  --jw-north-badge-ink: #ffffff;
+  --jw-north-path: #68ae84;
+  --jw-north-path-edge: #2f734e;
+  --jw-north-node-bg: #115e46;
+  --jw-north-node-border: #0c4835;
+  --jw-north-node-shadow: #073325;
+
+  /* World 2: المدينة التعليمية (عمّان والتراث) */
+  --jw-city-sky: #fdf5e4;
+  --jw-city-ground: #f8ecd4;
+  --jw-city-border: #d5ab62;
+  --jw-city-badge-bg: #7a4b09;
+  --jw-city-badge-ink: #ffffff;
+  --jw-city-path: #cf9642;
+  --jw-city-path-edge: #8a5b14;
+  --jw-city-node-bg: #7a4b09;
+  --jw-city-node-border: #593606;
+  --jw-city-node-shadow: #3d2403;
+
+  /* World 3: أرض الفسيفساء والقلعة (مادبا والكرك) */
+  --jw-mosaic-sky: #edf5fc;
+  --jw-mosaic-ground: #e2eef9;
+  --jw-mosaic-border: #7aaad7;
+  --jw-mosaic-badge-bg: #124b7d;
+  --jw-mosaic-badge-ink: #ffffff;
+  --jw-mosaic-path: #5a95cb;
+  --jw-mosaic-path-edge: #255b8f;
+  --jw-mosaic-node-bg: #124b7d;
+  --jw-mosaic-node-border: #0b365c;
+  --jw-mosaic-node-shadow: #072642;
+
+  /* World 4: مملكة البتراء (المدينة الوردية) */
+  --jw-petra-sky: #fdefed;
+  --jw-petra-ground: #fae3df;
+  --jw-petra-border: #d88f84;
+  --jw-petra-badge-bg: #8e2b21;
+  --jw-petra-badge-ink: #ffffff;
+  --jw-petra-path: #cc6d60;
+  --jw-petra-path-edge: #8c382d;
+  --jw-petra-node-bg: #8e2b21;
+  --jw-petra-node-border: #681d15;
+  --jw-petra-node-shadow: #47120c;
+
+  /* World 5: صحراء وادي رم (وادي القمر) */
+  --jw-rum-sky: #fcf1e6;
+  --jw-rum-ground: #f7e6d4;
+  --jw-rum-border: #d79661;
+  --jw-rum-badge-bg: #833c11;
+  --jw-rum-badge-ink: #ffffff;
+  --jw-rum-path: #cf7a44;
+  --jw-rum-path-edge: #8f4719;
+  --jw-rum-node-bg: #833c11;
+  --jw-rum-node-border: #5e2a0b;
+  --jw-rum-node-shadow: #421c06;
+
+  /* World 6: شاطئ العقبة (البحر الأحمر والاحتفال) */
+  --jw-aqaba-sky: #e8f7f9;
+  --jw-aqaba-ground: #dbf1f5;
+  --jw-aqaba-border: #5bb0c0;
+  --jw-aqaba-badge-bg: #0b5868;
+  --jw-aqaba-badge-ink: #ffffff;
+  --jw-aqaba-path: #349aae;
+  --jw-aqaba-path-edge: #0f6475;
+  --jw-aqaba-node-bg: #0b5868;
+  --jw-aqaba-node-border: #073f4a;
+  --jw-aqaba-node-shadow: #042a32;
+
+  /* Storybook Illustration Shared Tokens */
+  --jw-stone-light: #f8f1e2;
+  --jw-stone-mid: #e6d6b8;
+  --jw-stone-deep: #bfa67e;
+  --jw-stone-outline: #7e6746;
+  --jw-pine-hi: #58b970;
+  --jw-pine-mid: #2c8a50;
+  --jw-pine-deep: #1a5c35;
+  --jw-rose-hi: #f2aa9b;
+  --jw-rose-mid: #d97665;
+  --jw-rose-deep: #9c4335;
+  --jw-sand-hi: #fbd7a4;
+  --jw-sand-mid: #e6a45c;
+  --jw-sand-deep: #b8662d;
+  --jw-sea-hi: #64cce0;
+  --jw-sea-mid: #2498b3;
+  --jw-sea-deep: #0e6378;
+  --jw-sun-gold: #ffd45c;
+  --jw-sun-halo: #ffebb0;
+  --jw-perfect-bg: #fff5d6;
+  --jw-perfect-border: #c88d21;
+  --jw-perfect-shadow: #91620e;
+  --jw-perfect-ink: #6e4504;
+}
+
+.jw-section-card[data-world-theme='north-forests'] {
+  --jw-sky: var(--jw-north-sky);
+  --jw-ground: var(--jw-north-ground);
+  --jw-border: var(--jw-north-border);
+  --jw-badge-bg: var(--jw-north-badge-bg);
+  --jw-badge-ink: var(--jw-north-badge-ink);
+  --jw-path: var(--jw-north-path);
+  --jw-path-edge: var(--jw-north-path-edge);
+  --jw-node-bg: var(--jw-north-node-bg);
+  --jw-node-border: var(--jw-north-node-border);
+  --jw-node-shadow: var(--jw-north-node-shadow);
+}
+
+.jw-section-card[data-world-theme='edu-city'] {
+  --jw-sky: var(--jw-city-sky);
+  --jw-ground: var(--jw-city-ground);
+  --jw-border: var(--jw-city-border);
+  --jw-badge-bg: var(--jw-city-badge-bg);
+  --jw-badge-ink: var(--jw-city-badge-ink);
+  --jw-path: var(--jw-city-path);
+  --jw-path-edge: var(--jw-city-path-edge);
+  --jw-node-bg: var(--jw-city-node-bg);
+  --jw-node-border: var(--jw-city-node-border);
+  --jw-node-shadow: var(--jw-city-node-shadow);
+}
+
+.jw-section-card[data-world-theme='mosaic-castle'] {
+  --jw-sky: var(--jw-mosaic-sky);
+  --jw-ground: var(--jw-mosaic-ground);
+  --jw-border: var(--jw-mosaic-border);
+  --jw-badge-bg: var(--jw-mosaic-badge-bg);
+  --jw-badge-ink: var(--jw-mosaic-badge-ink);
+  --jw-path: var(--jw-mosaic-path);
+  --jw-path-edge: var(--jw-mosaic-path-edge);
+  --jw-node-bg: var(--jw-mosaic-node-bg);
+  --jw-node-border: var(--jw-mosaic-node-border);
+  --jw-node-shadow: var(--jw-mosaic-node-shadow);
+}
+
+.jw-section-card[data-world-theme='petra-kingdom'] {
+  --jw-sky: var(--jw-petra-sky);
+  --jw-ground: var(--jw-petra-ground);
+  --jw-border: var(--jw-petra-border);
+  --jw-badge-bg: var(--jw-petra-badge-bg);
+  --jw-badge-ink: var(--jw-petra-badge-ink);
+  --jw-path: var(--jw-petra-path);
+  --jw-path-edge: var(--jw-petra-path-edge);
+  --jw-node-bg: var(--jw-petra-node-bg);
+  --jw-node-border: var(--jw-petra-node-border);
+  --jw-node-shadow: var(--jw-petra-node-shadow);
+}
+
+.jw-section-card[data-world-theme='wadi-rum'] {
+  --jw-sky: var(--jw-rum-sky);
+  --jw-ground: var(--jw-rum-ground);
+  --jw-border: var(--jw-rum-border);
+  --jw-badge-bg: var(--jw-rum-badge-bg);
+  --jw-badge-ink: var(--jw-rum-badge-ink);
+  --jw-path: var(--jw-rum-path);
+  --jw-path-edge: var(--jw-rum-path-edge);
+  --jw-node-bg: var(--jw-rum-node-bg);
+  --jw-node-border: var(--jw-rum-node-border);
+  --jw-node-shadow: var(--jw-rum-node-shadow);
+}
+
+.jw-section-card[data-world-theme='aqaba-beach'] {
+  --jw-sky: var(--jw-aqaba-sky);
+  --jw-ground: var(--jw-aqaba-ground);
+  --jw-border: var(--jw-aqaba-border);
+  --jw-badge-bg: var(--jw-aqaba-badge-bg);
+  --jw-badge-ink: var(--jw-aqaba-badge-ink);
+  --jw-path: var(--jw-aqaba-path);
+  --jw-path-edge: var(--jw-aqaba-path-edge);
+  --jw-node-bg: var(--jw-aqaba-node-bg);
+  --jw-node-border: var(--jw-aqaba-node-border);
+  --jw-node-shadow: var(--jw-aqaba-node-shadow);
+}
+
+/* Single calm highlight ring ONLY for CurrentLessonNode */
+@keyframes jw-current-beacon {
+  0%,
+  100% {
+    opacity: 0.92;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.07);
+  }
+}
+
+.jw-current-halo {
+  animation: jw-current-beacon 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jw-current-halo {
+    animation: none !important;
+  }
+}

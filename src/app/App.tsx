@@ -12,6 +12,9 @@ import { resolveLegacyLocation } from '../utils/legacyUrlResolver';
 const CatalogPage = lazy(() =>
   import('../pages/CatalogPage').then((m) => ({ default: m.CatalogPage })),
 );
+const JourneyWorldPage = lazy(() =>
+  import('../pages/JourneyWorldPage').then((m) => ({ default: m.JourneyWorldPage })),
+);
 const LessonMapPage = lazy(() =>
   import('../pages/LessonMapPage').then((m) => ({ default: m.LessonMapPage })),
 );
@@ -83,6 +86,22 @@ export function App() {
                 element={
                   <AppShell>
                     <CatalogPage />
+                  </AppShell>
+                }
+              />
+              <Route
+                path="/grade/1/u0"
+                element={
+                  <AppShell>
+                    <JourneyWorldPage />
+                  </AppShell>
+                }
+              />
+              <Route
+                path="/journey/grade1"
+                element={
+                  <AppShell>
+                    <JourneyWorldPage />
                   </AppShell>
                 }
               />

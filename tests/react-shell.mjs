@@ -118,7 +118,9 @@ async function run() {
     await page.waitForURL(/#\/grade\/1\/u0$/);
     await page.locator('text=الدرس 5: الأعداد: 6، 7، 8').waitFor({ state: 'visible' });
 
-    // 3. Search & Topics tabs work cleanly
+    // 3. Return to Catalog and verify Search & Topics tabs work cleanly
+    await page.click('nav[aria-label="التنقل السريع بين الوحدات والدروس"] button:has-text("الصفوف")');
+    await page.waitForURL(/#\/grades$/);
     await page.fill('input[placeholder="ماذا تريد أن تتعلّم؟"]', 'الملايين');
     await page.waitForSelector('text=الدرس 1: القيمة المنزلية ضمن الملايين');
     await page.click('button[aria-label="مسح البحث"]');
@@ -250,7 +252,7 @@ async function run() {
     await page.waitForSelector('#g1n-slide-badge:has-text("2 / 15")');
     await page.click('#g1n-exit-btn');
     await page.waitForURL(/#\/grade\/1\/u0$/);
-    await page.waitForSelector('#grades-grid');
+    await page.waitForSelector('#g1-u0-lessons-grid');
 
     // 6. Native Grade 5 Stations (L1-L5 & U2L1), ConceptAnim, Infinite Mode, Exit Ticket at 320px
     assert.ok(!fs.existsSync(path.join(DIST_DIR, 'legacy.html')), 'legacy.html must not exist in dist/');

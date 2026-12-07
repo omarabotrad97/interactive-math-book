@@ -1,6 +1,7 @@
 @import "../../styles/fonts.css";
 @import "../../styles/tokens.css";
 @import "./design-tokens.css";
+@import "./jordan-world.css";
 @layer theme, base, g5legacy, components, utilities;
 @import "tailwindcss";
 
