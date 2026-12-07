@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { resolveGradeParam } from '../data/gradeUnitsData';
 import {
-  buildGrade1JordanJourney,
+  buildUnitJordanJourney,
   type JourneyLessonItem,
 } from '../data/jordanJourneyData';
 import {
@@ -14,14 +15,15 @@ import {
 import { useBookStore } from '../stores/useBookStore';
 
 /**
- * Pilot "Jordanian Adventure World" Lesson Map Screen (`JourneyWorldPage`)
- * rendered full-bleed for Grade 1 (`/grade/1/u0` and `/journey/grade1`):
- * - Real 2D flat cartoon game terrain art (`غابات الشمال`) edge-to-edge without cards
- * - Synchronized SVG dotted trail & 5 clickable illustrated medallions (no fake nodes)
- * - Floating compact top HUD + fixed thumb-zone bottom bar (`MapNavigation`)
- * - Accessible Radix bottom sheet (`LessonDetailsSheet`) on node selection
+ * Jordanian Adventure World Unit Map Screen (`JourneyWorldPage`):
+ * Mounted at `/grade/:gradeId/:unitId` (and legacy `/journey/grade1` alias).
+ * - Renders strictly the selected unit's real lessons along a winding path over
+ *   illustrated Jordanian cartoon terrain (`غابات الشمال`, `مملكة البتراء`, `وادي رم`).
+ * - Provides a clear Back button returning to the same grade's units page (`/grade/:gradeId`).
+ * - Preserves selected grade & unit across page reloads via URL params.
  */
 export function JourneyWorldPage() {
+  const { gradeId, unitId } = useParams<{ gradeId?: string; unitId?: string }>();
   const navigate = useNavigate();
   const book = useBookStore((s) => s.book);
   const testModeEnabled = useBookStore((s) => s.testModeEnabled);
@@ -31,16 +33,41 @@ export function JourneyWorldPage() {
 
   const [selectedLesson, setSelectedLesson] = useState<JourneyLessonItem | null>(null);
 
+  // When accessed via `/journey/grade1` without params, default to Grade 1 Unit 0
+  const resolvedGradeNum = gradeId ? resolveGradeParam(gradeId) : 1;
+  const resolvedUnitSlug = unitId || (resolvedGradeNum === 1 ? 'u0' : undefined);
+
+  const journey = useMemo(() => {
+    if (!resolvedGradeNum || !resolvedUnitSlug) return null;
+    return buildUnitJordanJourney(resolvedGradeNum, resolvedUnitSlug, book, testModeEnabled);
+  }, [resolvedGradeNum, resolvedUnitSlug, book, testModeEnabled]);
+
   useEffect(() => {
-    if (book.activeGrade !== 'grade1') setActiveGrade('grade1');
-    if (book.mapSubView !== 'g1_u0_sections') setMapSubView('g1_u0_sections');
+    if (!journey) return;
+    const nextGrade = journey.gradeNum === 1 ? 'grade1' : 'grade5';
+    const nextSubView =
+      journey.journeyId === 'grade1_u0'
+        ? 'g1_u0_sections'
+        : journey.journeyId === 'grade5_u1'
+          ? 'sections'
+          : 'u2_sections';
+    const nextExpandedUnit =
+      journey.journeyId === 'grade1_u0'
+        ? 'g1_u0'
+        : journey.journeyId === 'grade5_u1'
+          ? 'g5_u1'
+          : 'g5_u2';
+
+    if (book.activeGrade !== nextGrade) setActiveGrade(nextGrade);
+    if (book.mapSubView !== nextSubView) setMapSubView(nextSubView);
     if (
-      book.catalog.expandedGrade !== 'grade1' ||
-      book.catalog.expandedUnit !== 'u0'
+      book.catalog.expandedGrade !== nextGrade ||
+      book.catalog.expandedUnit !== nextExpandedUnit
     ) {
-      setCatalog({ expandedGrade: 'grade1', expandedUnit: 'u0' });
+      setCatalog({ expandedGrade: nextGrade, expandedUnit: nextExpandedUnit });
     }
   }, [
+    journey,
     book.activeGrade,
     book.mapSubView,
     book.catalog.expandedGrade,
@@ -50,12 +77,22 @@ export function JourneyWorldPage() {
     setCatalog,
   ]);
 
-  const journey = useMemo(
-    () => buildGrade1JordanJourney(book, testModeEnabled),
-    [book, testModeEnabled],
-  );
+  // Clear open lesson sheet if route switches between units
+  useEffect(() => {
+    setSelectedLesson(null);
+  }, [gradeId, unitId]);
 
-  const activeWorldName = journey.worlds[0]?.worldName ?? 'غابات الشمال';
+  if (!resolvedGradeNum) {
+    return <Navigate to="/grades" replace />;
+  }
+
+  if (!journey) {
+    return <Navigate to={`/grade/${resolvedGradeNum}`} replace />;
+  }
+
+  const activeWorld = journey.worlds[0];
+  const activeWorldId = activeWorld?.worldId ?? 'north-forests';
+  const hudTitle = journey.unitTitle || activeWorld?.worldName || 'مسار الوحدة';
 
   const handleStartLesson = (lesson: JourneyLessonItem) => {
     setSelectedLesson(null);
@@ -65,19 +102,27 @@ export function JourneyWorldPage() {
   };
 
   return (
-    <MapViewport>
-      <div id="g1-u0-lessons-grid" className="relative w-full">
+    <MapViewport worldId={activeWorldId}>
+      <div
+        id={journey.journeyId === 'grade1_u0' ? 'g1-u0-lessons-grid' : `${journey.journeyId}-lessons-grid`}
+        data-unit-map={journey.journeyId}
+        className="relative w-full"
+      >
         <h1 className="sr-only">{journey.title}</h1>
 
         <FloatingHUD
-          worldName={activeWorldName}
+          worldId={activeWorldId}
+          worldName={hudTitle}
           totalStars={journey.totalStars}
           maxStars={journey.maxStars}
           totalTrophies={journey.totalTrophies}
-          onSwitchGrades={() => navigate('/grades')}
+          backLabel="الوحدات"
+          backAriaLabel="العودة إلى قائمة الوحدات"
+          onBackToUnits={() => navigate(journey.gradeUnitsRoute)}
         />
 
         <AdventureMap
+          key={journey.journeyId}
           worlds={journey.worlds}
           onSelectLesson={(lesson) => setSelectedLesson(lesson)}
         />

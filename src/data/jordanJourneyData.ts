@@ -2,19 +2,27 @@
  * Structured, extensible data and map-coordinate layer for the Jordanian Adventure World
  * (`عالم المغامرات الأردني`).
  *
- * Pilot Scope (Grade 1, Unit 0):
- * - Renders `غابات الشمال` (`north-forests`) using real local WebP map terrain art (`576x908`)
- *   and synchronized percentage coordinates `(xPct, yPct)` for strictly the 5 real available lessons.
- * - Zero placeholder nodes, zero fake progress or stars.
- * - Extensible to multi-segment connected worlds (`WORLD_SEGMENT_ASSETS`) by appending segment definitions
- *   and lesson coordinate mappings for future units or Grade 5.
+ * Covers every active unit independently so each Adventure Map screen renders
+ * strictly the selected unit's real lessons with live progress, stars, and trophies:
+ * - Grade 1 · Unit 0 (`north-forests`, 576x1240): 5 Grade 1 Unit 0 lessons
+ * - Grade 5 · Unit 1 (`petra-kingdom`, 576x1280): Unit 1 Project, Lessons 1-5, Unit 1 Exam
+ * - Grade 5 · Unit 2 (`wadi-rum`, 576x1180): Unit 2 Project, Unit 2 Lesson 1
  */
-import { GRADE1_U0_CURRICULUM_ITEMS, type CurriculumMetadataItem } from './curriculumCatalog';
+import {
+  GRADE1_U0_CURRICULUM_ITEMS,
+  GRADE1_UNITS_META,
+  UNIT1_CURRICULUM_ITEMS,
+  UNIT2_CURRICULUM_ITEMS,
+  buildUnifiedCatalogModel,
+  computeCurriculumOverview,
+  type CurriculumMetadataItem,
+} from './curriculumCatalog';
 import {
   GRADE1_LESSONS,
   type Grade1LessonEntry,
   type Grade1LessonStore,
 } from './grade1Registry';
+import type { CurriculumProgressMetrics } from '../../lib/curriculum-progress';
 import type { BookState } from '../stores/persistence';
 import type { Grade1LessonKey } from '../types/book';
 
@@ -34,6 +42,15 @@ export type StationIconKind =
   | 'count45'
   | 'zero'
   | 'count678'
+  | 'project'
+  | 'placeValue'
+  | 'compare'
+  | 'addSub'
+  | 'negative'
+  | 'tablePlan'
+  | 'exam'
+  | 'gridMultiply'
+  | 'mentalMath'
   | 'locked';
 
 export interface MapCoordinate {
@@ -102,6 +119,9 @@ export interface JourneyWorldSection extends JordanWorldDefinition {
 export interface JourneyPathModel {
   journeyId: string;
   gradeNum: 1 | 5;
+  unitSlug: string;
+  unitTitle: string;
+  gradeUnitsRoute: string;
   title: string;
   subtitle: string;
   worlds: readonly JourneyWorldSection[];
@@ -123,7 +143,8 @@ export const JORDAN_WORLD_DEFINITIONS: readonly JordanWorldDefinition[] = [
     order: 1,
     aspectWidth: 576,
     aspectHeight: 1240,
-    terrainAlt: 'خريطة عالم غابات الشمال: قلعة عجلون الخضراء، أعمدة جرش الأثرية، والجسر الحجري فوق الشلال',
+    terrainAlt:
+      'خريطة عالم غابات الشمال: قلعة عجلون الخضراء، أعمدة جرش الأثرية، والجسر الحجري فوق الشلال',
     seamTopColor: 'var(--jw-north-sky-seam)',
     seamBottomColor: 'var(--jw-north-ground-seam)',
     visualTheme: {
@@ -131,6 +152,42 @@ export const JORDAN_WORLD_DEFINITIONS: readonly JordanWorldDefinition[] = [
       landmarkBadge: 'غابات الشمال · عجلون وجرش',
       landmarks: ['قلعة عجلون', 'علم الأردن', 'أعمدة جرش', 'الجسر الحجري والشلال'],
       terrainLabel: 'تلال خضراء ومجرى مائي',
+    },
+  },
+  {
+    worldId: 'petra-kingdom',
+    worldName: 'مملكة البتراء',
+    regionSubtitle: 'الخزنة الوردية وأودية الصخور الذهبية',
+    order: 2,
+    aspectWidth: 576,
+    aspectHeight: 1280,
+    terrainAlt:
+      'خريطة عالم مملكة البتراء: الخزنة الوردية المنحوتة في الصخر والوديان الرملية الذهبية وخليج العقبة',
+    seamTopColor: 'var(--jw-petra-sky-seam)',
+    seamBottomColor: 'var(--jw-petra-ground-seam)',
+    visualTheme: {
+      themeKey: 'petra-kingdom',
+      landmarkBadge: 'مملكة البتراء · المدينة الوردية',
+      landmarks: ['الخزنة الوردية', 'سيق البتراء', 'الكثبان الذهبية', 'خليج العقبة'],
+      terrainLabel: 'وديان وردية وكثبان رملية',
+    },
+  },
+  {
+    worldId: 'wadi-rum',
+    worldName: 'وادي رم',
+    regionSubtitle: 'الأقواس الصخرية والصحراء الذهبية',
+    order: 3,
+    aspectWidth: 576,
+    aspectHeight: 1180,
+    terrainAlt:
+      'خريطة عالم وادي رم: الأقواس الصخرية الطبيعية والخيمة البدوية والكثبان الذهبية وخليج العقبة',
+    seamTopColor: 'var(--jw-rum-sky-seam)',
+    seamBottomColor: 'var(--jw-rum-ground-seam)',
+    visualTheme: {
+      themeKey: 'wadi-rum',
+      landmarkBadge: 'وادي رم · وادي القمر',
+      landmarks: ['القوس الصخري', 'الخيمة البدوية', 'الكثبان الذهبية', 'قلعة العقبة'],
+      terrainLabel: 'كثبان ذهبية وأقواس صخرية',
     },
   },
 ];
@@ -222,6 +279,160 @@ const GRADE1_U0_STATION_MAPPINGS: readonly Grade1MapStationMapping[] = [
   },
 ];
 
+interface Grade5MapStationMapping {
+  itemId: string;
+  overviewKey:
+    | 'project'
+    | 'lesson1'
+    | 'lesson2'
+    | 'lesson3'
+    | 'lesson4'
+    | 'lesson5'
+    | 'unit1_exam'
+    | 'u2_project'
+    | 'u2_lesson1';
+  worldId: JordanWorldId;
+  order: number;
+  kind: JourneyLessonItem['kind'];
+  numberLabel: string;
+  shortBadge: string;
+  iconKind: StationIconKind;
+  routePath: string;
+  xPct: number;
+  yPct: number;
+}
+
+/**
+ * Grade 5 Unit 1 stations calibrated through the open golden valley of `petra-kingdom.webp`
+ * (`31% .. 83.5%`), staying clear of the Petra Treasury at top and the Bedouin oasis/Aqaba bay at bottom.
+ */
+const GRADE5_U1_STATION_MAPPINGS: readonly Grade5MapStationMapping[] = [
+  {
+    itemId: 'project',
+    overviewKey: 'project',
+    worldId: 'petra-kingdom',
+    order: 1,
+    kind: 'project',
+    numberLabel: 'مشروع الوحدة',
+    shortBadge: 'مشروع',
+    iconKind: 'project',
+    routePath: '/project/u1',
+    xPct: 30,
+    yPct: 31,
+  },
+  {
+    itemId: 'lesson1',
+    overviewKey: 'lesson1',
+    worldId: 'petra-kingdom',
+    order: 2,
+    kind: 'lesson',
+    numberLabel: 'الدرس 1',
+    shortBadge: '1',
+    iconKind: 'placeValue',
+    routePath: '/lesson/lesson1',
+    xPct: 66,
+    yPct: 40,
+  },
+  {
+    itemId: 'lesson2',
+    overviewKey: 'lesson2',
+    worldId: 'petra-kingdom',
+    order: 3,
+    kind: 'lesson',
+    numberLabel: 'الدرس 2',
+    shortBadge: '2',
+    iconKind: 'compare',
+    routePath: '/lesson/lesson2',
+    xPct: 31,
+    yPct: 49,
+  },
+  {
+    itemId: 'lesson3',
+    overviewKey: 'lesson3',
+    worldId: 'petra-kingdom',
+    order: 4,
+    kind: 'lesson',
+    numberLabel: 'الدرس 3',
+    shortBadge: '3',
+    iconKind: 'addSub',
+    routePath: '/lesson/lesson3',
+    xPct: 67,
+    yPct: 58,
+  },
+  {
+    itemId: 'lesson4',
+    overviewKey: 'lesson4',
+    worldId: 'petra-kingdom',
+    order: 5,
+    kind: 'lesson',
+    numberLabel: 'الدرس 4',
+    shortBadge: '4',
+    iconKind: 'negative',
+    routePath: '/lesson/lesson4',
+    xPct: 31,
+    yPct: 67,
+  },
+  {
+    itemId: 'lesson5',
+    overviewKey: 'lesson5',
+    worldId: 'petra-kingdom',
+    order: 6,
+    kind: 'lesson',
+    numberLabel: 'الدرس 5',
+    shortBadge: '5',
+    iconKind: 'tablePlan',
+    routePath: '/lesson/lesson5',
+    xPct: 66,
+    yPct: 75.5,
+  },
+  {
+    itemId: 'unit1_exam',
+    overviewKey: 'unit1_exam',
+    worldId: 'petra-kingdom',
+    order: 7,
+    kind: 'exam',
+    numberLabel: 'اختبار الوحدة',
+    shortBadge: 'اختبار',
+    iconKind: 'exam',
+    routePath: '/lesson/unit1_exam',
+    xPct: 46,
+    yPct: 83.5,
+  },
+];
+
+/**
+ * Grade 5 Unit 2 stations calibrated across the sunlit upper dunes of `wadi-rum.webp`
+ * (`34% .. 54%`) above the Wadi Rum arch and Aqaba shoreline.
+ */
+const GRADE5_U2_STATION_MAPPINGS: readonly Grade5MapStationMapping[] = [
+  {
+    itemId: 'u2_project',
+    overviewKey: 'u2_project',
+    worldId: 'wadi-rum',
+    order: 1,
+    kind: 'project',
+    numberLabel: 'مشروع الوحدة',
+    shortBadge: 'مشروع',
+    iconKind: 'gridMultiply',
+    routePath: '/project/u2',
+    xPct: 34,
+    yPct: 32,
+  },
+  {
+    itemId: 'u2_lesson1',
+    overviewKey: 'u2_lesson1',
+    worldId: 'wadi-rum',
+    order: 2,
+    kind: 'lesson',
+    numberLabel: 'الدرس 1',
+    shortBadge: '1',
+    iconKind: 'mentalMath',
+    routePath: '/lesson/u2_lesson1',
+    xPct: 64,
+    yPct: 51,
+  },
+];
+
 function computeGrade1LessonMetrics(
   lessonState: Grade1LessonStore | undefined,
   meta: Grade1LessonEntry,
@@ -265,6 +476,26 @@ function computeGrade1LessonMetrics(
     stars,
     trophies: isPerfect ? 1 : 0,
   };
+}
+
+function computeGrade5StationStars(metrics: CurriculumProgressMetrics): {
+  stars: number;
+  trophies: number;
+  baseStatus: LessonNodeStatus;
+} {
+  if (metrics.statusKey === 'locked') {
+    return { stars: 0, trophies: 0, baseStatus: 'locked' };
+  }
+  if (metrics.statusKey === 'completed' || metrics.pct >= 100) {
+    return { stars: 3, trophies: 1, baseStatus: 'perfect' };
+  }
+  if (metrics.pct >= 60) {
+    return { stars: 2, trophies: 0, baseStatus: 'available' };
+  }
+  if (metrics.pct >= 25) {
+    return { stars: 1, trophies: 0, baseStatus: 'available' };
+  }
+  return { stars: 0, trophies: 0, baseStatus: 'available' };
 }
 
 /**
@@ -321,20 +552,94 @@ export function buildSegmentSvgPathD(
   return commands.join(' ');
 }
 
+function assembleJourneyPathModel(params: {
+  journeyId: string;
+  gradeNum: 1 | 5;
+  unitSlug: string;
+  unitTitle: string;
+  title: string;
+  subtitle: string;
+  worldDef: JordanWorldDefinition;
+  finalizedItems: JourneyLessonItem[];
+  currentItem: JourneyLessonItem | null;
+}): JourneyPathModel {
+  const {
+    journeyId,
+    gradeNum,
+    unitSlug,
+    unitTitle,
+    title,
+    subtitle,
+    worldDef,
+    finalizedItems,
+    currentItem,
+  } = params;
+
+  const worldStars = finalizedItems.reduce((acc, l) => acc + l.stars, 0);
+  const maxStars = finalizedItems.length * 3;
+  const worldTrophies = finalizedItems.reduce((acc, l) => acc + l.trophies, 0);
+  const completedCount = finalizedItems.filter(
+    (l) => l.lessonStatus === 'completed' || l.lessonStatus === 'perfect',
+  ).length;
+
+  const section: JourneyWorldSection = {
+    ...worldDef,
+    lessons: finalizedItems,
+    pathWaypoints: finalizedItems.map((l) => ({ xPct: l.xPct, yPct: l.yPct })),
+    worldStars,
+    maxStars,
+    worldTrophies,
+    completedCount,
+    totalCount: finalizedItems.length,
+    hasCurrent: finalizedItems.some((l) => l.lessonStatus === 'current'),
+  };
+
+  const totalUnitsAll = finalizedItems.reduce((acc, l) => acc + l.totalSlides, 0);
+  const doneUnitsAll = finalizedItems.reduce((acc, l) => acc + l.doneSlides, 0);
+  const overallPct = totalUnitsAll > 0 ? Math.round((doneUnitsAll / totalUnitsAll) * 100) : 0;
+
+  return {
+    journeyId,
+    gradeNum,
+    unitSlug,
+    unitTitle,
+    gradeUnitsRoute: `/grade/${gradeNum}`,
+    title,
+    subtitle,
+    worlds: [section],
+    totalStars: worldStars,
+    maxStars,
+    totalTrophies: worldTrophies,
+    completedLessons: completedCount,
+    totalLessons: finalizedItems.length,
+    activeLessonsCount: finalizedItems.filter((l) => l.lessonStatus !== 'locked').length,
+    overallPct,
+    currentLesson: finalizedItems.find((l) => l.lessonStatus === 'current') ?? currentItem,
+  };
+}
+
+function stripUnitPrefix(fullTitle: string): string {
+  const idx = fullTitle.indexOf(':');
+  if (idx > 0) {
+    const rest = fullTitle.slice(idx + 1).trim();
+    if (rest) return rest;
+  }
+  return fullTitle;
+}
+
 /**
- * Builds the Grade 1 Pilot Adventure World model for `غابات الشمال`,
- * mapping strictly the 5 real available Grade 1 lessons with live progress, stars, and trophies.
+ * Builds the Grade 1 Unit 0 Adventure World model for `غابات الشمال`,
+ * mapping strictly the 5 real available Grade 1 Unit 0 lessons with live progress, stars, and trophies.
  */
 export function buildGrade1JordanJourney(
   book: BookState,
   _testModeEnabled: boolean,
 ): JourneyPathModel {
-  const worldMap = new Map(JORDAN_WORLD_DEFINITIONS.map((w) => [w.worldId, w]));
+  const worldDef = JORDAN_WORLD_DEFINITIONS.find((w) => w.worldId === 'north-forests')!;
   const itemMap = new Map(GRADE1_U0_CURRICULUM_ITEMS.map((i) => [i.id, i]));
   const metaMap = new Map(GRADE1_LESSONS.map((l) => [l.curriculumId, l]));
 
   const rawItems: JourneyLessonItem[] = GRADE1_U0_STATION_MAPPINGS.map((mapping) => {
-    const worldDef = worldMap.get(mapping.worldId)!;
     const item = itemMap.get(mapping.itemId)!;
     const lessonMeta = metaMap.get(mapping.itemId)!;
     const lessonState = book.grade1?.[mapping.storeKey] as Grade1LessonStore | undefined;
@@ -375,10 +680,6 @@ export function buildGrade1JordanJourney(
     };
   });
 
-  // Identify the active `current` frontier node:
-  // 1) Prefer user's last started incomplete lesson if available,
-  // 2) Else the first incomplete available lesson,
-  // 3) Else fallback to the first lesson when all are done so scroll/resume has a valid anchor.
   const lastKey = book.grade1?.lastActiveLesson;
   const lastMeta = GRADE1_LESSONS.find((l) => l.storeKey === lastKey);
   const preferredCurrent = lastMeta
@@ -402,47 +703,129 @@ export function buildGrade1JordanJourney(
       : it,
   );
 
-  const worlds: JourneyWorldSection[] = JORDAN_WORLD_DEFINITIONS.map((def) => {
-    const lessons = finalizedItems.filter((it) => it.worldId === def.worldId);
-    const worldStars = lessons.reduce((acc, l) => acc + l.stars, 0);
-    const maxStars = lessons.length * 3;
-    const worldTrophies = lessons.reduce((acc, l) => acc + l.trophies, 0);
-    const completedCount = lessons.filter(
-      (l) => l.lessonStatus === 'completed' || l.lessonStatus === 'perfect',
-    ).length;
+  const g1u0Meta = GRADE1_UNITS_META.find((u) => u.id === 'g1_u0');
+  const g1UnitFullTitle = g1u0Meta?.title ?? worldDef.worldName;
+  const g1UnitShortTitle = stripUnitPrefix(g1UnitFullTitle);
+
+  return assembleJourneyPathModel({
+    journeyId: 'grade1_u0',
+    gradeNum: 1,
+    unitSlug: 'u0',
+    unitTitle: g1UnitShortTitle,
+    title: `${g1UnitFullTitle} - ${worldDef.worldName}`,
+    subtitle: g1UnitFullTitle,
+    worldDef,
+    finalizedItems,
+    currentItem,
+  });
+}
+
+function buildGrade5UnitJourney(
+  unitSlug: 'u1' | 'u2',
+  book: BookState,
+  testModeEnabled: boolean,
+): JourneyPathModel {
+  const ov = computeCurriculumOverview(book, testModeEnabled);
+  const { grades } = buildUnifiedCatalogModel(book, testModeEnabled, ov);
+  const g5Catalog = grades.find((g) => g.num === 5);
+  const isU1 = unitSlug === 'u1';
+  const unitCatalogEntry = g5Catalog?.units.find((u) => u.id === (isU1 ? 'g5_u1' : 'g5_u2'));
+  const worldId: JordanWorldId = isU1 ? 'petra-kingdom' : 'wadi-rum';
+  const worldDef = JORDAN_WORLD_DEFINITIONS.find((w) => w.worldId === worldId)!;
+  const mappings = isU1 ? GRADE5_U1_STATION_MAPPINGS : GRADE5_U2_STATION_MAPPINGS;
+  const itemsSource = isU1 ? UNIT1_CURRICULUM_ITEMS : UNIT2_CURRICULUM_ITEMS;
+  const itemMap = new Map(itemsSource.map((i) => [i.id, i]));
+
+  const rawItems: JourneyLessonItem[] = mappings.map((mapping) => {
+    const item = itemMap.get(mapping.itemId)!;
+    const metrics = ov[mapping.overviewKey];
+    const { stars, trophies, baseStatus } = computeGrade5StationStars(metrics);
 
     return {
-      ...def,
-      lessons,
-      pathWaypoints: lessons.map((l) => ({ xPct: l.xPct, yPct: l.yPct })),
-      worldStars,
-      maxStars,
-      worldTrophies,
-      completedCount,
-      totalCount: lessons.length,
-      hasCurrent: lessons.some((l) => l.lessonStatus === 'current'),
+      worldId: mapping.worldId,
+      worldName: worldDef.worldName,
+      lessonId: mapping.itemId,
+      lessonTitle: item.title,
+      lessonSubtitle: item.sub,
+      lessonNumberLabel: mapping.numberLabel,
+      shortBadge: mapping.shortBadge,
+      lessonStatus: baseStatus,
+      stars,
+      maxStars: 3,
+      trophies,
+      order: mapping.order,
+      visualTheme: mapping.worldId,
+      iconKind: mapping.iconKind,
+      kind: mapping.kind,
+      routePath: baseStatus === 'locked' ? null : mapping.routePath,
+      doneSlides: metrics.done,
+      totalSlides: metrics.total,
+      pct: metrics.pct,
+      unlockReason: item.unlockReq || 'أكمل الدروس السابقة بالترتيب لفتح هذه المحطة.',
+      durationLabel: item.duration,
+      xPct: mapping.xPct,
+      yPct: mapping.yPct,
+      metaItem: item,
     };
   });
 
-  const totalSlidesAll = finalizedItems.reduce((acc, l) => acc + l.totalSlides, 0);
-  const doneSlidesAll = finalizedItems.reduce((acc, l) => acc + l.doneSlides, 0);
-  const overallPct = totalSlidesAll > 0 ? Math.round((doneSlidesAll / totalSlidesAll) * 100) : 0;
+  // Prefer the student's active Grade 5 lesson if unlocked and incomplete,
+  // else first unlocked incomplete lesson (preferring lesson over optional project when fresh).
+  const preferredCurrent = rawItems.find(
+    (it) => it.lessonId === book.lastActiveLesson && it.lessonStatus === 'available',
+  );
+  const firstAvailableLesson = rawItems.find(
+    (it) => it.kind === 'lesson' && it.lessonStatus === 'available',
+  );
+  const currentItem =
+    preferredCurrent ??
+    firstAvailableLesson ??
+    rawItems.find((it) => it.lessonStatus === 'available') ??
+    rawItems[0] ??
+    null;
 
-  return {
-    journeyId: 'grade1_u0',
-    gradeNum: 1,
-    title: 'رحلة الصف الأول - غابات الشمال',
-    subtitle: 'الوحدة التمهيدية: الأعداد حتى 10',
-    worlds,
-    totalStars: finalizedItems.reduce((acc, l) => acc + l.stars, 0),
-    maxStars: finalizedItems.length * 3,
-    totalTrophies: finalizedItems.reduce((acc, l) => acc + l.trophies, 0),
-    completedLessons: finalizedItems.filter(
-      (l) => l.lessonStatus === 'completed' || l.lessonStatus === 'perfect',
-    ).length,
-    totalLessons: finalizedItems.length,
-    activeLessonsCount: finalizedItems.length,
-    overallPct,
-    currentLesson: finalizedItems.find((l) => l.lessonStatus === 'current') ?? currentItem,
-  };
+  const finalizedItems: JourneyLessonItem[] = rawItems.map((it) =>
+    currentItem && it.lessonId === currentItem.lessonId && it.lessonStatus === 'available'
+      ? { ...it, lessonStatus: 'current' }
+      : it,
+  );
+
+  const unitFullTitle = unitCatalogEntry?.title ?? worldDef.worldName;
+  const unitShortTitle = unitCatalogEntry?.shortTitle || stripUnitPrefix(unitFullTitle);
+  const gradeTitle = g5Catalog?.title ?? '';
+
+  return assembleJourneyPathModel({
+    journeyId: isU1 ? 'grade5_u1' : 'grade5_u2',
+    gradeNum: 5,
+    unitSlug,
+    unitTitle: unitShortTitle,
+    title: gradeTitle ? `${gradeTitle} - ${worldDef.worldName}` : worldDef.worldName,
+    subtitle: unitFullTitle,
+    worldDef,
+    finalizedItems,
+    currentItem,
+  });
+}
+
+/**
+ * Resolves the Jordanian Adventure Map path for ANY active grade + unit URL pair
+ * (`/grade/:gradeId/:unitId`), guaranteeing strictly that unit's lessons appear on the map.
+ */
+export function buildUnitJordanJourney(
+  gradeNum: 1 | 5,
+  rawUnitSlug: string | undefined,
+  book: BookState,
+  testModeEnabled: boolean,
+): JourneyPathModel | null {
+  const slug = (rawUnitSlug || '').trim().toLowerCase();
+  if (gradeNum === 1 && (slug === 'u0' || slug === 'g1_u0')) {
+    return buildGrade1JordanJourney(book, testModeEnabled);
+  }
+  if (gradeNum === 5 && (slug === 'u1' || slug === 'g5_u1')) {
+    return buildGrade5UnitJourney('u1', book, testModeEnabled);
+  }
+  if (gradeNum === 5 && (slug === 'u2' || slug === 'g5_u2')) {
+    return buildGrade5UnitJourney('u2', book, testModeEnabled);
+  }
+  return null;
 }

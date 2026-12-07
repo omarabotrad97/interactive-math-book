@@ -22,9 +22,16 @@
   /* Terrain Sky & Ground Canopy Backdrop (used outside max-w column on wide screens) */
   --jw-north-sky-seam: #4597ac;
   --jw-north-ground-seam: #739933;
+  --jw-petra-sky-seam: #7bb4d6;
+  --jw-petra-ground-seam: #d8a26e;
+  --jw-rum-sky-seam: #70b6de;
+  --jw-rum-ground-seam: #d8a26e;
   --jw-backdrop-top: #1d5d73;
   --jw-backdrop-mid: #3a7c3f;
   --jw-backdrop-deep: #1e4b26;
+  --jw-desert-backdrop-top: #3e7fa6;
+  --jw-desert-backdrop-mid: #b87344;
+  --jw-desert-backdrop-deep: #6b3b1e;
 
   /* Multi-Layer SVG Winding Sandy Country Trail */
   --jw-road-shadow: rgba(56, 33, 5, 0.28);
@@ -146,12 +153,26 @@
   color: var(--jw-ink-primary);
 }
 
+.jw-map-viewport[data-world-theme='desert'] {
+  background: linear-gradient(
+    180deg,
+    var(--jw-desert-backdrop-top) 0%,
+    var(--jw-petra-sky-seam) 24%,
+    var(--jw-desert-backdrop-mid) 68%,
+    var(--jw-desert-backdrop-deep) 100%
+  );
+}
+
 .jw-adventure-column {
   position: relative;
   width: 100%;
   max-width: 576px;
   margin-inline: auto;
   background: var(--jw-north-ground-seam);
+}
+
+.jw-map-viewport[data-world-theme='desert'] .jw-adventure-column {
+  background: var(--jw-petra-ground-seam);
 }
 
 @media (min-width: 1024px) {

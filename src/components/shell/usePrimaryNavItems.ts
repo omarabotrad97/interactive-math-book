@@ -43,6 +43,7 @@ export function usePrimaryNavItems() {
     : activeModal?.type === 'report'
       ? 'report'
       : activeModal?.type === 'more' ||
+          activeModal?.type === 'catalogSearch' ||
           activeModal?.type === 'prefs' ||
           activeModal?.type === 'reset'
         ? 'more'

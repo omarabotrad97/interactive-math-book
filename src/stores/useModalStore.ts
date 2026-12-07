@@ -9,6 +9,7 @@ export type ActiveModalPayload =
   | { type: 'prefs' }
   | { type: 'reset' }
   | { type: 'more' }
+  | { type: 'catalogSearch' }
   | { type: 'lessonPicker' }
   | { type: 'report'; lessonKey?: Grade5LessonKey }
   | { type: 'badge'; badge: MilestoneBadgeDef; isPreview: boolean }
@@ -26,6 +27,7 @@ export interface ModalStoreState {
   openPrefs: () => void;
   openReset: () => void;
   openMore: () => void;
+  openCatalogSearch: () => void;
   openLessonPicker: () => void;
   openReport: (lessonKey?: Grade5LessonKey) => void;
   openBadge: (badge: MilestoneBadgeDef, isPreview?: boolean) => void;
@@ -39,6 +41,7 @@ export const useModalStore = create<ModalStoreState>((set) => ({
   openPrefs: () => set({ active: { type: 'prefs' } }),
   openReset: () => set({ active: { type: 'reset' } }),
   openMore: () => set({ active: { type: 'more' } }),
+  openCatalogSearch: () => set({ active: { type: 'catalogSearch' } }),
   openLessonPicker: () => set({ active: { type: 'lessonPicker' } }),
   openReport: (lessonKey) => set({ active: { type: 'report', lessonKey } }),
   openBadge: (badge, isPreview = false) =>

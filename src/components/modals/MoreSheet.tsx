@@ -1,3 +1,4 @@
+import { Search } from 'lucide-react';
 import { useBookStore } from '../../stores/useBookStore';
 import { useModalStore } from '../../stores/useModalStore';
 import { useToastStore } from '../../stores/useToastStore';
@@ -9,14 +10,15 @@ export interface MoreSheetProps {
 }
 
 /**
- * Mobile-first action sheet providing quick access to Audio toggle, Display Preferences,
- * Teacher Test Mode toggle, and Reset Progress.
+ * Mobile-first action sheet providing quick access to Curriculum Search/Index/Topics,
+ * Audio toggle, Display Preferences, Teacher Test Mode toggle, and Reset Progress.
  */
 export function MoreSheet({ open, onClose }: MoreSheetProps) {
   const muted = useBookStore((s) => s.book.muted);
   const testModeEnabled = useBookStore((s) => s.testModeEnabled);
   const toggleMuted = useBookStore((s) => s.toggleMuted);
   const toggleTestMode = useBookStore((s) => s.toggleTestMode);
+  const openCatalogSearch = useModalStore((s) => s.openCatalogSearch);
   const openPrefs = useModalStore((s) => s.openPrefs);
   const openReset = useModalStore((s) => s.openReset);
   const showGuide = useToastStore((s) => s.showGuide);
@@ -35,6 +37,28 @@ export function MoreSheet({ open, onClose }: MoreSheetProps) {
       }
     >
       <div className="space-y-2.5">
+        <InteractiveCard
+          data-open-catalog-search="true"
+          onClick={() => {
+            onClose();
+            openCatalogSearch();
+          }}
+        >
+          <div className="flex items-center gap-3">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--brand-primary-tint)] text-[var(--brand-primary)]">
+              <Search className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <strong className="block text-[var(--text-md)] font-bold text-[var(--ink-dark)]">
+                البحث والفهرس والمواضيع
+              </strong>
+              <small className="text-[var(--text-xs)] text-[var(--muted)]">
+                ابحث عن أي درس أو استعرض فهرس المنهج الكامل
+              </small>
+            </div>
+          </div>
+        </InteractiveCard>
+
         <InteractiveCard
           onClick={() => {
             toggleMuted();

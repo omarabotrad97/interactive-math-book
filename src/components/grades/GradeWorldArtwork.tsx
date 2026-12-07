@@ -51,7 +51,10 @@ export function GradeWorldArtwork({
           height={300}
           loading={priority ? 'eager' : 'lazy'}
           decoding="async"
-          className="block h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+          className={cn(
+            'block h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]',
+            artworkKey === 'wadi-rum' && 'object-[50%_12%]',
+          )}
         />
       ) : (
         <div

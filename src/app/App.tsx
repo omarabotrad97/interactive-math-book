@@ -9,11 +9,11 @@ import { LoadingScreen } from '../components/ui';
 import { BridgeRedirectPage } from '../pages/BridgeRedirectPage';
 import { resolveLegacyLocation } from '../utils/legacyUrlResolver';
 
-const CatalogPage = lazy(() =>
-  import('../pages/CatalogPage').then((m) => ({ default: m.CatalogPage })),
-);
 const GradeSelectionPage = lazy(() =>
   import('../pages/GradeSelectionPage').then((m) => ({ default: m.GradeSelectionPage })),
+);
+const GradeUnitsPage = lazy(() =>
+  import('../pages/GradeUnitsPage').then((m) => ({ default: m.GradeUnitsPage })),
 );
 const JourneyWorldPage = lazy(() =>
   import('../pages/JourneyWorldPage').then((m) => ({ default: m.JourneyWorldPage })),
@@ -73,24 +73,9 @@ export function App() {
               <Routes>
               <Route path="/" element={<LegacyEntryRedirect />} />
               <Route path="/grades" element={<GradeSelectionPage />} />
-              <Route
-                path="/grade/:gradeId"
-                element={
-                  <AppShell>
-                    <CatalogPage />
-                  </AppShell>
-                }
-              />
-              <Route path="/grade/1/u0" element={<JourneyWorldPage />} />
+              <Route path="/grade/:gradeId" element={<GradeUnitsPage />} />
+              <Route path="/grade/:gradeId/:unitId" element={<JourneyWorldPage />} />
               <Route path="/journey/grade1" element={<JourneyWorldPage />} />
-              <Route
-                path="/grade/:gradeId/:unitId"
-                element={
-                  <AppShell>
-                    <CatalogPage />
-                  </AppShell>
-                }
-              />
               <Route
                 path="/lesson/:lessonKey"
                 element={

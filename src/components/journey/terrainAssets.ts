@@ -1,4 +1,6 @@
 import northForestsImg from '../../assets/map/north-forests.webp';
+import petraKingdomImg from '../../assets/map/petra-kingdom.webp';
+import wadiRumImg from '../../assets/map/wadi-rum.webp';
 import type { JordanWorldId } from '../../data/jordanJourneyData';
 
 /**
@@ -7,4 +9,6 @@ import type { JordanWorldId } from '../../data/jordanJourneyData';
  */
 export const TERRAIN_IMAGE_BY_WORLD: Partial<Record<JordanWorldId, string>> = {
   'north-forests': northForestsImg,
+  'petra-kingdom': petraKingdomImg,
+  'wadi-rum': wadiRumImg,
 };

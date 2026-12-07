@@ -29,6 +29,8 @@ export function TerrainLayer({
         alt={alt}
         width={width}
         height={height}
+        loading="eager"
+        fetchPriority="high"
         decoding="async"
         className={cn(
           'block w-full h-auto',

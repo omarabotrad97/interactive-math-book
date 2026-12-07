@@ -42,7 +42,9 @@ export function LessonDetailsSheet({
           ? 'المحطة الحالية'
           : lesson.lessonStatus === 'available'
             ? 'متاح'
-            : 'قيد الإعداد';
+            : lesson.metaItem?.isUpcoming
+              ? 'قريبًا'
+              : 'مقفل حاليًا';
 
   const footer = isLocked ? (
     <SecondaryButton className="w-full" onClick={onClose}>

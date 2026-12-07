@@ -218,7 +218,9 @@ async function run() {
     report.axe.home = await runAxe(page, 'home-390');
     await page.click('[data-open-grade="grade1"]');
     await page.waitForURL(/#\/grade\/1$/);
-    await page.click('text=الوحدة التمهيدية');
+    await page.waitForSelector('[data-grade-units-page="grade1"]');
+    report.axe.gradeUnits = await runAxe(page, 'grade1-units-390');
+    await page.click('[data-featured-unit="g1_u0"] [data-featured-unit-cta="true"]');
     await page.waitForURL(/#\/grade\/1\/u0$/);
     report.axe.catalogExpanded = await runAxe(page, 'home-expanded-390');
     await maybeShot(page, 'home-grade1-open-390.png');

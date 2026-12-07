@@ -13,6 +13,7 @@ const MIME_TYPES = {
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
   '.woff': 'font/woff',
@@ -111,24 +112,31 @@ async function run() {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(srv.url, { waitUntil: 'networkidle' });
 
-    // 2. Grade 1 Adventure Map shows all 5 real stations & launches bottom sheet cleanly
+    // 2. Grade 1 Units -> Adventure Map shows all 5 real stations & launches bottom sheet cleanly
     await page.click('[data-open-grade="grade1"]');
     await page.waitForURL(/#\/grade\/1$/);
-    await page.click('text=الوحدة التمهيدية: الأعداد حتى 10');
+    await page.waitForSelector('[data-grade-units-page="grade1"]');
+    await page.click('[data-featured-unit="g1_u0"] [data-featured-unit-cta="true"]');
     await page.waitForURL(/#\/grade\/1\/u0$/);
     await page.click('[data-lesson-node="g1_u0_l5"]');
     await page.waitForSelector('div[role="dialog"]:has-text("الدرس 5: الأعداد: 6، 7، 8")');
     await page.keyboard.press('Escape');
     await page.waitForTimeout(260);
 
-    // 3. Return to Catalog and verify Search & Topics tabs work cleanly
-    await page.click('[data-open-grades-list="true"]');
+    // 3. Return to Units -> Grades and verify secondary Search & Topics tabs inside More sheet work cleanly
+    await page.click('[data-back-to-units="true"]');
+    await page.waitForURL(/#\/grade\/1$/);
+    await page.click('[data-back-to-grades="true"]');
     await page.waitForURL(/#\/grades$/);
-    await page.fill('input[placeholder="ماذا تريد أن تتعلّم؟"]', 'الملايين');
+    await page.click('nav[aria-label="التنقل الرئيسي"] button:has-text("المزيد")');
+    await page.click('[data-open-catalog-search="true"]');
+    await page.fill('input[role="searchbox"]', 'الملايين');
     await page.waitForSelector('text=الدرس 1: القيمة المنزلية ضمن الملايين');
     await page.click('button[aria-label="مسح البحث"]');
     await page.click('button[role="tab"]:has-text("المواضيع")');
     await page.waitForSelector('div[role="tabpanel"][aria-label="قائمة المواضيع"]');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(260);
 
     // 4. Native React Lesson Maps + Station Sheet + Display Prefs + Finish Report
     await page.goto(`${srv.url}/#/lesson/lesson1`, { waitUntil: 'networkidle' });

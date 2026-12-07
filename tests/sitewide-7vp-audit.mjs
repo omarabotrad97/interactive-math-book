@@ -15,6 +15,7 @@ const MIME_TYPES = {
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
   '.woff': 'font/woff',
@@ -83,7 +84,11 @@ async function run() {
 
   const routes = [
     { key: 'catalog', path: '/', ready: '#grades-grid' },
+    { key: 'g1-units', path: '/#/grade/1', ready: '[data-grade-units-page="grade1"]' },
+    { key: 'g5-units', path: '/#/grade/5', ready: '[data-grade-units-page="grade5"]' },
     { key: 'g1-map', path: '/#/grade/1/u0', ready: '#g1-u0-lessons-grid, main' },
+    { key: 'g5-u1-map', path: '/#/grade/5/u1', ready: '[data-unit-map="grade5_u1"]' },
+    { key: 'g5-u2-map', path: '/#/grade/5/u2', ready: '[data-unit-map="grade5_u2"]' },
     { key: 'g1-l1-s1', path: '/#/g1/u0-lesson1?slide=0', ready: '#g1-position-view[data-g1-ready="true"]' },
     { key: 'g1-l2', path: '/#/g1/u0-lesson2', ready: '#g1-numbers123-view[data-g1-ready="true"]' },
     { key: 'g1-l5', path: '/#/g1/u0-lesson5', ready: '#g1-numbers678-view[data-g1-ready="true"]' },
@@ -139,6 +144,10 @@ async function run() {
     const axeDesktop = {};
     for (const r of [
       { key: 'catalog', path: '/', ready: '#grades-grid' },
+      { key: 'g1-units', path: '/#/grade/1', ready: '[data-grade-units-page="grade1"]' },
+      { key: 'g5-units', path: '/#/grade/5', ready: '[data-grade-units-page="grade5"]' },
+      { key: 'g5-u1-map', path: '/#/grade/5/u1', ready: '[data-unit-map="grade5_u1"]' },
+      { key: 'g5-u2-map', path: '/#/grade/5/u2', ready: '[data-unit-map="grade5_u2"]' },
       { key: 'g5-map', path: '/#/lesson/lesson1', ready: 'h1' },
       { key: 'g1-l1-s1', path: '/#/g1/u0-lesson1?slide=0', ready: '#g1-position-view[data-g1-ready="true"]' },
     ]) {

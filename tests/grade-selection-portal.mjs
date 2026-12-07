@@ -206,18 +206,30 @@ async function run() {
     await page.waitForSelector('#duo-grade-btn-grade5:has-text("تابع المغامرة")');
     await maybeShot(page, 'grades-mobile-progress-390x844.png');
 
-    // 3. Test whole-card clickability (`article[data-grade-card="grade1"]` -> `/#/grade/1`) -> Unit 0 -> Map -> Back to Grades
+    // 3. Test whole-card clickability (`article[data-grade-card="grade1"]` -> `/#/grade/1`) -> Unit 0 Map -> Back to Units -> Back to Grades
     await page.click('[data-grade-card="grade1"] h2');
     await page.waitForURL(/#\/grade\/1$/);
-    await page.click('text=الوحدة التمهيدية: الأعداد حتى 10');
+    await page.waitForSelector('[data-grade-units-page="grade1"]');
+    await page.waitForSelector('[data-featured-unit="g1_u0"]');
+    await page.click('[data-open-unit-map="g1_u0"]');
     await page.waitForURL(/#\/grade\/1\/u0$/);
     await page.waitForSelector('[data-world-segment="north-forests"]');
-    await page.click('[data-open-grades-list="true"]');
+    await page.click('[data-back-to-units="true"]');
+    await page.waitForURL(/#\/grade\/1$/);
+    await page.waitForSelector('[data-grade-units-page="grade1"]');
+    await page.click('[data-back-to-grades="true"]');
     await page.waitForURL(/#\/grades$/);
     await page.waitForSelector('#grades-grid');
 
-    // 4. Test Grade 5 card opens `/#/grade/5`
+    // 4. Test Grade 5 card opens `/#/grade/5` -> Petra Kingdom Unit 1 Map -> Back to Grade 5 Units
     await page.click('[data-grade-card="grade5"] h2');
+    await page.waitForURL(/#\/grade\/5$/);
+    await page.waitForSelector('[data-grade-units-page="grade5"]');
+    await page.waitForSelector('[data-featured-unit="g5_u1"]');
+    await page.click('[data-open-unit-map="g5_u1"]');
+    await page.waitForURL(/#\/grade\/5\/u1$/);
+    await page.waitForSelector('[data-world-segment="petra-kingdom"]');
+    await page.click('[data-back-to-units="true"]');
     await page.waitForURL(/#\/grade\/5$/);
 
     // 5. Tablet (`768x1024`) & Desktop (`1366x768`) 2-col layout + axe check

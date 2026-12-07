@@ -284,6 +284,199 @@ export function LessonStationArt({
     );
   }
 
+  if (resolvedKind === 'project') {
+    // Storybook rolled treasure map & golden compass representing Unit Project
+    return (
+      <svg viewBox="0 0 64 64" className={className} aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id={`projBg_${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#fff2d6" />
+            <stop offset="100%" stopColor="#f8d89c" />
+          </linearGradient>
+        </defs>
+        <circle cx="32" cy="32" r="29" fill={`url(#projBg_${uid})`} />
+        <rect x="14" y="18" width="36" height="28" rx="5" fill="#fffaf0" stroke="#8a4f16" strokeWidth="2" />
+        <path d="M 21 38 Q 27 26 33 32 T 44 24" fill="none" stroke="#c85c28" strokeWidth="2.4" strokeDasharray="3 2.5" strokeLinecap="round" />
+        <circle cx="21" cy="38" r="3" fill="#0b6049" />
+        <circle cx="44" cy="24" r="3.4" fill="#e24334" stroke="#7e1a12" strokeWidth="1.2" />
+        <circle cx="44" cy="44" r="9.5" fill="#f5b82e" stroke="#7a4b06" strokeWidth="1.8" />
+        <path d="M 44 37.5 L 46.5 44 L 44 50.5 L 41.5 44 Z" fill="#0b6049" />
+      </svg>
+    );
+  }
+
+  if (resolvedKind === 'placeValue') {
+    // Three-period place value towers (Ones, Thousands, Millions)
+    return (
+      <svg viewBox="0 0 64 64" className={className} aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id={`pvBg_${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#e5f7ee" />
+            <stop offset="100%" stopColor="#b8e5ce" />
+          </linearGradient>
+        </defs>
+        <circle cx="32" cy="32" r="29" fill={`url(#pvBg_${uid})`} />
+        <rect x="13" y="34" width="11" height="16" rx="3" fill="#2d9d62" stroke="#135933" strokeWidth="1.8" />
+        <rect x="26.5" y="25" width="11" height="25" rx="3" fill="#2885c7" stroke="#124b78" strokeWidth="1.8" />
+        <rect x="40" y="16" width="11" height="34" rx="3" fill="#ea6a28" stroke="#8a3307" strokeWidth="1.8" />
+        <line x1="10" y1="50" x2="54" y2="50" stroke="#164636" strokeWidth="2.6" strokeLinecap="round" />
+        <circle cx="45.5" cy="11.5" r="2.8" fill="#f5b82e" stroke="#7a4b06" strokeWidth="1.2" />
+      </svg>
+    );
+  }
+
+  if (resolvedKind === 'compare') {
+    // Golden desert balance scale representing Comparing & Ordering Numbers
+    return (
+      <svg viewBox="0 0 64 64" className={className} aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id={`cmpBg_${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#e8f3ff" />
+            <stop offset="100%" stopColor="#c4dffb" />
+          </linearGradient>
+        </defs>
+        <circle cx="32" cy="32" r="29" fill={`url(#cmpBg_${uid})`} />
+        <path d="M 32 16 V 48" stroke="#7a4b06" strokeWidth="3.2" strokeLinecap="round" />
+        <rect x="21" y="46" width="22" height="5" rx="2.5" fill="#98600d" />
+        <line x1="14" y1="24" x2="50" y2="21" stroke="#c88116" strokeWidth="3" strokeLinecap="round" />
+        <path d="M 14 24 L 10 35 H 18 Z" fill="none" stroke="#7a4b06" strokeWidth="1.5" />
+        <path d="M 9 35 Q 14 41 19 35 Z" fill="#f5b82e" stroke="#7a4b06" strokeWidth="1.5" />
+        <path d="M 50 21 L 46 32 H 54 Z" fill="none" stroke="#7a4b06" strokeWidth="1.5" />
+        <path d="M 45 32 Q 50 38 55 32 Z" fill="#f5b82e" stroke="#7a4b06" strokeWidth="1.5" />
+        <circle cx="32" cy="22.5" r="3.4" fill="#0b6049" stroke="#ffffff" strokeWidth="1.4" />
+      </svg>
+    );
+  }
+
+  if (resolvedKind === 'addSub') {
+    // Bright mosaic Plus & Minus tiles for Addition & Subtraction
+    return (
+      <svg viewBox="0 0 64 64" className={className} aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id={`asBg_${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#fff1e6" />
+            <stop offset="100%" stopColor="#ffd7ba" />
+          </linearGradient>
+        </defs>
+        <circle cx="32" cy="32" r="29" fill={`url(#asBg_${uid})`} />
+        <rect x="12" y="16" width="22" height="22" rx="6" fill="#0b6049" stroke="#063d2e" strokeWidth="1.8" />
+        <path d="M 23 21 V 33 M 17 27 H 29" stroke="#ffffff" strokeWidth="3.2" strokeLinecap="round" />
+        <rect x="30" y="28" width="22" height="22" rx="6" fill="#d95c26" stroke="#7e2c0a" strokeWidth="1.8" />
+        <path d="M 35 39 H 47" stroke="#ffffff" strokeWidth="3.2" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (resolvedKind === 'negative') {
+    // Thermometer & sea-level horizon representing Negative Numbers
+    return (
+      <svg viewBox="0 0 64 64" className={className} aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id={`negBg_${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#e6f6ff" />
+            <stop offset="100%" stopColor="#b8e2f8" />
+          </linearGradient>
+        </defs>
+        <circle cx="32" cy="32" r="29" fill={`url(#negBg_${uid})`} />
+        <rect x="26" y="11" width="12" height="31" rx="6" fill="#ffffff" stroke="#185b86" strokeWidth="2" />
+        <circle cx="32" cy="45" r="9" fill="#2885c7" stroke="#185b86" strokeWidth="2" />
+        <rect x="29.5" y="24" width="5" height="19" rx="2.5" fill="#2885c7" />
+        <line x1="14" y1="30" x2="22" y2="30" stroke="#e24334" strokeWidth="2.8" strokeLinecap="round" />
+        <path d="M 43 22 H 51 M 47 18 V 26" stroke="#0b6049" strokeWidth="2.4" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (resolvedKind === 'tablePlan') {
+    // Organized data table card & golden checkmark
+    return (
+      <svg viewBox="0 0 64 64" className={className} aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id={`tblBg_${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#f3ecff" />
+            <stop offset="100%" stopColor="#d9c6fa" />
+          </linearGradient>
+        </defs>
+        <circle cx="32" cy="32" r="29" fill={`url(#tblBg_${uid})`} />
+        <rect x="14" y="16" width="36" height="32" rx="6" fill="#ffffff" stroke="#5b349e" strokeWidth="2" />
+        <rect x="14" y="16" width="36" height="9" rx="4" fill="#6e42bd" />
+        <line x1="14" y1="32" x2="50" y2="32" stroke="#b9a3e3" strokeWidth="1.6" />
+        <line x1="14" y1="40" x2="50" y2="40" stroke="#b9a3e3" strokeWidth="1.6" />
+        <line x1="26" y1="25" x2="26" y2="48" stroke="#b9a3e3" strokeWidth="1.6" />
+        <line x1="38" y1="25" x2="38" y2="48" stroke="#b9a3e3" strokeWidth="1.6" />
+      </svg>
+    );
+  }
+
+  if (resolvedKind === 'exam') {
+    // Golden trophy shield medal for Unit Final Exam
+    return (
+      <svg viewBox="0 0 64 64" className={className} aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id={`exBg_${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#fff4cf" />
+            <stop offset="100%" stopColor="#ffd772" />
+          </linearGradient>
+        </defs>
+        <circle cx="32" cy="32" r="29" fill={`url(#exBg_${uid})`} />
+        <path
+          d="M 32 12 L 48 18 V 33 C 48 43 41 49 32 53 C 23 49 16 43 16 33 V 18 Z"
+          fill="#f5b82e"
+          stroke="#7a4b06"
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M 32 22 L 34.8 28 L 41.2 28.8 L 36.4 33.2 L 37.8 39.5 L 32 36.2 L 26.2 39.5 L 27.6 33.2 L 22.8 28.8 L 29.2 28 Z"
+          fill="#ffffff"
+          stroke="#98600d"
+          strokeWidth="1.2"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+
+  if (resolvedKind === 'gridMultiply') {
+    // Lattice & intersecting lines for Unit 2 Project
+    return (
+      <svg viewBox="0 0 64 64" className={className} aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id={`gmBg_${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#ffefe0" />
+            <stop offset="100%" stopColor="#fad0a7" />
+          </linearGradient>
+        </defs>
+        <circle cx="32" cy="32" r="29" fill={`url(#gmBg_${uid})`} />
+        <line x1="16" y1="24" x2="48" y2="24" stroke="#9e470f" strokeWidth="3" strokeLinecap="round" />
+        <line x1="16" y1="40" x2="48" y2="40" stroke="#9e470f" strokeWidth="3" strokeLinecap="round" />
+        <line x1="24" y1="16" x2="24" y2="48" stroke="#0b6049" strokeWidth="3" strokeLinecap="round" />
+        <line x1="40" y1="16" x2="40" y2="48" stroke="#0b6049" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="24" cy="24" r="3.4" fill="#f5b82e" stroke="#7a4b06" strokeWidth="1.3" />
+        <circle cx="40" cy="24" r="3.4" fill="#f5b82e" stroke="#7a4b06" strokeWidth="1.3" />
+        <circle cx="24" cy="40" r="3.4" fill="#f5b82e" stroke="#7a4b06" strokeWidth="1.3" />
+        <circle cx="40" cy="40" r="3.4" fill="#f5b82e" stroke="#7a4b06" strokeWidth="1.3" />
+      </svg>
+    );
+  }
+
+  if (resolvedKind === 'mentalMath') {
+    // Crisp multiplication sparkle & golden bolt for Mental Multiplication
+    return (
+      <svg viewBox="0 0 64 64" className={className} aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id={`mmBg_${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#e8f8f0" />
+            <stop offset="100%" stopColor="#bde8d1" />
+          </linearGradient>
+        </defs>
+        <circle cx="32" cy="32" r="29" fill={`url(#mmBg_${uid})`} />
+        <rect x="16" y="16" width="32" height="32" rx="10" fill="#9e470f" stroke="#5f2704" strokeWidth="2" />
+        <path d="M 24 24 L 40 40 M 40 24 L 24 40" stroke="#ffe382" strokeWidth="4.2" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
   // Locked future/gated station padlock
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true" focusable="false">
