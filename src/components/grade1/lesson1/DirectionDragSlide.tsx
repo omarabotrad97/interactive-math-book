@@ -309,8 +309,13 @@ export function DirectionDragSlide({
       rightArrow?.setAttribute('data-selected', String(slideCfg.targetDir === 'right'));
       leftArrow?.setAttribute('data-selected', String(slideCfg.targetDir === 'left'));
 
-      if (viaDrag) {
-        glideToOffset(slideCfg.targetDx, 0, 260, () => {
+      const isAlreadyAtTargetSide =
+        Math.sign(dragRef.current.dragX) === Math.sign(slideCfg.targetDx) &&
+        Math.abs(dragRef.current.dragX) >= 24;
+      const hasCustomOffset = Math.abs(dragRef.current.dragX) >= 12;
+
+      if (viaDrag || hasCustomOffset) {
+        glideToOffset(slideCfg.targetDx, 0, isAlreadyAtTargetSide ? 220 : 340, () => {
           applyDragOffset(0, 0);
           walker?.setAttribute('data-walk', slideCfg.walkDoneAttr);
           shadowWalker?.setAttribute('data-walk', slideCfg.walkDoneAttr);
@@ -402,7 +407,7 @@ export function DirectionDragSlide({
       playHintSound();
       speakLine(slideCfg.hintMsg);
 
-      if (fromDrag) {
+      if (fromDrag || Math.abs(dragRef.current.dragX) > 2) {
         glideToOffset(0, 0, 320, () => triggerLand(monkey));
       }
     },
@@ -424,6 +429,10 @@ export function DirectionDragSlide({
   walkSuccessRef.current = runTargetWalkSuccess;
   const wrongHintRef = useRef(runWrongDirectionHint);
   wrongHintRef.current = runWrongDirectionHint;
+  const mutedRef = useRef(muted);
+  mutedRef.current = muted;
+  const speakLineRef = useRef(speakLine);
+  speakLineRef.current = speakLine;
 
   useEffect(() => {
     if (!assetsReady || !sceneStageRef.current) return;
@@ -474,7 +483,7 @@ export function DirectionDragSlide({
         if (dir === slideCfg.targetDir) {
           triggerWave(monkey);
           triggerDirCue(slideCfg.cueSuccess, 1350);
-          speakLine(successTextRef.current);
+          speakLineRef.current(successTextRef.current);
         }
         return;
       }
@@ -493,7 +502,7 @@ export function DirectionDragSlide({
       if (phaseRef.current === 'correct') {
         triggerWave(monkey);
         triggerDirCue(slideCfg.cueSuccess, 1350);
-        speakLine(successTextRef.current);
+        speakLineRef.current(successTextRef.current);
         return;
       }
 
@@ -519,7 +528,7 @@ export function DirectionDragSlide({
       }
       svg.setAttribute('data-drag', 'active');
       svg.setAttribute('data-hover-zone', 'none');
-      if (!muted) gWin.G1Audio?.playPickupPop?.();
+      if (!mutedRef.current) gWin.G1Audio?.playPickupPop?.();
 
       const onMove = (moveEv: PointerEvent) => {
         if (!dragRef.current.isDragging || moveEv.pointerId !== dragRef.current.activePointerId) {
@@ -587,7 +596,7 @@ export function DirectionDragSlide({
           if (slideCfg.targetDir === 'left') walkSuccessRef.current(true);
           else wrongHintRef.current(true);
         } else {
-          if (!muted) gWin.G1Audio?.playSoftDrop?.();
+          if (!mutedRef.current) gWin.G1Audio?.playSoftDrop?.();
           glideToOffset(0, 0, 220, () => triggerLand(monkey));
         }
       };
@@ -660,19 +669,18 @@ export function DirectionDragSlide({
     cancelGlide,
     getSceneEls,
     glideToOffset,
-    muted,
     scheduleTimer,
     slideCfg,
-    speakLine,
     triggerDirCue,
     triggerLand,
     triggerWave,
   ]);
 
   const handleSelectCard = (dir: DirKey) => {
+    const { rightArrow, leftArrow, walker, shadowWalker, svg, monkey } = getSceneEls();
     if (phase === 'correct') {
       if (dir === slideCfg.targetDir) {
-        triggerWave(getSceneEls().monkey);
+        triggerWave(monkey);
         triggerDirCue(slideCfg.cueSuccess, 1350);
         speakLine(successTextRef.current);
       }
@@ -684,9 +692,33 @@ export function DirectionDragSlide({
       setFeedbackTone('idle');
       setFeedbackMessage('');
     }
-    const { rightArrow, leftArrow } = getSceneEls();
     rightArrow?.setAttribute('data-selected', String(dir === 'right'));
     leftArrow?.setAttribute('data-selected', String(dir === 'left'));
+
+    cancelGlide();
+    if (dragRef.current.leanTimer) {
+      window.clearTimeout(dragRef.current.leanTimer);
+      dragRef.current.leanTimer = null;
+    }
+    walker?.setAttribute('data-walk', 'idle');
+    shadowWalker?.setAttribute('data-walk', 'idle');
+    svg?.setAttribute('data-drag', 'idle');
+    svg?.setAttribute('data-hover-zone', dir);
+    if (monkey) {
+      monkey.setAttribute('data-mood', 'idle');
+      monkey.setAttribute('data-grab', 'idle');
+      monkey.setAttribute('data-drag-lean', dir);
+    }
+    if (!muted) {
+      (window as G1ArtWindow).G1Audio?.playStepHop?.(dir === 'right' ? 2 : 1);
+    }
+    const targetDx = dir === 'right' ? 136 : -136;
+    glideToOffset(targetDx, 0, 260, () => {
+      const els = getSceneEls();
+      els.svg?.setAttribute('data-hover-zone', 'none');
+      els.monkey?.setAttribute('data-drag-lean', 'center');
+      triggerLand(els.monkey);
+    });
   };
 
   const handleCheck = () => {

@@ -237,13 +237,25 @@ async function run() {
     await page.waitForSelector('#g1-feedback[data-tone="correct"]');
     report.flows.positional = 'Slides 2-4 solved & verified';
 
-    // B) Slides 5-6 (DirectionDragSlide): Real SVG pointer drag on Slide 5 + ArrowLeft on Slide 6
+    // B) Slides 5-6 (DirectionDragSlide): Card tap moves monkey immediately + SVG pointer drag on Slide 5 + ArrowLeft on Slide 6
     await page.click('#g1-next-action-btn');
     await page.waitForURL(/#\/g1\/u0-lesson1\?slide=4$/);
     await page.waitForSelector('#g1-dir-monkey');
     await page.click('button[aria-label="تحريك القرد إلى اليسار"]');
+    await page.waitForTimeout(350);
+    const leftDragTf = await page.evaluate(() =>
+      document.getElementById('g1-monkey-drag-offset')?.getAttribute('transform') || '',
+    );
+    const leftMatch = /translate\(\s*(-?\d+(?:\.\d+)?)/.exec(leftDragTf);
+    assert.ok(leftMatch && Number(leftMatch[1]) < -100, `Expected monkey to glide left on card tap, got ${leftDragTf}`);
     await page.click('#g1-primary-check-btn');
     await page.waitForSelector('#g1-feedback[data-tone="hint"]');
+    await page.waitForTimeout(380);
+    const resetDragTf = await page.evaluate(() =>
+      document.getElementById('g1-monkey-drag-offset')?.getAttribute('transform') || '',
+    );
+    const resetMatch = /translate\(\s*(-?\d+(?:\.\d+)?)/.exec(resetDragTf);
+    assert.ok(resetMatch && Math.abs(Number(resetMatch[1])) < 5, `Expected monkey to glide back to center after wrong check, got ${resetDragTf}`);
     // Real pointer drag on SVG monkey toward right arrow
     const monkeyBox = await page.locator('#g1-dir-monkey').boundingBox();
     assert.ok(monkeyBox, 'Expected monkey SVG boundingBox on Slide 5');
@@ -433,6 +445,38 @@ async function run() {
       0,
       'Slide 5 touch drag must not fire pointercancel',
     );
+
+    // Reset Slide 5 cleanly via Retry button and test mobile AnswerCard taps move monkey immediately on Slide 5 & Slide 6 + Check solves cleanly
+    await touchPage.tap('#g1-retry-btn');
+    await touchPage.waitForSelector('#g1-feedback[data-tone="idle"]');
+    await touchPage.tap('button[aria-label="تحريك القرد إلى اليمين"]');
+    await touchPage.waitForTimeout(350);
+    const rightCardTf = await touchPage.evaluate(() =>
+      document.getElementById('g1-monkey-drag-offset')?.getAttribute('transform') || '',
+    );
+    const rightMatch = /translate\(\s*(-?\d+(?:\.\d+)?)/.exec(rightCardTf);
+    assert.ok(rightMatch && Number(rightMatch[1]) > 100, `Expected monkey to glide right on mobile card tap, got ${rightCardTf}`);
+    await maybeShot(touchPage, 's05-card-tap-moved-390x844.png');
+    await touchPage.tap('#g1-primary-check-btn');
+    await touchPage.waitForSelector('#g1-feedback[data-tone="correct"]', { timeout: 5000 });
+    const doneWalkAttr = await touchPage.evaluate(() =>
+      document.getElementById('g1-monkey-walker')?.getAttribute('data-walk'),
+    );
+    assert.equal(doneWalkAttr, 'right-done', 'Expected right-done state after checking right selection');
+
+    // Slide 6 SVG right/left arrow tap via real CDP touch event on #g1-dir-left
+    await touchPage.goto(`${srv.url}/#/g1/u0-lesson1?slide=5`, { waitUntil: 'networkidle' });
+    await touchPage.waitForSelector('#g1-dir-left');
+    const s6ArrowBox = await touchPage.locator('#g1-dir-left').boundingBox();
+    assert.ok(s6ArrowBox, 'Expected Slide 6 left SVG arrow box');
+    const ax = Math.round(s6ArrowBox.x + s6ArrowBox.width / 2);
+    const ay = Math.round(s6ArrowBox.y + s6ArrowBox.height / 2);
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: ax, y: ay, id: 3 }],
+    });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await touchPage.waitForSelector('#g1-feedback[data-tone="correct"]', { timeout: 5000 });
 
     await touchPage.goto(`${srv.url}/#/g1/u0-lesson1?slide=15`, { waitUntil: 'networkidle' });
     await touchPage.waitForSelector('#g1-home-monkey');
