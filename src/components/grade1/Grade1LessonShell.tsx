@@ -1,3 +1,20 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Play,
+  RotateCcw,
+  Sparkles,
+  Star,
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { useBookStore } from '../../stores/useBookStore';
+import { useTutorStore } from '../../stores/useTutorStore';
+import { BidiNumber } from '../ui/BidiNumber';
+import { SecondaryButton } from '../ui/Buttons';
+import { LessonLayout } from '../lesson/LessonLayout';
+import { SmartTeacherBubble } from '../tutor';
+
 export type Grade1RouteSlug =
   | 'u0-lesson1'
   | 'u0-lesson2'
@@ -195,10 +212,18 @@ export interface Grade1LessonShellProps {
   onExitBeforeReady?: () => void;
 }
 
+const LESSON_NUM_BY_SLUG: Record<Grade1RouteSlug, number> = {
+  'u0-lesson1': 1,
+  'u0-lesson2': 2,
+  'u0-lesson3': 3,
+  'u0-lesson4': 4,
+  'u0-lesson5': 5,
+  'cars-preview': 5,
+};
+
 /**
- * Unified declarative JSX lesson shell replacing all 5 duplicated Grade 1 HTML view blocks.
- * Renders exact mobile-first topbar, progress bar, prompt dock, interactive stage container,
- * status feedback region, and lesson-specific primary action controls.
+ * Unified declarative React shell (`LessonLayout fillHeight`) hosting Grade 1 Unit 0
+ * interactive lessons (`u0-lesson2..5` & `cars-preview`) behind G1SharedEngine contracts.
  */
 export function Grade1LessonShell({
   config,
@@ -208,291 +233,333 @@ export function Grade1LessonShell({
   const p = config.prefix;
   const stageId = config.actionMode === 'legacyRow' ? 'g1-scene-stage' : `${p}-stage`;
 
-  return (
-    <section
-      id={config.hostId}
-      className={config.hostClassName}
-      data-g1-ready={!isLoading ? 'true' : 'false'}
-      aria-label={config.ariaLabel}
-    >
-      <div className={config.appClassName} id={config.appId}>
-        <header className="g1-topbar" aria-label="شريط التنقل والتقدّم والصوت">
-          <div className="g1-progress-cluster">
-            <button
-              type="button"
-              className="g1-btn g1-btn-back"
-              id={`${p}-exit-btn`}
-              data-audio-role="nav"
-              onClick={() => {
-                if (isLoading && onExitBeforeReady) onExitBeforeReady();
-              }}
-              aria-label="العودة إلى دروس الصف الأول"
-              title="العودة إلى دروس الصف الأول"
-            >
-              <svg
-                className="g1-btn-svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <line x1="5" y1="12" x2="19" y2="12" />
-                <polyline points="12 5 19 12 12 19" />
-              </svg>
-              <span className="g1-btn-back-label">الدروس</span>
-            </button>
+  const totalPoints = useBookStore((s) => s.totalPoints);
+  const openTutor = useTutorStore((s) => s.openTutor);
+  const tutorOpen = useTutorStore((s) => s.isOpen);
+  const setSlideContext = useTutorStore((s) => s.setSlideContext);
 
-            {config.actionMode === 'carsPreview' ? (
+  const [showTeacherBubble, setShowTeacherBubble] = useState(false);
+
+  const badgeRef = useRef<HTMLSpanElement | null>(null);
+  const promptRef = useRef<HTMLHeadingElement | null>(null);
+  const primaryBtnRef = useRef<HTMLButtonElement | null>(null);
+  const muteIconRef = useRef<HTMLSpanElement | null>(null);
+
+  // Seed initial text in externally mutated leaf elements ONCE on mount so
+  // React virtual DOM updates (e.g., points / tutor bubble) never overwrite
+  // G1SharedEngine's live DOM mutations (`badge`, `prompt`, `primaryBtn`, `muteIcon`).
+  useEffect(() => {
+    if (badgeRef.current && badgeRef.current.childNodes.length === 0) {
+      badgeRef.current.innerHTML = `<bdi dir="ltr">1 / ${config.defaultTotalSlides}</bdi>`;
+    }
+    if (promptRef.current && !promptRef.current.textContent && isLoading) {
+      promptRef.current.textContent = 'جارٍ تحميل الدرس التفاعلي...';
+    }
+    if (
+      primaryBtnRef.current &&
+      config.actionMode !== 'legacyRow' &&
+      !primaryBtnRef.current.textContent
+    ) {
+      primaryBtnRef.current.textContent = 'تحقّق';
+    }
+    if (muteIconRef.current && muteIconRef.current.childNodes.length === 0) {
+      muteIconRef.current.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>';
+    }
+  }, [config.actionMode, config.defaultTotalSlides, isLoading]);
+
+  // Keep SmartTeacher synchronized with the live G1SharedEngine slide prompt & counter.
+  useEffect(() => {
+    const syncContextFromDom = () => {
+      const promptText = promptRef.current?.textContent?.trim() || config.ariaLabel;
+      const badgeText = badgeRef.current?.textContent?.trim() || '';
+      setSlideContext({
+        grade: 'grade1',
+        g1LessonKey: config.storeKey || config.slug,
+        lesson: LESSON_NUM_BY_SLUG[config.slug] ?? 2,
+        lessonTitle: config.ariaLabel,
+        stationTitle: badgeText
+          ? `${config.progressLabel} (${badgeText})`
+          : config.progressLabel,
+        slideTitle: promptText,
+        questionPrompt: promptText,
+      });
+    };
+
+    syncContextFromDom();
+
+    const observer = new MutationObserver(() => {
+      syncContextFromDom();
+    });
+    if (promptRef.current) {
+      observer.observe(promptRef.current, {
+        childList: true,
+        characterData: true,
+        subtree: true,
+      });
+    }
+    if (badgeRef.current) {
+      observer.observe(badgeRef.current, {
+        childList: true,
+        characterData: true,
+        subtree: true,
+      });
+    }
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [config.ariaLabel, config.progressLabel, config.slug, config.storeKey, setSlideContext]);
+
+  return (
+    <LessonLayout
+      id={config.hostId}
+      ready={!isLoading}
+      ariaLabel={config.ariaLabel}
+      fillHeight
+      className={cn(config.hostClassName, 'g1-unified-lesson')}
+      header={
+        <header
+          aria-label="شريط الدرس العلوي والتقدّم"
+          className="shrink-0 border-b border-[var(--border-muted)] bg-[var(--surface-card)]/95 backdrop-blur-sm pt-[max(6px,var(--safe-top))] pb-1.5 px-2 sm:px-5 sm:pt-2 sm:pb-2"
+        >
+          <div className="mx-auto flex max-w-4xl lg:max-w-5xl items-center justify-between gap-1 sm:gap-3 min-w-0">
+            <div className="flex shrink-0 items-center gap-1">
               <button
                 type="button"
-                className="g1-btn g1p-reset-btn"
-                id="g1p-reset-btn"
-                data-audio-role="action"
-                aria-label="إعادة النشاط"
-                title="إعادة النشاط"
+                id={`${p}-exit-btn`}
+                data-audio-role="nav"
+                onClick={() => {
+                  if (isLoading && onExitBeforeReady) onExitBeforeReady();
+                }}
+                aria-label="العودة إلى الدروس"
+                title="العودة إلى الدروس"
+                className="inline-flex min-h-[var(--touch-min)] min-w-[44px] items-center justify-center gap-0 sm:gap-1.5 rounded-[var(--radius-sm)] border-2 border-[var(--border-neutral)] bg-[var(--surface-card)] px-2.5 sm:px-3.5 py-2 font-bold text-[var(--ink-dark)] shadow-[0_var(--btn-tactile-lip-sm)_0_0_var(--surface-lip)] transition-all hover:bg-[var(--surface-muted)] hover:border-[var(--border-soft)] active:translate-y-[2px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] cursor-pointer select-none"
               >
-                <svg
-                  className="g1-btn-svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                  <path d="M3 3v5h5" />
-                </svg>
-                <span className="g1p-reset-label">إعادة</span>
+                <ArrowRight className="h-[18px] w-[18px]" aria-hidden="true" />
+                <span className="hidden sm:inline text-[length:var(--text-xs)] font-bold">
+                  الدروس
+                </span>
               </button>
-            ) : (
-              <nav
-                className="g1-slide-nav"
-                id={`${p}-slide-nav`}
-                aria-label={config.navAriaLabel}
-                hidden={config.hideSingleSlideNav}
-              >
-                <button
-                  type="button"
-                  className="g1-btn g1-btn-icon"
-                  id={`${p}-prev-slide`}
-                  data-audio-role="nav"
-                  aria-label={config.prevAriaLabel}
-                  title={config.prevAriaLabel}
-                >
-                  <svg
-                    className="g1-btn-svg"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <polyline points="9 18 15 12 9 6" />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  className="g1-btn g1-btn-icon"
-                  id={`${p}-next-slide`}
-                  data-audio-role="nav"
-                  aria-label={config.nextAriaLabel}
-                  title={config.nextAriaLabel}
-                >
-                  <svg
-                    className="g1-btn-svg"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <polyline points="15 18 9 12 15 6" />
-                  </svg>
-                </button>
-              </nav>
-            )}
-
-            <div
-              className="g1-progress-track"
-              id={`${p}-progress-track`}
-              role="progressbar"
-              aria-label={config.progressLabel}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={0}
-            >
-              <span className="g1-progress-fill" id={`${p}-progress-fill`} />
             </div>
 
-            <span
-              className="g1-slide-badge"
-              id={`${p}-slide-badge`}
-              aria-label={config.slideUnitWord}
-            >
-              <bdi dir="ltr">1 / {config.defaultTotalSlides}</bdi>
-            </span>
-          </div>
-
-          <div className="g1-audio-controls">
-            <button
-              type="button"
-              className="g1-btn g1-btn-speak"
-              id={`${p}-speak-btn`}
-              data-audio-role="speak"
-              aria-label="استمع إلى التعليمة"
-              title="استمع إلى التعليمة"
-            >
-              <svg
-                className="g1-btn-svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="9.5" />
-                <polygon points="10 8.5 16 12 10 15.5 10 8.5" fill="currentColor" stroke="none" />
-              </svg>
-              <span className="g1-btn-speak-label">استمع</span>
-            </button>
-
-            <button
-              type="button"
-              className="g1-btn g1-btn-icon"
-              id={`${p}-mute-btn`}
-              data-audio-role="mute"
-              aria-label="كتم الصوت"
-              aria-pressed="false"
-              title="كتم الصوت"
-            >
-              <span id={`${p}-mute-icon`}>
-                <svg
-                  className="g1-btn-svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
+            <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2.5">
+              <div className="min-w-[28px] flex-1">
+                <div
+                  className="h-3 sm:h-3.5 w-full overflow-hidden rounded-[var(--radius-pill)] border border-[var(--border-neutral)] bg-[var(--surface-muted)]"
+                  id={`${p}-progress-track`}
+                  role="progressbar"
+                  aria-label={config.progressLabel}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={0}
                 >
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-                </svg>
+                  <span
+                    className="block h-full w-0 rounded-[var(--radius-pill)] bg-[var(--brand-primary)] transition-[width] duration-300 ease-out"
+                    id={`${p}-progress-fill`}
+                  />
+                </div>
+              </div>
+
+              <span
+                ref={badgeRef}
+                className="inline-flex shrink-0 items-center rounded-[var(--radius-pill)] border border-[var(--border-neutral)] bg-[var(--surface-muted)] px-2 py-0.5 text-[length:11px] sm:px-2.5 sm:py-1 sm:text-[length:var(--text-xs)] font-extrabold text-[var(--ink-dark)]"
+                id={`${p}-slide-badge`}
+                aria-label={config.slideUnitWord}
+              />
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+              <span
+                aria-label="النقاط"
+                className="hidden sm:inline-flex min-h-[var(--touch-min)] items-center gap-1 rounded-[var(--radius-pill)] border border-[var(--brand-gold-border)] bg-[var(--brand-gold-wash)] px-2.5 py-1 text-[length:var(--text-xs)] font-extrabold text-[var(--gold-ink)]"
+              >
+                <Star
+                  className="h-3.5 w-3.5 fill-current text-[var(--brand-gold)]"
+                  aria-hidden="true"
+                />
+                <BidiNumber value={totalPoints} format />
               </span>
-            </button>
+
+              <button
+                type="button"
+                className="g1r-header-btn inline-flex min-h-[var(--touch-min)] min-w-[var(--touch-min)] items-center justify-center rounded-[var(--radius-sm)] border-2 border-[var(--brand-primary-border)] bg-[var(--brand-primary-tint)] p-2 font-bold text-[var(--brand-primary-dark)] shadow-[0_var(--btn-tactile-lip-sm)_0_0_var(--surface-lip)] transition-all hover:bg-[var(--brand-primary-tint-deep)] active:translate-y-[2px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] cursor-pointer select-none"
+                id={`${p}-speak-btn`}
+                data-audio-role="speak"
+                aria-label="استمع إلى التعليمات"
+                title="استمع إلى التعليمات"
+              >
+                <Play className="h-[17px] w-[17px] fill-current" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                className="g1r-header-btn inline-flex min-h-[var(--touch-min)] min-w-[var(--touch-min)] items-center justify-center rounded-[var(--radius-sm)] border-2 border-[var(--border-neutral)] bg-[var(--surface-card)] p-2 font-bold text-[var(--ink-dark)] shadow-[0_var(--btn-tactile-lip-sm)_0_0_var(--surface-lip)] transition-all hover:bg-[var(--surface-muted)] active:translate-y-[2px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] cursor-pointer select-none"
+                id={`${p}-mute-btn`}
+                data-audio-role="mute"
+                aria-label="كتم الصوت"
+                aria-pressed="false"
+                title="كتم الصوت"
+              >
+                <span
+                  ref={muteIconRef}
+                  id={`${p}-mute-icon`}
+                  className="inline-flex items-center justify-center text-[var(--brand-primary)]"
+                />
+              </button>
+
+              <SecondaryButton
+                size="sm"
+                selected={tutorOpen || showTeacherBubble}
+                aria-label="المعلم الذكي"
+                title="المعلم الذكي"
+                onClick={() => setShowTeacherBubble((v) => !v)}
+                startIcon={
+                  <Sparkles
+                    className="h-4 w-4 text-[var(--brand-primary)]"
+                    aria-hidden="true"
+                  />
+                }
+                className="min-w-[44px] px-2.5 sm:px-3"
+              >
+                <span className="hidden md:inline text-[length:var(--text-xs)]">المعلم</span>
+              </SecondaryButton>
+            </div>
           </div>
         </header>
-
-        <section className={config.promptBarClass} aria-label="التعليمة">
-          <h2 className={config.promptClass} id={`${p}-prompt`}>
-            {isLoading ? 'جارٍ تحميل الدرس التفاعلي...' : ''}
-          </h2>
-          {config.hasStepDots ? <div className="g1n-step-dots" id={`${p}-step-dots`} hidden /> : null}
-          {config.actionMode === 'carsPreview' ? (
-            <div className="g1p-status-row" id="g1p-status-row" />
-          ) : null}
-        </section>
-
-        <div
-          className={config.stageClass}
-          id={stageId}
-          role="region"
-          aria-label="المشهد التفاعلي"
-        />
-
+      }
+      footer={
         <footer
-          className={config.footerClass}
           aria-label={
             config.actionMode === 'legacyRow'
               ? 'التغذية الراجعة وإعادة المحاولة'
               : 'التغذية الراجعة والإجراء الرئيسي'
           }
+          className="shrink-0 border-t border-[var(--border-muted)] bg-[var(--surface-card)]/95 backdrop-blur-sm pb-[max(8px,var(--safe-bottom))] pt-2 px-3 sm:px-6 sm:pt-2.5"
         >
-          <div
-            className={config.feedbackClass}
-            id={`${p}-feedback`}
-            data-tone="idle"
-            role="status"
-            aria-live="polite"
-            aria-atomic="true"
-          >
-            <span id={`${p}-feedback-icon`} aria-hidden="true" />
-            <p className={config.feedbackTextClass} id={`${p}-feedback-text`} />
-          </div>
-
-          {config.actionMode === 'legacyRow' ? (
-            <div className="g1-action-row" id="g1-action-row" hidden>
-              <button
-                type="button"
-                className="g1-btn g1-btn-primary"
-                id="g1-next-action-btn"
-                data-audio-role="nav"
-                hidden
-              >
-                <span>التالي</span>
-                <svg
-                  className="g1-btn-svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <polyline points="15 18 9 12 15 6" />
-                </svg>
-              </button>
-
-              <button
-                type="button"
-                className="g1-btn g1-btn-primary"
-                id="g1-retry-btn"
-                data-audio-role="action"
-              >
-                <svg
-                  className="g1-btn-svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-                  <path d="M3 3v5h5" />
-                </svg>
-                <span id="g1-retry-label">أُعيد المحاولة</span>
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              className="g1-btn g1n-primary-cta"
-              id={`${p}-primary-btn`}
-              data-audio-role="action"
-              data-mode="check"
-              disabled={config.actionMode === 'primary'}
+          <div className="mx-auto flex w-full max-w-4xl lg:max-w-5xl flex-col gap-2">
+            <div
+              className={cn(config.feedbackClass, 'g1r-feedback')}
+              id={`${p}-feedback`}
+              data-tone="idle"
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
             >
-              تحقّق
-            </button>
-          )}
+              <span id={`${p}-feedback-icon`} aria-hidden="true" />
+              <p className={cn(config.feedbackTextClass, 'g1r-feedback-text')} id={`${p}-feedback-text`} />
+            </div>
+
+            {config.actionMode === 'legacyRow' ? (
+              <div className="g1-action-row" id="g1-action-row" hidden>
+                <button
+                  type="button"
+                  className="g1-btn g1-btn-primary"
+                  id="g1-next-action-btn"
+                  data-audio-role="nav"
+                  hidden
+                >
+                  <span>التالي</span>
+                </button>
+                <button
+                  type="button"
+                  className="g1-btn g1-btn-primary"
+                  id="g1-retry-btn"
+                  data-audio-role="action"
+                >
+                  <span id="g1-retry-label">أُعيد المحاولة</span>
+                </button>
+              </div>
+            ) : (
+              <div className="flex w-full items-center justify-between gap-2 sm:gap-3">
+                <button
+                  ref={primaryBtnRef}
+                  type="button"
+                  className="g1n-primary-cta g1r-primary-btn"
+                  id={`${p}-primary-btn`}
+                  data-audio-role="action"
+                  data-mode="check"
+                  disabled={config.actionMode === 'primary'}
+                />
+
+                {config.actionMode === 'carsPreview' ? (
+                  <button
+                    type="button"
+                    id="g1p-reset-btn"
+                    data-audio-role="action"
+                    aria-label="إعادة النشاط"
+                    title="إعادة النشاط"
+                    className="inline-flex min-h-[var(--touch-min)] min-w-[44px] items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border-2 border-[var(--border-neutral)] bg-[var(--surface-card)] px-3 py-2 font-bold text-[var(--ink-dark)] shadow-[0_var(--btn-tactile-lip-sm)_0_0_var(--surface-lip)] transition-all hover:bg-[var(--surface-muted)] active:translate-y-[2px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] cursor-pointer select-none"
+                  >
+                    <RotateCcw className="h-[18px] w-[18px]" aria-hidden="true" />
+                    <span className="text-[length:var(--text-xs)] font-bold">إعادة</span>
+                  </button>
+                ) : (
+                  <nav
+                    className="flex shrink-0 items-center gap-1.5"
+                    id={`${p}-slide-nav`}
+                    aria-label={config.navAriaLabel}
+                    hidden={config.hideSingleSlideNav}
+                  >
+                    <button
+                      type="button"
+                      id={`${p}-prev-slide`}
+                      data-audio-role="nav"
+                      aria-label={config.prevAriaLabel}
+                      title={config.prevAriaLabel}
+                      className="g1r-step-nav-btn inline-flex min-h-[var(--touch-min)] min-w-[44px] items-center justify-center rounded-[var(--radius-sm)] border-2 border-[var(--border-neutral)] bg-[var(--surface-card)] px-2.5 py-2 font-bold text-[var(--ink-dark)] shadow-[0_var(--btn-tactile-lip-sm)_0_0_var(--surface-lip)] transition-all hover:bg-[var(--surface-muted)] active:translate-y-[2px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] cursor-pointer select-none"
+                    >
+                      <ArrowRight className="h-[18px] w-[18px]" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      id={`${p}-next-slide`}
+                      data-audio-role="nav"
+                      aria-label={config.nextAriaLabel}
+                      title={config.nextAriaLabel}
+                      className="g1r-step-nav-btn inline-flex min-h-[var(--touch-min)] min-w-[44px] items-center justify-center rounded-[var(--radius-sm)] border-2 border-[var(--border-neutral)] bg-[var(--surface-card)] px-2.5 py-2 font-bold text-[var(--ink-dark)] shadow-[0_var(--btn-tactile-lip-sm)_0_0_var(--surface-lip)] transition-all hover:bg-[var(--surface-muted)] active:translate-y-[2px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] cursor-pointer select-none"
+                    >
+                      <ArrowLeft className="h-[18px] w-[18px]" aria-hidden="true" />
+                    </button>
+                  </nav>
+                )}
+              </div>
+            )}
+          </div>
         </footer>
+      }
+    >
+      <div className={config.appClassName} id={config.appId}>
+        <section className={config.promptBarClass} aria-label="التعليمة">
+          <h1
+            ref={promptRef}
+            className={cn(config.promptClass, 'g1r-prompt-heading')}
+            id={`${p}-prompt`}
+          />
+          {config.hasStepDots ? (
+            <div className="g1n-step-dots" id={`${p}-step-dots`} hidden />
+          ) : null}
+          {config.actionMode === 'carsPreview' ? (
+            <div className="g1p-status-row" id="g1p-status-row" />
+          ) : null}
+          {showTeacherBubble ? (
+            <div className="w-full pt-1">
+              <SmartTeacherBubble
+                message="اقرأ التعليمة بتركيز، ويمكنك الضغط على زر السماعة أو طلب شرح مبسّط من المعلم الذكي."
+                actionLabel="اسأل المعلم الذكي"
+                onAction={() => openTutor('hint')}
+              />
+            </div>
+          ) : null}
+        </section>
+
+        <div
+          className={cn(config.stageClass, 'g1r-stage')}
+          id={stageId}
+          role="region"
+          aria-label="المشهد التفاعلي"
+        />
       </div>
-    </section>
+    </LessonLayout>
   );
 }
