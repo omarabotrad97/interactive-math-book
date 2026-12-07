@@ -248,6 +248,7 @@ export async function loadGrade1LessonBundle(slug: Grade1RouteSlug): Promise<Gra
         await import('../../styles/g1-position.css');
         await import('../../styles/g1-numbers123.css');
         await import('../../styles/g1-numbers45.css');
+        await import('../../js/grade1/u0-lesson2/art-assets.js');
         await import('../../js/grade1/u0-lesson3/art-assets.js');
         await import('../../js/grade1/u0-lesson3/templates-part1.js');
         await import('../../js/grade1/u0-lesson3/templates-part2.js');
@@ -256,6 +257,7 @@ export async function loadGrade1LessonBundle(slug: Grade1RouteSlug): Promise<Gra
         await import('../../styles/g1-position.css');
         await import('../../styles/g1-numbers123.css');
         await import('../../styles/g1-zero.css');
+        await import('../../js/grade1/u0-lesson2/art-assets.js');
         await import('../../js/grade1/u0-lesson4/art-assets.js');
         await import('../../js/grade1/u0-lesson4/templates-part1.js');
         await import('../../js/grade1/u0-lesson4/templates-part2.js');

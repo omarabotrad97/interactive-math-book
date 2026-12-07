@@ -309,6 +309,7 @@
   }
 
   let opened = false;
+  let chromeBag = null;
   let bag = null;
   let presenter = null;
   let tapCtrl = null;
@@ -318,6 +319,7 @@
   let wrongColorTaps = 0;
   let returnFocusAfterError = false;
   let returnViewInfo = { mapSubView: 'g1_u0_sections', lesson5: false };
+  let activeOnExit = null;
 
   function byId(id) {
     return global.document ? global.document.getElementById(id) : null;
@@ -1069,31 +1071,35 @@
     const resetBtn = byId('g1p-reset-btn');
     const speakBtn = byId('g1p-speak-btn');
     const muteBtn = byId('g1p-mute-btn');
-    if (exitBtn) exitBtn.onclick = () => close({ returnToLesson: true });
-    if (resetBtn) resetBtn.onclick = () => reset(true);
-    if (speakBtn) {
-      speakBtn.onclick = () => {
-        if (global.G1Audio && typeof global.G1Audio.isMuted === 'function' && global.G1Audio.isMuted()) {
-          if (typeof global.G1Audio.setMuted === 'function') global.G1Audio.setMuted(false);
-          syncMuteUI();
-        }
-        if (store.stepIdx < 0) {
-          const sub = WARMUP_STEPS[Math.max(0, Math.min(2, Number(store.warmupSub) || 0))];
-          speakNow(sub ? sub.speech : 'أبحث عن السيارات الحمراء');
-          return;
-        }
-        const st = currentStep();
-        speakNow(st ? st.speakPrompt : 'أحسنت! أتممت عد السيارات');
-      };
-    }
-    if (muteBtn) {
-      muteBtn.onclick = () => {
-        if (global.G1Audio && typeof global.G1Audio.toggleMuted === 'function') {
-          global.G1Audio.toggleMuted();
-        }
+    const listenClick = (el, handler) => {
+      if (!el || typeof handler !== 'function') return;
+      if (chromeBag && typeof chromeBag.on === 'function') {
+        chromeBag.on(el, 'click', handler);
+      } else {
+        el.addEventListener('click', handler);
+      }
+    };
+    listenClick(exitBtn, () => close({ returnToLesson: true }));
+    listenClick(resetBtn, () => reset(true));
+    listenClick(speakBtn, () => {
+      if (global.G1Audio && typeof global.G1Audio.isMuted === 'function' && global.G1Audio.isMuted()) {
+        if (typeof global.G1Audio.setMuted === 'function') global.G1Audio.setMuted(false);
         syncMuteUI();
-      };
-    }
+      }
+      if (store.stepIdx < 0) {
+        const sub = WARMUP_STEPS[Math.max(0, Math.min(2, Number(store.warmupSub) || 0))];
+        speakNow(sub ? sub.speech : 'أبحث عن السيارات الحمراء');
+        return;
+      }
+      const st = currentStep();
+      speakNow(st ? st.speakPrompt : 'أحسنت! أتممت عد السيارات');
+    });
+    listenClick(muteBtn, () => {
+      if (global.G1Audio && typeof global.G1Audio.toggleMuted === 'function') {
+        global.G1Audio.toggleMuted();
+      }
+      syncMuteUI();
+    });
   }
 
   function getAppState() {
@@ -1109,6 +1115,7 @@
     if (typeof global.closeActiveGrade1Lessons === 'function') {
       global.closeActiveGrade1Lessons();
     }
+    activeOnExit = typeof o.onExit === 'function' ? o.onExit : null;
     stopSpeech();
     if (o.fresh) {
       store = createDefaultStore();
@@ -1141,10 +1148,11 @@
     if (host) host.hidden = false;
     global.document.title = 'معاينة أستكشف: السيارات · الدرس الخامس';
 
+    chromeBag = global.G1TimerBag && typeof global.G1TimerBag.create === 'function' ? global.G1TimerBag.create() : null;
     bag = global.G1TimerBag && typeof global.G1TimerBag.create === 'function' ? global.G1TimerBag.create() : null;
-    if (!bag) return;
+    if (!bag || !chromeBag) return;
     if (global.document) {
-      bag.on(global.document, 'keydown', (e) => {
+      chromeBag.on(global.document, 'keydown', (e) => {
         if (!opened || e.key !== 'Escape' || e.defaultPrevented) return;
         if (global.document.querySelector('dialog[open]')) return;
         close({ returnToLesson: true });
@@ -1183,10 +1191,18 @@
       bag.clear();
       bag = null;
     }
+    if (chromeBag) {
+      chromeBag.clear();
+      chromeBag = null;
+    }
     const host = byId('g1-l5-cars-preview-view');
     if (host) host.hidden = true;
+    const exitCb = activeOnExit;
+    activeOnExit = null;
     if (o.notifyExit !== false) {
-      if (returnViewInfo.lesson5 && typeof global.openGrade1Lesson === 'function') {
+      if (typeof exitCb === 'function') {
+        exitCb();
+      } else if (returnViewInfo.lesson5 && typeof global.openGrade1Lesson === 'function') {
         global.openGrade1Lesson('u0Lesson5', { slideIndex: 1, fromUserGesture: true });
       } else if (typeof global.showDuolingoMap === 'function') {
         global.showDuolingoMap(false);
