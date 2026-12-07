@@ -389,6 +389,93 @@ async function run() {
     await page.waitForSelector('#g1-position-view[data-g1-ready="true"] #g1-home-monkey');
     assert.equal(await page.locator('#g1-action-row, mark.g1-keyword').count(), 0);
 
+    // 3. Real mobile touch-drag regression verification (Chrome Android CDP touch events)
+    const touchCtx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+      locale: 'ar',
+    });
+    const touchPage = await touchCtx.newPage();
+    touchPage.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
+    });
+    touchPage.on('pageerror', (err) => pageErrors.push(String(err)));
+
+    const cdp = await touchCtx.newCDPSession(touchPage);
+    await touchPage.goto(`${srv.url}/#/g1/u0-lesson1?slide=4`, { waitUntil: 'networkidle' });
+    await touchPage.waitForSelector('#g1-dir-monkey');
+    await touchPage.evaluate(() => {
+      window.__touchCancels = 0;
+      window.addEventListener('pointercancel', () => {
+        window.__touchCancels += 1;
+      }, true);
+    });
+    const s5Box = await touchPage.locator('#g1-dir-monkey').boundingBox();
+    assert.ok(s5Box, 'Expected Slide 5 monkey box in mobile touch context');
+    const sx = Math.round(s5Box.x + s5Box.width / 2);
+    const sy = Math.round(s5Box.y + s5Box.height / 2);
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: sx, y: sy, id: 1 }],
+    });
+    for (let step = 1; step <= 10; step += 1) {
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ x: sx + step * 14, y: sy, id: 1 }],
+      });
+      await touchPage.waitForTimeout(16);
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await touchPage.waitForSelector('#g1-feedback[data-tone="correct"]', { timeout: 5000 });
+    assert.equal(
+      await touchPage.evaluate(() => window.__touchCancels),
+      0,
+      'Slide 5 touch drag must not fire pointercancel',
+    );
+
+    await touchPage.goto(`${srv.url}/#/g1/u0-lesson1?slide=15`, { waitUntil: 'networkidle' });
+    await touchPage.waitForSelector('#g1-home-monkey');
+    await touchPage.evaluate(() => {
+      window.__s16Cancels = 0;
+      window.addEventListener('pointercancel', () => {
+        window.__s16Cancels += 1;
+      }, true);
+    });
+    const s16Box = await touchPage.locator('#g1-home-monkey').boundingBox();
+    assert.ok(s16Box, 'Expected Slide 16 monkey box in mobile touch context');
+    const hx = Math.round(s16Box.x + s16Box.width / 2);
+    const hy = Math.round(s16Box.y + s16Box.height / 2);
+    let movedOnTouch = false;
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: hx, y: hy, id: 2 }],
+    });
+    for (let step = 1; step <= 8; step += 1) {
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ x: hx + step * 10, y: hy, id: 2 }],
+      });
+      await touchPage.waitForTimeout(16);
+      if (step === 6) {
+        const tf = await touchPage.evaluate(() =>
+          document.getElementById('g1-home-monkey-pos')?.getAttribute('transform'),
+        );
+        if (tf && tf !== 'translate(320.0 224.0)' && tf !== 'translate(320 224)') {
+          movedOnTouch = true;
+        }
+      }
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    assert.ok(movedOnTouch, 'Slide 16 monkey must move smoothly under real touchMove');
+    assert.equal(
+      await touchPage.evaluate(() => window.__s16Cancels),
+      0,
+      'Slide 16 touch drag must not fire pointercancel',
+    );
+    await touchCtx.close();
+    report.flows.mobileTouchDrag = 'Slide 5 & Slide 16 CDP real touch drag OK (0 pointercancel)';
+
     assert.equal(consoleErrors.length, 0, `Console errors: ${consoleErrors.join('; ')}`);
     assert.equal(pageErrors.length, 0, `Page errors: ${pageErrors.join('; ')}`);
     assert.equal(srv.notFound.length, 0, `404 requests: ${srv.notFound.join(', ')}`);

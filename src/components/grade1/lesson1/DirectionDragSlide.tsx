@@ -435,14 +435,20 @@ export function DirectionDragSlide({
     sceneStageRef.current.innerHTML = svgHtml;
     const { svg, rightArrow, leftArrow, monkey } = getSceneEls();
 
+    if (sceneStageRef.current) {
+      sceneStageRef.current.style.touchAction = 'none';
+    }
+
     if (svg) {
       svg.setAttribute('viewBox', '74 28 492 384');
       svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+      svg.setAttribute('data-draggable', 'true');
       svg.style.position = 'absolute';
       svg.style.inset = '0';
       svg.style.width = '100%';
       svg.style.height = '100%';
       svg.style.display = 'block';
+      svg.style.touchAction = 'none';
 
       svg.setAttribute('data-intro', 'idle');
       scheduleTimer(() => {
@@ -586,13 +592,21 @@ export function DirectionDragSlide({
         }
       };
 
+      const onTouchMoveLock = (touchEv: TouchEvent) => {
+        if (dragRef.current.isDragging) {
+          touchEv.preventDefault();
+        }
+      };
+
       window.addEventListener('pointermove', onMove, { passive: false });
       window.addEventListener('pointerup', finishDrag);
       window.addEventListener('pointercancel', finishDrag);
+      window.addEventListener('touchmove', onTouchMoveLock, { passive: false });
       dragRef.current.activeDragCleanup = () => {
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', finishDrag);
         window.removeEventListener('pointercancel', finishDrag);
+        window.removeEventListener('touchmove', onTouchMoveLock);
       };
     };
 

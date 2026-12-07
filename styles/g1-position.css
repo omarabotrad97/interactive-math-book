@@ -842,9 +842,16 @@ body[data-view="g1_lesson"] main.desk {
     opacity var(--g1-dur-fast) var(--g1-ease-out);
 }
 
+.g1-scene-svg[data-draggable="true"],
+.g1-scene-svg:has(.g1-monkey-draggable),
+.g1-pilot-scene-box:has(.g1-monkey-draggable),
+.g1-pilot-scene-wrap:has(.g1-monkey-draggable),
+.g1-scene-svg[data-drag="active"] {
+  touch-action: none;
+}
+
 .g1-scene-svg[data-drag="active"] {
   cursor: grabbing;
-  touch-action: none;
 }
 
 .g1-scene-svg[data-drag="active"] .g1-drag-ground-shadow {
