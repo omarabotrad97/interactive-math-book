@@ -28,7 +28,9 @@ export function LessonLayout({
   overlay,
   className,
   stageClassName,
-}: LessonLayoutProps) {
+  fillHeight = false,
+  mainClassName,
+}: LessonLayoutProps & { fillHeight?: boolean; mainClassName?: string }) {
   return (
     <div
       id={id}
@@ -44,12 +46,18 @@ export function LessonLayout({
       <main
         className={cn(
           'flex-1 min-h-0 overflow-y-auto overflow-x-clip overscroll-contain',
-          'px-3 py-2 sm:px-5 sm:py-4',
+          fillHeight
+            ? 'flex flex-col px-2.5 py-1.5 sm:px-5 sm:py-2.5'
+            : 'px-3 py-2 sm:px-5 sm:py-4',
+          mainClassName,
         )}
       >
         <div
           className={cn(
-            'mx-auto flex min-h-full w-full max-w-3xl flex-col justify-center',
+            'mx-auto flex w-full flex-col',
+            fillHeight
+              ? 'flex-1 min-h-0 [@media(min-height:441px)]:h-full max-w-4xl lg:max-w-5xl justify-start'
+              : 'min-h-full max-w-3xl justify-center',
             stageClassName,
           )}
         >

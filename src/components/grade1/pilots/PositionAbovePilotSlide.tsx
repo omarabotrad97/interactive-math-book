@@ -234,6 +234,44 @@ export function PositionAbovePilotSlide({
     const { svg, branchMonkey, groundMonkey } = getSceneEls();
 
     if (svg) {
+      // Tighten scene framing cleanly on Pilot Slide 1 so the tree, sun, and monkeys fill the stage larger without clipping
+      svg.setAttribute('viewBox', '68 24 504 390');
+      svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+      svg.style.position = 'absolute';
+      svg.style.inset = '0';
+      svg.style.width = '100%';
+      svg.style.height = '100%';
+      svg.style.display = 'block';
+
+      // Extend meadow below original y=418 seam when tall portrait containers stretch above 4:3
+      const ns = 'http://www.w3.org/2000/svg';
+      const meadowFill =
+        svg.querySelector('path[fill*="meadow"], rect[fill*="meadow"], defs [id*="meadow"] stop:last-child')?.getAttribute('fill') ||
+        svg.querySelector('defs [id*="grass"] stop:last-child')?.getAttribute('stop-color') ||
+        svg.querySelector('defs [id*="hill"] stop:first-child')?.getAttribute('stop-color') ||
+        'var(--g1-art-hill-front, #7bc748)';
+      const bottomExt = document.createElementNS(ns, 'rect');
+      bottomExt.setAttribute('x', '-2500');
+      bottomExt.setAttribute('y', '412');
+      bottomExt.setAttribute('width', '6000');
+      bottomExt.setAttribute('height', '1800');
+      bottomExt.setAttribute('fill', meadowFill);
+      const defsEl = svg.querySelector('defs');
+      const groundTarget = branchMonkey || svg.lastElementChild;
+      if (groundTarget && defsEl) {
+        const firstBgHill = svg.querySelector('rect + path, rect + g + path');
+        if (firstBgHill) {
+          svg.insertBefore(bottomExt, firstBgHill);
+        }
+      }
+
+      if (branchMonkey) {
+        branchMonkey.setAttribute('transform', 'translate(204, 236) scale(1.16)');
+      }
+      if (groundMonkey) {
+        groundMonkey.setAttribute('transform', 'translate(500, 392) scale(1.16)');
+      }
+
       svg.setAttribute('data-intro', 'idle');
       scheduleTimer(() => {
         void svg.getBoundingClientRect();
@@ -433,6 +471,7 @@ export function PositionAbovePilotSlide({
       id={config.hostId}
       ready={assetsReady}
       ariaLabel={config.ariaLabel}
+      fillHeight
       header={
         <LessonHeader
           currentStep={1}
@@ -478,25 +517,25 @@ export function PositionAbovePilotSlide({
         />
       }
     >
-      <div className="g1-pilot-body flex w-full flex-col gap-2.5 sm:gap-3.5 py-1">
+      <div className="g1-pilot-body flex w-full flex-1 min-h-0 flex-col justify-between gap-2 sm:gap-3 py-0.5 [@media(min-height:441px)]:h-full">
         {/* Interactive Storybook Illustration Canvas */}
-        <div className="g1-pilot-right-col space-y-2 sm:space-y-3 order-1 sm:order-none">
+        <div className="g1-pilot-right-col shrink-0 space-y-1 sm:space-y-1.5 order-1 sm:order-none">
           {/* Single-Goal Concept Header + Prompt */}
-          <div className="space-y-1 text-center">
-            <span className="inline-flex items-center rounded-[var(--radius-pill)] border border-[var(--brand-primary-border)] bg-[var(--brand-primary-tint)] px-3 py-0.5 text-[var(--text-xs)] font-extrabold text-[var(--brand-primary-dark)]">
+          <div className="space-y-0.5 text-center">
+            <span className="inline-flex items-center rounded-[var(--radius-pill)] border border-[var(--brand-primary-border)] bg-[var(--brand-primary-tint)] px-2.5 py-0.5 text-[length:11px] sm:text-[length:var(--text-xs)] font-extrabold text-[var(--brand-primary-dark)]">
               {SLIDE_TEXT.concept}
             </span>
             <h1
               id="g1-prompt"
-              className="font-[family-name:var(--font-heading)] text-[var(--text-lg)] sm:text-[var(--text-2xl)] font-extrabold leading-snug text-[var(--ink-dark)]"
+              className="font-[family-name:var(--font-heading)] text-[length:17px] min-[360px]:text-[length:var(--text-xl)] sm:text-[length:var(--text-2xl)] [@media(max-height:440px)]:text-[length:var(--text-base)] font-extrabold leading-tight sm:leading-snug text-[var(--ink-dark)]"
             >
               اِلْمَسِ القِرْدَ الَّذي{' '}
-              <mark className="rounded-[var(--radius-xs)] border border-[var(--brand-gold-border)] bg-[var(--brand-gold-wash)] px-2 py-0.5 text-[var(--gold-ink)]">
+              <mark className="rounded-[var(--radius-xs)] border border-[var(--brand-gold-border)] bg-[var(--brand-gold-wash)] px-1.5 sm:px-2 py-0.5 text-[var(--gold-ink)]">
                 فَوْقَ
               </mark>{' '}
               الغُصْنِ.
             </h1>
-            <p className="hidden sm:block text-[var(--text-sm)] text-[var(--muted)]">
+            <p className="hidden [@media(min-height:820px)]:block text-[length:var(--text-xs)] text-[var(--muted)]">
               {SLIDE_TEXT.instruction}
             </p>
           </div>
@@ -511,20 +550,20 @@ export function PositionAbovePilotSlide({
           ) : null}
         </div>
 
-        {/* Storybook Illustration Card */}
-        <div className="g1-pilot-scene-wrap mx-auto w-full max-w-[540px] overflow-hidden rounded-[var(--radius-panel)] border-2 border-[var(--border-neutral)] bg-[var(--surface-card)] p-1.5 sm:p-2 shadow-[var(--shadow-xs)] order-2">
+        {/* Storybook Illustration Card — expands dynamically to occupy 55-65% of viewport */}
+        <div className="g1-pilot-scene-wrap flex flex-1 min-h-[160px] [@media(min-height:441px)]:min-h-[210px] w-full flex-col overflow-hidden rounded-[var(--radius-panel)] border-2 border-[var(--border-neutral)] bg-[var(--g1-art-sky-mid,var(--surface-card))] shadow-[var(--shadow-xs)] order-2">
           <div
             ref={sceneStageRef}
             id="g1-scene-stage"
             role="region"
             aria-label="المشهد التفاعلي: القردان والشجرة"
-            className="g1-pilot-scene-box mx-auto aspect-[552/406] max-h-[clamp(145px,31dvh,320px)] w-full overflow-hidden rounded-[var(--radius-card)]"
+            className="g1-pilot-scene-box relative h-full w-full flex-1 min-h-0 overflow-hidden"
           />
         </div>
 
         {/* Tactile AnswerCard Options synced with Scene Selection */}
         <div
-          className="g1-pilot-choices mx-auto grid w-full max-w-[540px] grid-cols-2 gap-2 sm:gap-3 order-3"
+          className="g1-pilot-choices grid w-full shrink-0 grid-cols-2 gap-2.5 sm:gap-4 order-3"
           role="group"
           aria-label="خيارات الإجابة"
         >
@@ -533,7 +572,7 @@ export function PositionAbovePilotSlide({
             badgeClassName="hidden min-[360px]:inline-flex"
             title="فوق الغصن"
             aria-label="القرد فوق الغصن"
-            className="px-2.5 sm:px-3.5"
+            className="px-3 sm:px-5"
             state={
               phase === 'correct'
                 ? 'correct'
@@ -548,7 +587,7 @@ export function PositionAbovePilotSlide({
             badgeClassName="hidden min-[360px]:inline-flex"
             title="على الأرض"
             aria-label="القرد على الأرض"
-            className="px-2.5 sm:px-3.5"
+            className="px-3 sm:px-5"
             state={
               phase === 'wrong' && selected === 'ground'
                 ? 'wrong'

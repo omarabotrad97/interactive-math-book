@@ -95,6 +95,7 @@ async function checkLayoutAndTargets(page, label, requirePrimaryFooterVisible = 
     });
 
     let footerBtnCheck = null;
+    let pilotMetrics = null;
     if (checkFooterBtn) {
       const btn = document.getElementById('g1-primary-check-btn') || document.getElementById('g1-next-action-btn');
       if (!btn) {
@@ -106,9 +107,44 @@ async function checkLayoutAndTargets(page, label, requirePrimaryFooterVisible = 
           visibleInView: r.width > 0 && r.height >= 44 && r.top >= 0 && r.bottom <= window.innerHeight + 1,
           top: Math.round(r.top),
           bottom: Math.round(r.bottom),
+          width: Math.round(r.width),
           vh: window.innerHeight,
         };
       }
+
+      const sceneWrap = document.querySelector('.g1-pilot-scene-wrap');
+      const sceneSvg = document.getElementById('g1-scene-svg');
+      const headerEl = document.querySelector('header');
+      const rightColEl = document.querySelector('.g1-pilot-right-col');
+      const choicesWrap = document.querySelector('.g1-pilot-choices');
+      const footerEl = document.querySelector('footer');
+      const choices = Array.from(document.querySelectorAll('.g1-pilot-choices button'));
+      const footerBtns = Array.from(document.querySelectorAll('footer button'));
+      const hintBtn = footerBtns.find((b) => (b.textContent || '').includes('تلميح'));
+      const sceneRect = sceneWrap?.getBoundingClientRect();
+      const svgRect = sceneSvg?.getBoundingClientRect();
+      const hintRect = hintBtn?.getBoundingClientRect();
+      const primaryRect = btn?.getBoundingClientRect();
+      pilotMetrics = {
+        vh: window.innerHeight,
+        headerH: headerEl ? Math.round(headerEl.getBoundingClientRect().height) : 0,
+        promptH: rightColEl ? Math.round(rightColEl.getBoundingClientRect().height) : 0,
+        sceneHeight: sceneRect ? Math.round(sceneRect.height) : 0,
+        sceneWidth: sceneRect ? Math.round(sceneRect.width) : 0,
+        scenePct: sceneRect ? Math.round((sceneRect.height / window.innerHeight) * 1000) / 10 : 0,
+        svgWidth: svgRect ? Math.round(svgRect.width) : 0,
+        svgHeight: svgRect ? Math.round(svgRect.height) : 0,
+        choicesH: choicesWrap ? Math.round(choicesWrap.getBoundingClientRect().height) : 0,
+        footerH: footerEl ? Math.round(footerEl.getBoundingClientRect().height) : 0,
+        answerCardHeights: choices.map((c) => Math.round(c.getBoundingClientRect().height)),
+        answerCardWidths: choices.map((c) => Math.round(c.getBoundingClientRect().width)),
+        singleRowFooter:
+          Boolean(primaryRect && hintRect) &&
+          Math.abs(primaryRect.top - hintRect.top) < 12 &&
+          primaryRect.width > hintRect.width,
+        hintWidth: hintRect ? Math.round(hintRect.width) : 0,
+        primaryWidth: primaryRect ? Math.round(primaryRect.width) : 0,
+      };
     }
 
     return {
@@ -121,6 +157,7 @@ async function checkLayoutAndTargets(page, label, requirePrimaryFooterVisible = 
       nativeSelects,
       smallButtons,
       footerBtnCheck,
+      pilotMetrics,
     };
   }, { lbl: label, checkFooterBtn: requirePrimaryFooterVisible });
 }
@@ -193,14 +230,36 @@ async function run() {
       await page.waitForSelector('#g1-scene-svg');
       const res = await checkLayoutAndTargets(page, `pilot-${vp.name}`, true);
       report.pilot.push(res);
-      assert.equal(res.hOverflow, false, `Horizontal overflow on pilot-${vp.name}: ${res.scrollWidth} > ${res.clientWidth}`);
-      assert.equal(res.smallButtons.length, 0, `Touch targets < 44px on pilot-${vp.name}: ${JSON.stringify(res.smallButtons)}`);
-      assert.ok(res.footerBtnCheck?.visibleInView, `Primary footer CTA clipped/hidden on pilot-${vp.name}: ${JSON.stringify(res.footerBtnCheck)}`);
 
       if (vp.name === '320x568') await maybeShot(page, 'pilot-320.png');
       if (vp.name === '390x844') await maybeShot(page, 'pilot-390.png');
+      if (vp.name === '768x1024') await maybeShot(page, 'pilot-768.png');
       if (vp.name === '1366x768') await maybeShot(page, 'pilot-1366.png');
+      if (vp.name === '1920x1080') await maybeShot(page, 'pilot-1920.png');
       if (vp.name === 'landscape-568x320') await maybeShot(page, 'pilot-landscape-568x320.png');
+    }
+
+    for (const res of report.pilot) {
+      const vpName = res.label.replace(/^pilot-/, '');
+      assert.equal(res.hOverflow, false, `Horizontal overflow on ${res.label}: ${res.scrollWidth} > ${res.clientWidth}`);
+      assert.equal(res.smallButtons.length, 0, `Touch targets < 44px on ${res.label}: ${JSON.stringify(res.smallButtons)}`);
+      assert.ok(res.footerBtnCheck?.visibleInView, `Primary footer CTA clipped/hidden on ${res.label}: ${JSON.stringify(res.footerBtnCheck)}`);
+      assert.ok(res.pilotMetrics?.singleRowFooter, `Expected inline single-row footer with Check wider than Hint on ${res.label}: ${JSON.stringify(res.pilotMetrics)}`);
+
+      if (['360x800', '390x844', '768x1024', '1366x768', '1920x1080'].includes(vpName)) {
+        assert.ok(
+          res.pilotMetrics.scenePct >= 50 && res.pilotMetrics.scenePct <= 70,
+          `Expected scene height ~55-65% (allowed 50-70%) on ${res.label}, got ${res.pilotMetrics.scenePct}% (${res.pilotMetrics.sceneHeight}/${res.pilotMetrics.vh})`,
+        );
+        for (const h of res.pilotMetrics.answerCardHeights) {
+          assert.ok(h >= 70 && h <= 95, `Expected AnswerCard height 70-95px on ${res.label}, got ${h}px`);
+        }
+      } else if (vpName === '320x568') {
+        assert.ok(res.pilotMetrics.scenePct >= 48, `Expected scenePct >= 48% on pilot-320x568, got ${res.pilotMetrics.scenePct}%`);
+        for (const h of res.pilotMetrics.answerCardHeights) {
+          assert.ok(h >= 60 && h <= 95, `Expected AnswerCard height 60-95px on pilot-320x568, got ${h}px`);
+        }
+      }
     }
 
     // 3. Interactive Pilot Slide Flow + SmartTeacher + Axe

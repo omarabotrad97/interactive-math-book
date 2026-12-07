@@ -78,7 +78,7 @@ export function LessonFooter({
       aria-label="التغذية الراجعة وإجراء النشاط الرئيسي"
       className={cn(
         'shrink-0 border-t-2 border-[var(--border-muted)] bg-[var(--surface-card)]',
-        'px-3 pt-2.5 pb-[max(10px,var(--safe-bottom))] sm:px-5 sm:pt-3 sm:pb-3.5',
+        'px-2.5 py-2 pb-[max(8px,var(--safe-bottom))] sm:px-5 sm:py-2.5',
         hasVisibleFeedback &&
           feedbackTone === 'correct' &&
           'border-t-[var(--answer-correct-border)] bg-[color-mix(in_srgb,var(--answer-correct-bg)_45%,var(--surface-card))]',
@@ -91,7 +91,7 @@ export function LessonFooter({
         className,
       )}
     >
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-2.5">
+      <div className="mx-auto flex w-full max-w-4xl lg:max-w-5xl flex-col gap-2">
         <FeedbackPanel
           id={feedbackId}
           textId={feedbackTextId}
@@ -101,7 +101,7 @@ export function LessonFooter({
           message={feedbackMessage}
         />
 
-        <div className="flex flex-col gap-2 min-[480px]:flex-row min-[480px]:items-center min-[480px]:justify-between">
+        <div className="flex flex-row items-center justify-between gap-2 sm:gap-3">
           <PrimaryButton
             id={primaryBtnId}
             size="md"
@@ -109,13 +109,13 @@ export function LessonFooter({
             loading={primaryLoading}
             onClick={onPrimaryClick}
             endIcon={primaryIcon}
-            className="w-full min-[480px]:w-auto min-[480px]:min-w-[180px]"
+            className="flex-1 min-w-0 min-h-[48px] sm:flex-none sm:min-w-[250px] sm:min-h-[52px]"
           >
             {primaryLabel}
           </PrimaryButton>
 
           {/* Secondary / Last helper cluster */}
-          <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className="flex shrink-0 items-center justify-end gap-1.5 sm:gap-2">
             {extraActions}
 
             {showRetry && onRetryClick ? (

@@ -68,12 +68,13 @@ export function AnswerCard({
       aria-busy={state === 'loading' || undefined}
       data-answer-state={state}
       className={cn(
-        'group flex min-h-[52px] min-w-[44px] w-full items-center justify-between gap-3 rounded-[var(--radius-card)] border-2 px-3.5 py-2.5 text-start cursor-pointer select-none',
+        'group flex min-h-[60px] min-[360px]:min-h-[74px] sm:min-h-[84px] lg:min-h-[90px] [@media(max-height:440px)]:min-h-[54px] min-w-[44px] w-full items-center justify-between gap-2 sm:gap-3 rounded-[var(--radius-card)] border-2 px-2.5 py-2 sm:px-6 sm:py-3.5 [@media(max-height:440px)]:px-2.5 [@media(max-height:440px)]:py-1.5 text-start cursor-pointer select-none',
         'transition-[background-color,border-color,transform,box-shadow] duration-[var(--dur-fast)] ease-[var(--ease-out)]',
         'active:translate-y-[2px] active:shadow-none',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]',
         'disabled:opacity-60 disabled:cursor-not-allowed',
         STATE_CLASSES[state],
+        state === 'selected' && 'ring-[3px] ring-[var(--brand-primary)]/25 shadow-[0_4px_0_0_var(--brand-primary)]',
         className,
       )}
       {...rest}
@@ -82,7 +83,7 @@ export function AnswerCard({
         {badge ? (
           <span
             className={cn(
-              'inline-flex h-8 min-w-[32px] shrink-0 items-center justify-center rounded-[var(--radius-xs)] border px-2 text-[length:var(--text-sm)] font-extrabold',
+              'inline-flex h-7 min-w-[28px] sm:h-10 sm:min-w-[40px] [@media(max-height:440px)]:h-7 [@media(max-height:440px)]:min-w-[26px] shrink-0 items-center justify-center rounded-[var(--radius-xs)] border px-1.5 sm:px-2 text-[length:var(--text-sm)] sm:text-[length:var(--text-base)] [@media(max-height:440px)]:text-[length:12px] font-extrabold',
               state === 'correct'
                 ? 'border-[var(--answer-correct-border)] bg-white/80 text-[var(--answer-correct-ink)]'
                 : state === 'wrong'
@@ -101,7 +102,7 @@ export function AnswerCard({
 
         <div className="min-w-0 flex-1">
           {title ? (
-            <strong className="block text-[var(--text-md-plus)] font-extrabold leading-snug">
+            <strong className="block text-[length:15px] min-[400px]:text-[length:var(--text-base)] sm:text-[length:var(--text-xl)] [@media(max-height:440px)]:text-[length:14px] font-extrabold leading-tight sm:leading-snug">
               {title}
             </strong>
           ) : null}

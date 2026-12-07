@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { ArrowRight, Sparkles, Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { BidiNumber } from '../ui/BidiNumber';
-import { IconButton, SecondaryButton } from '../ui/Buttons';
+import { SecondaryButton } from '../ui/Buttons';
 import { ProgressBar } from '../ui/ProgressBar';
 import { AudioButton } from './AudioButton';
 
@@ -73,21 +73,22 @@ export function LessonHeader({
         className,
       )}
     >
-      <div className="mx-auto flex max-w-4xl items-center justify-between gap-1 sm:gap-3 min-w-0">
+      <div className="mx-auto flex max-w-4xl lg:max-w-5xl items-center justify-between gap-1 sm:gap-3 min-w-0">
         {/* Exit / Back */}
         <div className="flex shrink-0 items-center gap-1">
-          <IconButton
+          <SecondaryButton
             id={exitBtnId}
+            size="sm"
             aria-label={`العودة إلى ${exitLabel}`}
             title={`العودة إلى ${exitLabel}`}
             onClick={onExit}
-            className="sm:px-3 sm:gap-1.5"
+            startIcon={<ArrowRight className="h-[18px] w-[18px]" aria-hidden="true" />}
+            className="min-w-[44px] gap-0 px-2.5 sm:gap-1.5 sm:px-3.5"
           >
-            <ArrowRight className="h-[18px] w-[18px]" aria-hidden="true" />
-            <span className="hidden sm:inline text-[var(--text-xs)] font-bold">
+            <span className="hidden sm:inline text-[length:var(--text-xs)] font-bold">
               {exitLabel}
             </span>
-          </IconButton>
+          </SecondaryButton>
         </div>
 
         {/* Progress Track + Activity Counter */}
