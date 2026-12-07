@@ -13,6 +13,7 @@ import {
   activateGrade1HostDom,
   loadGrade1LessonBundle,
   syncGrade1MuteFromAudioModule,
+  syncGrade1RuntimeFromStore,
 } from '../../../grade1/grade1RuntimeAdapter';
 import { GRADE1_HOST_CONFIGS } from '../Grade1LessonShell';
 import { G1_MUTE_KEY } from '../../../stores/persistence';
@@ -74,7 +75,9 @@ export function PositionAbovePilotSlide({
   const tutorOpen = useTutorStore((s) => s.isOpen);
   const setSlideContext = useTutorStore((s) => s.setSlideContext);
 
-  const [assetsReady, setAssetsReady] = useState(false);
+  const [assetsReady, setAssetsReady] = useState(() =>
+    Boolean((window as G1ArtWindow).G1Art?.renderTreeAboveScene),
+  );
   const [selected, setSelected] = useState<OptionKey | null>(null);
   const [phase, setPhase] = useState<SlidePhase>('idle');
   const [feedbackTone, setFeedbackTone] = useState<FeedbackTone>('idle');
@@ -119,9 +122,33 @@ export function PositionAbovePilotSlide({
     [muted, scheduleTimer],
   );
 
-  // Sync runtime assets, AI Tutor context, and Escape exit key
+  // Sync active slide index (`0`), runtime assets, AI Tutor context, and Escape exit key
   useEffect(() => {
     let cancelled = false;
+    setBookState((prev) => {
+      const existing = prev.grade1?.u0Lesson1 ?? {
+        completedSlides: [],
+        lastSlideIndex: 0,
+        started: false,
+      };
+      if (existing.lastSlideIndex === 0 && existing.started === true) {
+        return prev;
+      }
+      return {
+        ...prev,
+        activeGrade: 'grade1',
+        mapSubView: 'g1_u0_sections',
+        grade1: {
+          ...prev.grade1,
+          lastActiveLesson: 'u0Lesson1',
+          u0Lesson1: {
+            ...existing,
+            started: true,
+            lastSlideIndex: 0,
+          },
+        },
+      };
+    });
     activateGrade1HostDom(config);
     setGrade1LastActive('u0Lesson1');
 
@@ -161,9 +188,10 @@ export function PositionAbovePilotSlide({
       window.removeEventListener('keydown', onKeyDown);
       stopAllSpeech();
       (window as G1ArtWindow).G1Audio?.stopSpeech?.();
+      delete document.body.dataset.view;
       setSlideContext(null);
     };
-  }, [clearAllTimers, config, onExit, setGrade1LastActive, setSlideContext]);
+  }, [clearAllTimers, config, onExit, setBookState, setGrade1LastActive, setSlideContext]);
 
   const getSceneEls = useCallback(() => {
     const root = sceneStageRef.current;
@@ -336,6 +364,7 @@ export function PositionAbovePilotSlide({
         },
       };
     });
+    syncGrade1RuntimeFromStore();
   }, [setBookState]);
 
   const handleCheckAnswer = () => {

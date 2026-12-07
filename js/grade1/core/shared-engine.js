@@ -153,6 +153,32 @@
     let activeSlideObj = null;
     let activeTimerBag = null;
     let currentSpeakText = '';
+    let externalSlideIds = new Set();
+    let onExternalSlideCallback = null;
+
+    function handleExternalSlideHandoff(targetIdx) {
+      const list = ensureSlides();
+      const target = list[targetIdx];
+      if (!target || !externalSlideIds.has(target.id)) return false;
+      if (typeof onExternalSlideCallback !== 'function') return false;
+      const store = ensureStore();
+      currentIndex = targetIdx;
+      if (store) {
+        store.lastSlideIndex = targetIdx;
+        store.started = true;
+      }
+      persistState(true);
+      disposeActiveSlide();
+      isLessonOpen = false;
+      if (engineTimerBag && typeof engineTimerBag.reset === 'function') {
+        engineTimerBag.reset();
+      }
+      if (speech) speech.stop();
+      else if (global.G1Audio) global.G1Audio.stopSpeech();
+      const cb = onExternalSlideCallback;
+      cb(targetIdx, target.id);
+      return true;
+    }
 
     const completedSet = new Set();
     const engineTimerBag =
@@ -381,6 +407,7 @@
     }
 
     function renderCurrentScreen(opts) {
+      if (handleExternalSlideHandoff(currentIndex)) return;
       const list = ensureSlides();
       const screen = list[currentIndex];
       if (!screen) return;
@@ -664,7 +691,9 @@
     function goToSlide(idx, opts) {
       const list = ensureSlides();
       const maxIdx = Math.max(0, list.length - 1);
-      currentIndex = Math.max(0, Math.min(maxIdx, Number(idx) || 0));
+      const nextIndex = Math.max(0, Math.min(maxIdx, Number(idx) || 0));
+      if (handleExternalSlideHandoff(nextIndex)) return;
+      currentIndex = nextIndex;
       if (cfg.persistBeforeGoToRender) {
         persistState(true);
       }
@@ -782,6 +811,11 @@
 
     function open(opts) {
       const options = opts && typeof opts === 'object' ? opts : {};
+      externalSlideIds = new Set(
+        Array.isArray(options.externalSlideIds) ? options.externalSlideIds : []
+      );
+      onExternalSlideCallback =
+        typeof options.onExternalSlide === 'function' ? options.onExternalSlide : null;
       const list = ensureSlides();
       bindChrome();
 
@@ -812,6 +846,10 @@
         }
       } else {
         currentIndex = Math.max(0, Math.min(maxIdx, Number(store && store.lastSlideIndex) || 0));
+      }
+
+      if (handleExternalSlideHandoff(currentIndex)) {
+        return;
       }
 
       isLessonOpen = true;
@@ -850,6 +888,8 @@
       const options = opts && typeof opts === 'object' ? opts : {};
       const wasOpen = isLessonOpen;
       isLessonOpen = false;
+      onExternalSlideCallback = null;
+      externalSlideIds = new Set();
       if (engineTimerBag && typeof engineTimerBag.reset === 'function') {
         engineTimerBag.reset();
       }

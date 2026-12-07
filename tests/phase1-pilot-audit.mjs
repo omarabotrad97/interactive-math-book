@@ -314,6 +314,84 @@ async function run() {
     await page.waitForSelector('#g1-position-view[data-g1-ready="true"]');
     await page.waitForSelector('#g1-slide-badge:has-text("2 / 16")');
 
+    // 4. Regression: Slide 1 <-> Slide 2 transitions, reload, exit/reopen & legacy isolation
+    const assertReactPilotMounted = async (stageLabel) => {
+      await page.waitForURL(/#\/g1\/u0-lesson1\?slide=0$/);
+      await page.waitForSelector('#g1-position-view[data-g1-ready="true"] .g1-pilot-body');
+      await page.waitForSelector('#g1-slide-badge:has-text("1 / 16")');
+      await page.waitForSelector('button[aria-label="القرد فوق الغصن"]');
+      await page.waitForSelector('button[aria-label="القرد على الأرض"]');
+      await page.waitForSelector('#g1-primary-check-btn');
+      await page.waitForSelector('footer button:has-text("تلميح")');
+
+      const legacyCount = await page.locator('#g1-action-row, mark.g1-keyword').count();
+      assert.equal(legacyCount, 0, `Legacy renderer leaked back on ${stageLabel}`);
+
+      const m = await checkLayoutAndTargets(page, stageLabel, true);
+      assert.equal(m.hOverflow, false, `Overflow on ${stageLabel}`);
+      assert.ok(m.pilotMetrics?.singleRowFooter, `Single-row footer failed on ${stageLabel}`);
+      assert.ok(
+        m.pilotMetrics.scenePct >= 50 && m.pilotMetrics.scenePct <= 70,
+        `Scene proportion lost on ${stageLabel}: ${m.pilotMetrics.scenePct}%`,
+      );
+      for (const h of m.pilotMetrics.answerCardHeights) {
+        assert.ok(h >= 70 && h <= 95, `AnswerCard size lost on ${stageLabel}: ${h}px`);
+      }
+      return m;
+    };
+
+    // Return via #g1-prev-slide on first visit back from Slide 2, then repeat 5x full cycles
+    await page.click('#g1-prev-slide');
+    await assertReactPilotMounted('roundtrip-return-0');
+
+    // Test Slide 1 wrong -> hint -> mute/speak -> retry -> SmartTeacher after returning from Slide 2
+    await page.click('footer button:has-text("تلميح")');
+    await page.waitForSelector('#g1-feedback[data-tone="hint"]');
+    await page.click('#g1-mute-btn');
+    assert.equal(await page.getAttribute('#g1-mute-btn', 'aria-pressed'), 'true');
+    await page.click('#g1-speak-btn');
+    await page.click('#g1-monkey-ground');
+    await page.click('#g1-primary-check-btn');
+    await page.waitForSelector('[data-answer-state="wrong"]');
+    await page.click('#g1-retry-btn');
+    await page.waitForSelector('#g1-feedback[data-tone="idle"]');
+
+    for (let cycle = 1; cycle <= 5; cycle += 1) {
+      await page.click('button[aria-label="القرد فوق الغصن"]');
+      await page.click('#g1-primary-check-btn');
+      await page.waitForSelector('#g1-next-action-btn');
+      await page.click('#g1-next-action-btn');
+      await page.waitForURL(/#\/g1\/u0-lesson1\?slide=1$/);
+      await page.waitForSelector('#g1-slide-badge:has-text("2 / 16")');
+
+      if (cycle === 3) {
+        // Also step Slide 2 -> Slide 3 -> Slide 2 cleanly in legacy engine, then back to React Slide 1
+        await page.click('#g1-next-slide');
+        await page.waitForSelector('#g1-slide-badge:has-text("3 / 16")');
+        await page.click('#g1-prev-slide');
+        await page.waitForSelector('#g1-slide-badge:has-text("2 / 16")');
+      }
+
+      if (cycle === 5) {
+        await page.goBack();
+      } else {
+        await page.click('#g1-prev-slide');
+      }
+      await assertReactPilotMounted(`roundtrip-cycle-${cycle}`);
+    }
+
+    // Reload on Slide 1 after repeated cycles
+    await page.reload({ waitUntil: 'networkidle' });
+    await assertReactPilotMounted('roundtrip-after-reload');
+
+    // Exit to unit map and re-open Lesson 1 cleanly -> must reopen React Pilot Slide 1
+    await page.click('#g1-exit-btn');
+    await page.waitForURL(/#\/grade\/1\/u0$/);
+    await page.click('text=الدرس 1: الموقع والاتجاه');
+    await assertReactPilotMounted('roundtrip-after-exit-reopen');
+    await maybeShot(page, 'pilot-after-roundtrip-390.png');
+    report.roundtripRegression = '5x cycles + slide3 + goBack + reload + exit/reopen OK';
+
     assert.equal(consoleErrors.length, 0, `Console errors: ${consoleErrors.join('; ')}`);
     assert.equal(pageErrors.length, 0, `Page errors: ${pageErrors.join('; ')}`);
     assert.equal(srv.notFound.length, 0, `404 requests: ${srv.notFound.join(', ')}`);

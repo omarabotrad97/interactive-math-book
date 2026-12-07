@@ -17,6 +17,8 @@ export interface Grade1LessonController {
     fresh?: boolean;
     skipWarmup?: boolean;
     stepIndex?: number;
+    externalSlideIds?: readonly string[];
+    onExternalSlide?: (slideIndex: number, slideId: string) => void;
   }) => void;
   close?: (opts?: { notifyExit?: boolean; returnToLesson?: boolean }) => void;
   goTo?: (idx: number, opts?: { fromUserGesture?: boolean }) => void;
@@ -154,6 +156,10 @@ function ensureGlobalRuntimeSynced() {
   win.showDuolingoMap = () => {
     currentNavigateHandler?.('/grade/1/u0');
   };
+}
+
+export function syncGrade1RuntimeFromStore() {
+  ensureGlobalRuntimeSynced();
 }
 
 export function bindGrade1Navigator(navigateFn: ((path: string) => void) | null) {
