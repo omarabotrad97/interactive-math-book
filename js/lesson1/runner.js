@@ -12974,7 +12974,7 @@
           const head = document.createElement('div');
           head.className = 'u2-teach-panel-head';
           head.innerHTML = ''
-            + '<h3 class="u2-teach-panel-title">' + l2BidiTextHTML(panel.title || '') + '</h3>'
+            + '<h2 class="u2-teach-panel-title">' + l2BidiTextHTML(panel.title || '') + '</h2>'
             + (panel.badge ? '<span class="u2-op-badge' + (panel.tone === 'half' ? ' is-half' : '') + '">' + l2BidiTextHTML(panel.badge) + '</span>' : '');
           card.append(head);
 

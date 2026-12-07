@@ -1881,6 +1881,7 @@ body[data-view="unit1_exam"] main.desk {
   gap: var(--space-3);
 }
 
+.u1e-rep-hero-top h1,
 .u1e-rep-hero-top h2 {
   margin: var(--space-1-5) 0 var(--space-1);
   font-family: var(--heading);

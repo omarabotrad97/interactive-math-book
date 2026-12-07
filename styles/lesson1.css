@@ -2024,8 +2024,7 @@ body:not([data-view="map"]) #station-step-label {
   align-items: center;
   gap: 10px;
   background: linear-gradient(180deg, #ffffff 0%, #f8fbf9 100%);
-  border: 1.5px solid #c9dfd6;
-  border-right: 4px solid #0f5c4b;
+  border: var(--border-mid) solid var(--border-neutral);
   border-radius: 16px;
   padding: 12px 14px;
   margin: 0 auto var(--space-3) auto;

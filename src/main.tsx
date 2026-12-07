@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles/tailwind.css';
 import './styles/g1-unified-shell.css';
+import './styles/g5-unified-shell.css';
 import { App } from './app/App';
 
 const rootEl = document.getElementById('root');

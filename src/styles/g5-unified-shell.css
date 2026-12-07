@@ -1,0 +1,525 @@
+/* ==========================================================================
+   Unified React Grade 5 Shell, Exam & Lab Stylesheet
+   Aligns Grade 5 interactive stations (L1-L5, U2L1, Exit Ticket, Infinite),
+   Unit 1 Exam, and all 5 Interactive Lab Dialogs with React LessonLayout
+   & centralized design-tokens.css.
+   Zero raw hex literals, zero emojis, zero one-sided accent borders.
+   ========================================================================== */
+
+/* 1. Full-Viewport Unified Desk & Container Proportions (#l1-shell) */
+body:has(#l1-shell:not([hidden])),
+body:has(#l1-result-view:not([hidden])) {
+  --l1-max-shell: 960px;
+  --l1-max-stage: 920px;
+  --l1-svg-max: clamp(160px, 28dvh, 260px);
+  background: var(--canvas-desk);
+}
+
+#l1-shell:not([hidden]),
+#l1-result-view:not([hidden]) {
+  background: var(--canvas-desk);
+  color: var(--ink-dark);
+}
+
+/* 2. Unified Top Header (Matches React <LessonHeader />) */
+#l1-shell .l1-topbar {
+  background: color-mix(in srgb, var(--surface-card) 95%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow: none;
+  border-block-end: 1px solid var(--border-muted);
+  padding: max(var(--space-1-5), var(--safe-top)) var(--space-3) var(--space-1-5);
+}
+
+@media (min-width: 640px) {
+  #l1-shell .l1-topbar {
+    padding: var(--space-2) var(--space-5);
+  }
+}
+
+#l1-shell .l1-topbar-inner {
+  max-width: var(--l1-max-shell);
+  gap: var(--space-2);
+}
+
+@media (min-width: 640px) {
+  #l1-shell .l1-topbar-inner {
+    gap: var(--space-3);
+  }
+}
+
+#l1-shell .l1-exit-btn,
+#l1-shell .l1-audio-btn {
+  border: 2px solid var(--border-neutral);
+  border-radius: var(--radius-sm);
+  min-height: var(--touch-min);
+  box-shadow: 0 var(--space-0-5) 0 0 var(--surface-lip);
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+#l1-shell .l1-exit-btn {
+  background: var(--surface-card);
+  color: var(--ink-dark);
+}
+
+#l1-shell .l1-exit-btn:hover,
+#l1-shell .l1-audio-btn:hover {
+  background: var(--surface-muted);
+  border-color: var(--brand-primary-border);
+}
+
+#l1-shell .l1-exit-btn:active,
+#l1-shell .l1-audio-btn:active {
+  transform: translateY(var(--space-0-5));
+  box-shadow: none;
+}
+
+#l1-shell .l1-audio-btn {
+  background: var(--brand-primary-tint);
+  border-color: var(--brand-primary-border);
+  color: var(--brand-primary-dark);
+}
+
+#l1-shell .l1-progress-track {
+  height: var(--space-2-5);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-muted);
+}
+
+#l1-shell .l1-progress-fill {
+  background: linear-gradient(90deg, var(--action-primary), var(--brand-mascot-body));
+}
+
+#l1-shell .l1-step-counter {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-neutral);
+  background: var(--surface-muted);
+  padding: 2px var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--ink-dark);
+}
+
+#l1-shell .l1-hearts-pill {
+  min-height: var(--touch-min);
+  border: 2px solid var(--border-neutral);
+  background: var(--surface-card);
+}
+
+/* 3. Spacious Top-Aligned Stage & Promoted Visuals */
+#l1-shell .l1-stage {
+  padding: var(--space-2) var(--space-2-5);
+  justify-content: flex-start;
+}
+
+@media (min-width: 640px) {
+  #l1-shell .l1-stage {
+    padding: var(--space-3-5) var(--space-5);
+  }
+}
+
+#l1-shell .l1-stage-inner {
+  max-width: var(--l1-max-stage);
+  margin-block: 0;
+  padding-block: var(--space-1) var(--space-2);
+  gap: var(--space-2-5);
+}
+
+#l1-shell .l1-prompt {
+  font-size: clamp(1.125rem, 4.1vw, 1.5rem);
+  line-height: 1.36;
+  color: var(--ink-dark);
+}
+
+#l1-shell .l1-num-card,
+#l1-shell .l1-info-card,
+#l1-shell .l4-nline-card,
+#l1-shell .l1-l4-thermo-card {
+  border-radius: var(--radius-panel);
+  border: 2px solid var(--border-neutral);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-xs);
+}
+
+#l1-shell .l1-big-num {
+  font-size: clamp(1.55rem, 5.8vw, 2.4rem);
+}
+
+#l1-shell .ca-svg {
+  max-height: clamp(184px, 31dvh, 280px);
+}
+
+#l1-shell .l1-house-btn,
+#l1-shell .l1-house-cell {
+  min-height: 48px;
+}
+
+@media (min-width: 640px) and (min-height: 540px) {
+  #l1-shell .l1-house-btn,
+  #l1-shell .l1-house-cell {
+    min-height: 56px;
+  }
+}
+
+/* 4. Tactile 3D Answer Option Cards (Matches React <AnswerCard />) */
+#l1-shell .l1-options-list {
+  gap: var(--space-2);
+}
+
+@media (min-width: 640px) {
+  #l1-shell .l1-options-list:not(.cols-3):has(> .l1-option-btn:nth-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+#l1-shell .l1-option-btn {
+  min-height: 56px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-card);
+  border: 2px solid var(--answer-border);
+  background: var(--answer-bg);
+  color: var(--ink-dark);
+  box-shadow: 0 var(--btn-tactile-lip-sm) 0 0 var(--answer-lip);
+  font-size: var(--text-md-plus);
+  font-weight: 700;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+@media (min-width: 640px) and (min-height: 560px) {
+  #l1-shell .l1-option-btn {
+    min-height: 64px;
+    padding: var(--space-2-5) var(--space-3-5);
+    font-size: var(--text-lg);
+  }
+}
+
+#l1-shell .l1-option-btn:hover:not(:disabled) {
+  border-color: var(--brand-primary-border);
+  background: var(--surface-muted);
+}
+
+#l1-shell .l1-option-btn:active:not(:disabled) {
+  transform: translateY(var(--space-0-5));
+  box-shadow: none;
+}
+
+#l1-shell .l1-option-btn[aria-checked="true"],
+#l1-shell .l1-option-btn.is-selected {
+  border-color: var(--answer-selected-border);
+  background: var(--answer-selected-bg);
+  color: var(--answer-selected-ink);
+  box-shadow: 0 var(--btn-tactile-lip-sm) 0 0 var(--answer-selected-lip);
+}
+
+#l1-shell .l1-option-btn[aria-checked="true"] .l1-option-index,
+#l1-shell .l1-option-btn.is-selected .l1-option-index {
+  background: var(--answer-selected-border);
+  border-color: var(--answer-selected-border);
+  color: var(--surface-card);
+}
+
+#l1-shell .l1-option-btn.is-correct {
+  border-color: var(--answer-correct-border);
+  background: var(--answer-correct-bg);
+  color: var(--answer-correct-ink);
+  box-shadow: 0 var(--btn-tactile-lip-sm) 0 0 var(--answer-correct-lip);
+}
+
+#l1-shell .l1-option-btn.is-correct .l1-option-index {
+  background: var(--answer-correct-border);
+  border-color: var(--answer-correct-border);
+  color: var(--surface-card);
+}
+
+#l1-shell .l1-option-btn.is-wrong {
+  border-color: var(--answer-wrong-border);
+  background: var(--answer-wrong-bg);
+  color: var(--answer-wrong-ink);
+  box-shadow: 0 var(--btn-tactile-lip-sm) 0 0 var(--answer-wrong-lip);
+}
+
+#l1-shell .l1-option-btn.is-wrong .l1-option-index {
+  background: var(--answer-wrong-border);
+  border-color: var(--answer-wrong-border);
+  color: var(--surface-card);
+}
+
+/* 5. Compact Single-Row Smart Teacher Prompt Bar Inside Stage */
+#l1-shell .l1-tutor-slot:not([hidden]) {
+  padding: var(--space-1-5) var(--space-2-5);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-muted);
+  background: var(--surface-card);
+}
+
+#l1-shell .l1-tutor-inline-card {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* 6. Unified Bottom Footer & Tactile 3D CTA (Matches React <LessonFooter />) */
+#l1-shell .l1-footer {
+  background: var(--surface-card);
+  border-block-start: 2px solid var(--border-muted);
+  box-shadow: none;
+  padding: var(--space-2) var(--space-2-5) max(var(--space-2), var(--safe-bottom));
+}
+
+@media (min-width: 640px) {
+  #l1-shell .l1-footer {
+    padding: var(--space-2-5) var(--space-5) max(var(--space-2-5), var(--safe-bottom));
+  }
+}
+
+#l1-shell .l1-footer:has(.l1-feedback.is-good:not([hidden])) {
+  border-block-start-color: var(--answer-correct-border);
+  background: color-mix(in srgb, var(--answer-correct-bg) 45%, var(--surface-card));
+}
+
+#l1-shell .l1-footer:has(.l1-feedback.is-bad:not([hidden])) {
+  border-block-start-color: var(--answer-wrong-border);
+  background: color-mix(in srgb, var(--answer-wrong-bg) 40%, var(--surface-card));
+}
+
+#l1-shell .l1-footer-inner {
+  max-width: var(--l1-max-shell);
+}
+
+#l1-shell .l1-feedback {
+  border-radius: var(--radius-md);
+  border: 2px solid var(--border-neutral);
+  font-weight: 700;
+}
+
+#l1-shell .l1-feedback.is-good {
+  border-color: var(--answer-correct-border);
+  background: var(--answer-correct-bg);
+  color: var(--answer-correct-ink);
+}
+
+#l1-shell .l1-feedback.is-bad {
+  border-color: var(--answer-wrong-border);
+  background: var(--answer-wrong-bg);
+  color: var(--answer-wrong-ink);
+}
+
+#l1-shell .l1-primary-btn {
+  min-height: var(--control-lg);
+  border-radius: var(--radius-md);
+  font-weight: 800;
+  font-size: var(--text-base);
+}
+
+#l1-shell .l1-primary-btn.state-ready {
+  background: var(--action-primary);
+  border: 2px solid var(--action-primary-border);
+  box-shadow: 0 var(--btn-tactile-lip) 0 0 var(--action-primary-shadow);
+}
+
+#l1-shell .l1-primary-btn.state-ready:hover:not(:disabled) {
+  background: var(--action-primary-hover);
+}
+
+#l1-shell .l1-primary-btn.state-correct {
+  background: var(--answer-correct-border);
+  border: 2px solid var(--answer-correct-lip);
+  box-shadow: 0 var(--btn-tactile-lip) 0 0 var(--answer-correct-lip);
+}
+
+#l1-shell .l1-primary-btn.state-wrong {
+  background: var(--action-gold);
+  border: 2px solid var(--action-gold-border);
+  box-shadow: 0 var(--btn-tactile-lip) 0 0 var(--action-gold-shadow);
+}
+
+/* Result summary card */
+#l1-result-view .l1-result-card {
+  max-width: 680px;
+  border-radius: var(--radius-xl);
+  border: 2px solid var(--border-neutral);
+  box-shadow: var(--shadow-md);
+}
+
+/* 7. Unified Unit 1 Exam Shell (#unit1-exam-view) */
+#unit1-exam-view {
+  --u1e-max-stage: 57.5rem;
+  --u1e-max-report: 60rem;
+  background: var(--canvas-desk);
+}
+
+#unit1-exam-view .u1e-stage {
+  justify-content: flex-start;
+  padding-block: var(--space-2-5);
+}
+
+#unit1-exam-view .u1e-q-card {
+  border-radius: var(--radius-panel);
+  border: 2px solid var(--border-neutral);
+  box-shadow: var(--shadow-xs);
+}
+
+#unit1-exam-view .u1e-q-prompt {
+  font-size: clamp(1.1rem, 4vw, 1.45rem);
+}
+
+#unit1-exam-view .u1e-expr-banner {
+  font-size: clamp(1.25rem, 4.4vw, 1.9rem);
+  padding: var(--space-3) var(--space-4);
+}
+
+#unit1-exam-view .u1e-mcq-opt {
+  min-height: 58px;
+  border-radius: var(--radius-card);
+  border: 2px solid var(--answer-border);
+  background: var(--answer-bg);
+  box-shadow: 0 var(--btn-tactile-lip-sm) 0 0 var(--answer-lip);
+}
+
+@media (min-width: 640px) {
+  #unit1-exam-view .u1e-mcq-opt {
+    min-height: 68px;
+  }
+}
+
+#unit1-exam-view .u1e-mcq-opt.is-selected,
+#unit1-exam-view .u1e-mcq-opt[aria-checked="true"] {
+  border-color: var(--answer-selected-border);
+  background: var(--answer-selected-bg);
+  color: var(--answer-selected-ink);
+  box-shadow: 0 var(--btn-tactile-lip-sm) 0 0 var(--answer-selected-lip);
+}
+
+#unit1-exam-view .u1e-btn-primary,
+#unit1-exam-view .u1e-top-submit {
+  border: 2px solid var(--action-primary-border);
+  box-shadow: 0 var(--btn-tactile-lip-sm) 0 0 var(--action-primary-shadow);
+}
+
+/* 8. Fix Tailwind Preflight Dialog Positioning & Lab Sizing Across All 5 Labs + U2 Project */
+dialog:is(
+    #cmp-lab-dialog,
+    #ops-lab-dialog,
+    #neg-lab-dialog,
+    #table-lab-dialog,
+    #mental-mul-lab-dialog,
+    #u2-project-dialog,
+    #u1e-submit-dialog
+  ) {
+  margin: auto !important;
+  inset: 0;
+  max-width: calc(100vw - var(--space-4));
+  max-height: min(92dvh, 840px);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-md);
+}
+
+#cmp-lab-dialog,
+#ops-lab-dialog,
+#neg-lab-dialog {
+  width: min(94vw, 960px);
+}
+
+#table-lab-dialog,
+#mental-mul-lab-dialog,
+#u2-project-dialog {
+  width: min(94vw, 640px);
+}
+
+#u1e-submit-dialog {
+  width: min(94vw, 480px);
+}
+
+#neg-lab-dialog {
+  overflow-y: auto;
+}
+
+#neg-lab-dialog .neg-lab-body {
+  padding: var(--space-3) var(--space-3-5);
+}
+
+#neg-lab-dialog .l4-nline-grid {
+  grid-auto-columns: minmax(40px, 1fr);
+}
+
+@media (min-width: 960px) {
+  #neg-lab-dialog .l4-nline-grid {
+    grid-auto-columns: minmax(42px, 1fr);
+  }
+}
+
+/* Styled token classes for #cmp-lab-dialog (replaces legacy inline hex styles) */
+.cmp-lab-presets-lbl {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  align-self: center;
+  color: var(--muted);
+}
+
+.cmp-lab-inputs-row {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-block: var(--space-3);
+}
+
+.cmp-lab-field {
+  text-align: center;
+}
+
+.cmp-lab-field label {
+  display: block;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  margin-bottom: var(--space-1);
+  color: var(--ink-slate);
+}
+
+.cmp-lab-input {
+  font-size: var(--text-xl);
+  font-weight: 800;
+  text-align: center;
+  padding: var(--space-2) var(--space-3-5);
+  border: 2px solid var(--border-neutral);
+  border-radius: var(--radius-sm);
+  width: 170px;
+  direction: ltr;
+  background: var(--surface-card);
+  color: var(--ink-dark);
+}
+
+.cmp-lab-sym {
+  font-size: var(--text-3xl);
+  font-weight: 800;
+  color: var(--action-info);
+  padding-top: var(--space-4);
+}
+
+.cmp-lab-refresh-wrap {
+  align-self: flex-end;
+  padding-bottom: 2px;
+}
+
+.cmp-lab-actions-row {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2-5);
+  margin-top: var(--space-4);
+  flex-wrap: wrap;
+}

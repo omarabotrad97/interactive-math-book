@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { AlertBanner, LoadingScreen, SecondaryButton } from '../components/ui';
 import {
   deactivateGrade5WorkspaceDom,
   ensureGrade5RuntimeReady,
@@ -143,22 +144,26 @@ export function Grade5StationPage({ modeOverride }: Grade5StationPageProps) {
     return null;
   }
 
-  return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-canvas-desk p-6 text-center">
-      <div className="max-w-sm rounded-[var(--radius-card)] border border-[var(--border-muted)] bg-[var(--surface-card)] px-6 py-5 shadow-[var(--shadow-sm)]">
-        <p className="font-[family-name:var(--font-heading)] text-[var(--text-lg)] font-bold text-[var(--brand-primary-dark)]">
-          {status === 'error'
-            ? 'تعذّر تحميل النشاط التفاعلي.'
-            : 'جارٍ تجهيز النشاط التفاعلي...'}
-        </p>
-        <button
-          type="button"
-          onClick={() => navigate(`/lesson/${lessonKey}`)}
-          className="mt-4 inline-flex min-h-[var(--touch-min)] items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-neutral)] bg-[var(--surface-muted)] px-4 py-2 text-[var(--text-sm)] font-bold text-[var(--ink-dark)] hover:bg-[var(--surface-subtle)] cursor-pointer"
-        >
-          العودة إلى خريطة الدرس
-        </button>
+  if (status === 'error') {
+    return (
+      <div className="flex min-h-[100dvh] items-center justify-center bg-[var(--canvas-desk)] p-6 text-center">
+        <div className="w-full max-w-sm space-y-4 rounded-[var(--radius-panel)] border-2 border-[var(--border-muted)] bg-[var(--surface-card)] p-6 shadow-[var(--shadow-sm)]">
+          <AlertBanner tone="error">
+            تعذّر تحميل النشاط التفاعلي. تحقّق من الاتصال وأعد المحاولة.
+          </AlertBanner>
+          <SecondaryButton onClick={() => navigate(`/lesson/${lessonKey}`)}>
+            العودة إلى خريطة الدرس
+          </SecondaryButton>
+        </div>
       </div>
-    </div>
+    );
+  }
+
+  return (
+    <LoadingScreen
+      title="جارٍ تجهيز النشاط التفاعلي..."
+      onCancel={() => navigate(`/lesson/${lessonKey}`)}
+      cancelLabel="العودة إلى خريطة الدرس"
+    />
   );
 }

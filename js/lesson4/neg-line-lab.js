@@ -271,6 +271,12 @@
             renderLabStage();
           });
         });
+        const nlScroll = stage.querySelector('.l4-nline-scroll');
+        const activeTick = stage.querySelector('.l4-tick-btn.is-selected') || stage.querySelector('[data-lab-tick="0"]');
+        if (nlScroll && activeTick && activeTick.parentElement) {
+          const colEl = activeTick.parentElement;
+          nlScroll.scrollLeft = Math.max(0, colEl.offsetLeft - nlScroll.clientWidth / 2 + colEl.offsetWidth / 2);
+        }
       } else if (currentMode === 'thermo') {
         stage.innerHTML = `
           <div class="l4-thermo-probe">

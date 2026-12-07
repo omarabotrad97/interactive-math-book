@@ -1066,7 +1066,7 @@ export function Grade5WorkspaceHost() {
         </div>
         <div className="cmp-lab-body">
           <div className="cmp-lab-presets" aria-label="أمثلة جاهزة من الكتاب">
-            <span style={{ fontSize: '0.88rem', fontWeight: 700, alignSelf: 'center', color: '#64748b' }}>
+            <span className="cmp-lab-presets-lbl">
               أمثلة الكتاب:
             </span>
             <button type="button" className="cmp-lab-preset-btn" data-a="3456210" data-b="3759120">
@@ -1082,71 +1082,38 @@ export function Grade5WorkspaceHost() {
               عددان متساويان (=)
             </button>
           </div>
-          <div
-            style={{
-              display: 'flex',
-              gap: '12px',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexWrap: 'wrap',
-              margin: '14px 0',
-            }}
-          >
-            <div style={{ textAlign: 'center' }}>
-              <label
-                htmlFor="cmp-input-a"
-                style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '4px', color: '#475569' }}
-              >
+          <div className="cmp-lab-inputs-row">
+            <div className="cmp-lab-field">
+              <label htmlFor="cmp-input-a">
                 العدد الأول:
               </label>
               <input
                 type="text"
                 id="cmp-input-a"
+                className="cmp-lab-input"
                 defaultValue="3456210"
                 maxLength={9}
-                style={{
-                  fontSize: '1.25rem',
-                  fontWeight: 800,
-                  textAlign: 'center',
-                  padding: '8px 14px',
-                  border: '2px solid #cbd5e1',
-                  borderRadius: '12px',
-                  width: '170px',
-                  direction: 'ltr',
-                }}
               />
             </div>
             <div
-              style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--action-info)', paddingTop: '20px' }}
+              className="cmp-lab-sym"
               id="cmp-lab-symbol-display"
             >
               ؟
             </div>
-            <div style={{ textAlign: 'center' }}>
-              <label
-                htmlFor="cmp-input-b"
-                style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '4px', color: '#475569' }}
-              >
+            <div className="cmp-lab-field">
+              <label htmlFor="cmp-input-b">
                 العدد الثاني:
               </label>
               <input
                 type="text"
                 id="cmp-input-b"
+                className="cmp-lab-input"
                 defaultValue="3759120"
                 maxLength={9}
-                style={{
-                  fontSize: '1.25rem',
-                  fontWeight: 800,
-                  textAlign: 'center',
-                  padding: '8px 14px',
-                  border: '2px solid #cbd5e1',
-                  borderRadius: '12px',
-                  width: '170px',
-                  direction: 'ltr',
-                }}
               />
             </div>
-            <div style={{ alignSelf: 'flex-end', paddingBottom: '2px' }}>
+            <div className="cmp-lab-refresh-wrap">
               <button type="button" className="l2-tool-btn primary" id="cmp-lab-load-btn">
                 تحديث اللوحة
               </button>
@@ -1156,7 +1123,7 @@ export function Grade5WorkspaceHost() {
           <div className="cmp-lab-banner" id="cmp-lab-banner">
             اضغط «ابدأ الفحص التفاعلي» لتتبع فحص المنازل خطوة بخطوة من اليسار مع الصوت والتظليل.
           </div>
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginTop: '18px', flexWrap: 'wrap' }}>
+          <div className="cmp-lab-actions-row">
             <button type="button" className="l2-tool-btn primary" id="cmp-lab-play-btn">
               <span>ابدأ الفحص التفاعلي</span>
             </button>

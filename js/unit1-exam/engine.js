@@ -916,7 +916,7 @@
       /* Step 1: Pick the two place values */
       const step1 = document.createElement('div');
       step1.className = 'u1e-subcard';
-      step1.innerHTML = '<h4 class="u1e-subcard-title">الخطوة 1: حدّد القيمة المنزلية لكل رقم 8</h4>';
+      step1.innerHTML = '<h2 class="u1e-subcard-title">الخطوة 1: حدّد القيمة المنزلية لكل رقم 8</h2>';
 
       const pairGrid = document.createElement('div');
       pairGrid.className = 'u1e-rel8-pair';
@@ -978,7 +978,7 @@
       /* Step 2: Build multiplication OR division equation */
       const step2 = document.createElement('div');
       step2.className = 'u1e-subcard';
-      step2.innerHTML = '<h4 class="u1e-subcard-title">الخطوة 2: اكتب العلاقة على صورة ضرب أو قسمة (تُقبل كلتا الصورتين)</h4>';
+      step2.innerHTML = '<h2 class="u1e-subcard-title">الخطوة 2: اكتب العلاقة على صورة ضرب أو قسمة (تُقبل كلتا الصورتين)</h2>';
 
       const opRow = document.createElement('div');
       opRow.className = 'u1e-seg-row';
@@ -1212,7 +1212,7 @@
       const cmpBox = document.createElement('div');
       cmpBox.className = 'u1e-subcard';
       cmpBox.innerHTML =
-        '<h4 class="u1e-subcard-title">الخطوة 2: قارن بين مجموع الشهرين</h4>' +
+        '<h2 class="u1e-subcard-title">الخطوة 2: قارن بين مجموع الشهرين</h2>' +
         '<div class="u1e-live-cmp-preview" dir="ltr" id="u1e-live-cmp-preview"></div>';
 
       const symRow = document.createElement('div');
@@ -1415,7 +1415,7 @@
       card.append(grp);
     }
 
-    const promptHeading = document.createElement('h2');
+    const promptHeading = document.createElement('h1');
     promptHeading.className = 'u1e-q-prompt';
     promptHeading.innerHTML = bidiFormatText(q.prompt);
     card.append(promptHeading);
@@ -1542,7 +1542,7 @@
       '<article class="u1e-summary-card">' +
         '<span class="u1e-summary-ico" aria-hidden="true">' + ICONS.trophy + '</span>' +
         '<span class="u1e-pill is-success">اكتمل التدرّب بنجاح</span>' +
-        '<h2>أحسنت! أتممت «' + safeEsc(meta.title) + '»</h2>' +
+        '<h1>أحسنت! أتممت «' + safeEsc(meta.title) + '»</h1>' +
         '<p class="u1e-summary-sub">' + safeEsc(meta.rangeLabel) + ' · ' + (activeRun.wasDone ? 'مراجعة رائعة تثبّت إتقانك.' : 'أصبحت جاهزاً للخطوة التالية نحو اختبار الوحدة الشامل.') + '</p>' +
         '<div class="u1e-hub-metrics">' +
           '<div class="u1e-metric"><strong class="u1e-metric-val"><bdi dir="ltr">' + activeRun.stars + ' / 3</bdi></strong><span class="u1e-metric-lbl">نجوم الإتقان</span></div>' +
@@ -1609,7 +1609,7 @@
           '<span class="u1e-pill ' + (report.passed ? 'is-success' : 'is-warn') + '">' +
             (report.passed ? 'مجتاز بنجاح (80% فأعلى)' : 'قريب من الاجتياز (المطلوب 80%)') +
           '</span>' +
-          '<h2>' + (report.passed ? 'مبارك! أتقنت مهارات الوحدة الأولى' : 'محاولة رائعة! راجع المهارات المحددة وحاول مجدداً') + '</h2>' +
+          '<h1>' + (report.passed ? 'مبارك! أتقنت مهارات الوحدة الأولى' : 'محاولة رائعة! راجع المهارات المحددة وحاول مجدداً') + '</h1>' +
           '<p>' + (report.passed
             ? 'استحققت شهادة إتمام الوحدة الأولى ومكافأة النقاط الكاملة. يمكنك مراجعة تفاصيل إجاباتك أدناه.'
             : 'تعرّف على الدروس التي تحتاج مراجعة سريعة أدناه ثم أعد الاختبار لفتح شهادة الوحدة الأولى.') + '</p>' +

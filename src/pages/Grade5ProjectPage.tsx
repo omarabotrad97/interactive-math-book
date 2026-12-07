@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Button, Card, Icon } from '../components/ui';
+import { AlertBanner, Button, Card, Icon, LoadingScreen, SecondaryButton } from '../components/ui';
 import { UNIT1_CURRICULUM_ITEMS } from '../data/curriculumCatalog';
 import {
   deactivateGrade5WorkspaceDom,
@@ -80,23 +80,26 @@ export function Grade5ProjectPage() {
 
   if (isU2) {
     if (u2Status === 'ready') return null;
-    return (
-      <div className="flex min-h-[100dvh] items-center justify-center bg-canvas-desk p-6 text-center">
-        <div className="max-w-sm rounded-[var(--radius-card)] border border-[var(--border-muted)] bg-[var(--surface-card)] px-6 py-5 shadow-[var(--shadow-sm)]">
-          <p className="font-[family-name:var(--font-heading)] text-[var(--text-lg)] font-bold text-[var(--brand-primary-dark)]">
-            {u2Status === 'error'
-              ? 'تعذّر تحميل مشروع الوحدة الثانية.'
-              : 'جارٍ تجهيز مشروع الوحدة الثانية...'}
-          </p>
-          <button
-            type="button"
-            onClick={() => navigate('/grade/5/u2')}
-            className="mt-4 inline-flex min-h-[var(--touch-min)] items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-neutral)] bg-[var(--surface-muted)] px-4 py-2 text-[var(--text-sm)] font-bold text-[var(--ink-dark)] hover:bg-[var(--surface-subtle)] cursor-pointer"
-          >
-            العودة إلى الوحدة الثانية
-          </button>
+    if (u2Status === 'error') {
+      return (
+        <div className="flex min-h-[100dvh] items-center justify-center bg-[var(--canvas-desk)] p-6 text-center">
+          <div className="w-full max-w-sm space-y-4 rounded-[var(--radius-panel)] border-2 border-[var(--border-muted)] bg-[var(--surface-card)] p-6 shadow-[var(--shadow-sm)]">
+            <AlertBanner tone="error">
+              تعذّر تحميل مشروع الوحدة الثانية.
+            </AlertBanner>
+            <SecondaryButton onClick={() => navigate('/grade/5/u2')}>
+              العودة إلى الوحدة الثانية
+            </SecondaryButton>
+          </div>
         </div>
-      </div>
+      );
+    }
+    return (
+      <LoadingScreen
+        title="جارٍ تجهيز مشروع الوحدة الثانية..."
+        onCancel={() => navigate('/grade/5/u2')}
+        cancelLabel="العودة إلى الوحدة الثانية"
+      />
     );
   }
 
