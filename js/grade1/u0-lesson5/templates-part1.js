@@ -722,11 +722,10 @@
 
   /* ========================================================================
      SLIDES 2-4: Explore p. 16 Mixed 21 Cars (6 red / 7 green / 8 blue)
-     - Preserves exact 3x7 order & never pre-groups by color or deletes items
-     - Phone: mixed 3x7 preview strip + row tabs + single active 4+3 row SVG
-     - Desktop >=768px: full mixed 3x7 SVG
-     - Entry wheels rotate gently once on load, then strictly stationary during count
-     - Never replaces stageEl.innerHTML mid-RAF
+     - Single unified mixed car grid: 3 cols (320px), 4 cols (380px+), 7 cols (768px+)
+     - Zero row tabs, zero spoiled row totals, zero dual mini-map clutter
+     - Direct tap-to-count auto-syncs selected count with the answer readout
+     - Scroll-safe tap guard & 2-level non-spoiling error scaffolding
      ======================================================================== */
   function createCarsExploreSlide(cfg) {
     const targetColor = cfg.targetColor;
@@ -744,8 +743,8 @@
           saved && (saved.status === 'completed_independent' || saved.status === 'completed_assisted')
         );
         let countedIds = Array.isArray(savedData.countedIds) ? savedData.countedIds.slice() : [];
-        let activeRow = Math.max(0, Math.min(2, Number(savedData.activeRow) || 0));
         let entryDone = false;
+        let tapCtrl = null;
 
         const scaffold = global.G1CountScaffoldActivity.createScaffoldController(ctx, {
           id: cfg.id,
@@ -753,37 +752,26 @@
           maxVal: 10,
           choiceOrder: [5, 6, 7, 8],
           words: DEFAULT_NUM_WORDS,
-          helperTitle: 'أُبرزَت السيارات ال' + colorMeta.ar + ' المتبقية في الصفوف الثلاثة.',
+          helperTitle: 'ابْحَثْ عَنْ سَيّارَةٍ ' + colorMeta.ar + '، وَالمَسْها كَيْ تَتَذَكَّرَ أَنَّكَ عَدَدْتَها.',
           helperTokens: ''
         });
-        if (solved && scaffold.state.pickedVal === null) {
+        if (solved) {
           scaffold.state.pickedVal = targetCount;
+        } else if (typeof savedData.pickedVal !== 'number' || !Number.isFinite(savedData.pickedVal)) {
+          scaffold.state.pickedVal = countedIds.length;
         }
 
         function persist(extra) {
-          scaffold.persist(Object.assign({ countedIds, activeRow }, extra || {}));
+          scaffold.persist(Object.assign({ countedIds }, extra || {}));
         }
 
-        function rowTargetCount(rowIdx) {
-          let c = 0;
-          const prefix = 'car_r' + (rowIdx + 1) + '_';
-          for (let i = 0; i < countedIds.length; i += 1) {
-            if (countedIds[i].indexOf(prefix) === 0) c += 1;
-          }
-          return c;
-        }
-
-        function getRowHelperBreakdown() {
-          const rCounts = [0, 0, 0];
-          ART().CAR_ROWS.forEach((row, rIdx) => {
-            row.forEach((col) => {
-              if (col === targetColor) rCounts[rIdx] += 1;
-            });
-          });
+        function getHelperTokensHtml() {
           return (
-            '<span class="g1z-helper-token">الصف 1: <bdi dir="ltr">' + rCounts[0] + '</bdi></span>' +
-            '<span class="g1z-helper-token">الصف 2: <bdi dir="ltr">' + rCounts[1] + '</bdi></span>' +
-            '<span class="g1z-helper-token">الصف 3: <bdi dir="ltr">' + rCounts[2] + '</bdi></span>'
+            '<span class="g1z-helper-token">عَدَدْتَ الآنَ: <bdi dir="ltr" id="g1n5-helper-counted-' +
+            cfg.id +
+            '">' +
+            String(countedIds.length) +
+            '</bdi></span>'
           );
         }
 
@@ -792,151 +780,60 @@
             return 'رائع! عدد السيارات ال' + colorMeta.ar + ' هو ' + String(targetCount) + '.';
           }
           if (errFlag && customDiag) return customDiag;
-          if (scaffold.state.errCount > 0 && scaffold.state.visualHelperOpen) {
+          if (scaffold.state.visualHelperOpen) {
             return scaffold.state.guidedChoicesVisible
-              ? 'استعن بالبطاقات المرشدة أسفل الشاشة لاختيار ' + String(targetCount) + '.'
-              : 'بقيت سيارة ' + colorMeta.ar + ' لم تُعدّ في الصفوف؛ راجع الصفوف وحاول مجدداً.';
+              ? 'عُدَّ السيارات التي علّمتها، ثم اختر العدد المناسب من البطاقات.'
+              : 'ابْحَثْ عَنْ سَيّارَةٍ ' + colorMeta.ar + ' مُضاءة، وَالمَسْها لعدّها.';
           }
-          return 'اضغط على كل سيارة ' + colorMeta.ar + ' لعدّها، ثم اختر العدد بالعداد واضغط تحقّق.';
+          if (countedIds.length === targetCount) {
+            return 'أحسنت! علّمتَ ' + String(countedIds.length) + ' سيارات ' + colorMeta.ar + ' — اضغط تحقّق الآن.';
+          }
+          if (countedIds.length > 0) {
+            return 'عَدَدْتَ ' + String(countedIds.length) + ' — تابع لمس السيارات ال' + colorMeta.ar + ' ثم اضغط تحقّق.';
+          }
+          return 'المس كل سيارة ' + colorMeta.ar + ' لتعدّها، ثم اضغط تحقّق.';
         }
 
-        function syncCarElementsInPlace() {
-          /* Update car nodes, count badges, preview strip, row chips, and live counter
-             WITHOUT replacing stageEl.innerHTML so RAF/focus remains unbroken */
+        function syncCarHelpersAndDialInPlace() {
           const countedPillNum = ctx.stageEl.querySelector('#g1n5-cars-tapped-num');
           if (countedPillNum) countedPillNum.textContent = String(countedIds.length);
 
-          for (let r = 0; r < 3; r += 1) {
-            const chip = ctx.stageEl.querySelector('[data-row-chip="' + r + '"]');
-            if (chip) chip.textContent = String(rowTargetCount(r));
-          }
+          const helperCountNum = ctx.stageEl.querySelector('#g1n5-helper-counted-' + cfg.id);
+          if (helperCountNum) helperCountNum.textContent = String(countedIds.length);
 
-          ctx.stageEl.querySelectorAll('.g1n5-car-btn').forEach((btn) => {
-            const id = btn.getAttribute('data-car-id');
-            const color = btn.getAttribute('data-car-color');
-            const idx = countedIds.indexOf(id);
-            const countNum = idx >= 0 ? idx + 1 : 0;
-            const isCounted = countNum > 0;
-            const cMeta = ART().CAR_COLOR_META[color] || ART().CAR_COLOR_META.red;
-            btn.setAttribute('data-counted', String(isCounted));
-            btn.setAttribute('aria-pressed', String(isCounted));
-            btn.setAttribute(
-              'aria-label',
-              isCounted ? 'سيارة ' + cMeta.ar + '، مرقّمة ' + String(countNum) : 'سيارة ' + cMeta.ar + ': اضغط للعد'
-            );
-            const badge = btn.querySelector('[data-count-badge]');
-            if (badge) {
-              badge.setAttribute('data-visible', String(isCounted));
-              const txt = badge.querySelector('.g1n5-count-badge-text');
-              if (txt) txt.textContent = isCounted ? String(countNum) : '';
-            }
-            const ring = btn.querySelector('.g1n5-helper-car-ring');
-            if (ring) {
-              ring.setAttribute('opacity', isCounted ? '0' : '1');
-            }
+          const clearBtn = ctx.stageEl.querySelector('#g1n5-clear-cars-' + cfg.id);
+          if (clearBtn) clearBtn.hidden = solved || countedIds.length === 0;
+
+          const val = scaffold.state.pickedVal === null ? 0 : scaffold.state.pickedVal;
+          const readout = ctx.stageEl.querySelector('#g1z-dial-readout-' + cfg.id);
+          if (readout) {
+            readout.setAttribute('aria-label', 'العدد المختار ' + String(val));
+            const bdi = readout.querySelector('bdi');
+            if (bdi) bdi.textContent = String(val);
+            else readout.textContent = String(val);
+          }
+          const minusBtn = ctx.stageEl.querySelector('#g1z-dial-minus-' + cfg.id);
+          const plusBtn = ctx.stageEl.querySelector('#g1z-dial-plus-' + cfg.id);
+          if (minusBtn) minusBtn.disabled = solved || val <= 0;
+          if (plusBtn) plusBtn.disabled = solved || val >= 10;
+
+          ctx.stageEl.querySelectorAll('.g1n-num-card').forEach((cardBtn) => {
+            const cVal = Number(cardBtn.getAttribute('data-num-choice'));
+            const isSel = val === cVal;
+            cardBtn.setAttribute('aria-pressed', String(isSel));
+            cardBtn.setAttribute('data-selected', String(isSel));
+            if (isSel) cardBtn.removeAttribute('aria-invalid');
           });
 
-          const previewBox = ctx.stageEl.querySelector('#g1n5-cars-preview-slot');
-          if (previewBox) {
-            previewBox.innerHTML = ART().renderCarsPreviewSvg({
-              targetColor,
-              countedIds,
-              activeRow
-            });
-            bindPreviewRows();
-          }
-        }
-
-        function onCarTap(carId, carColor, btnEl, viaKeyboard) {
-          if (solved || !carId) return;
-          if (carColor !== targetColor) {
-            const wrongMeta = ART().CAR_COLOR_META[carColor];
-            if (btnEl) {
-              btnEl.setAttribute('data-nudge', 'true');
-              bag.setTimeout(() => {
-                if (btnEl) btnEl.setAttribute('data-nudge', 'false');
-              }, 440);
-            }
-            ctx.playHint();
-            const wrongMsg =
-              'هذه سيارة ' +
-              (wrongMeta ? wrongMeta.ar : 'بلون مختلف') +
-              '؛ المطلوب عدّ السيارات ال' +
-              colorMeta.ar +
-              ' فقط.';
-            ctx.setFeedback('hint', wrongMsg);
-            ctx.speakNow(wrongMsg);
-            return;
-          }
-
-          const existingIdx = countedIds.indexOf(carId);
-          if (existingIdx >= 0) {
-            countedIds.splice(existingIdx, 1);
-          } else {
-            countedIds.push(carId);
-          }
-          persist();
-          syncCarElementsInPlace();
-
-          if (existingIdx < 0) {
-            const n = countedIds.length;
-            ctx.playPop();
-            const w = DEFAULT_NUM_WORDS[n];
-            ctx.speakNow(w ? w.plain : String(n));
-          } else {
-            ctx.playSoftDrop();
-          }
-
-          if (viaKeyboard) {
-            const refocused = ctx.stageEl.querySelector('.g1n5-car-btn[data-car-id="' + carId + '"]');
-            if (refocused) refocused.focus();
-          }
-        }
-
-        function bindCarButtons(container) {
-          if (!container) return;
-          container.querySelectorAll('.g1n5-car-btn').forEach((btn) => {
-            const id = btn.getAttribute('data-car-id');
-            const color = btn.getAttribute('data-car-color');
-            bag.on(btn, 'click', () => onCarTap(id, color, btn, false));
-            bag.on(btn, 'keydown', (e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onCarTap(id, color, btn, true);
-              }
-            });
-          });
-        }
-
-        function switchRow(nextRow) {
-          const clamped = Math.max(0, Math.min(2, Number(nextRow) || 0));
-          if (clamped === activeRow) return;
-          activeRow = clamped;
-          persist();
-          /* Stop any remaining entry RAF before swapping the mobile active row SVG */
-          entryDone = true;
-          const panel = ctx.stageEl.querySelector('#g1n5-active-row-panel');
-          if (panel) {
-            panel.innerHTML = ART().renderCarsSingleRowSvg({
-              rowIdx: activeRow,
-              targetColor,
-              countedIds,
-              helperOpen: scaffold.state.visualHelperOpen
-            });
-            bindCarButtons(panel);
-          }
-          ctx.stageEl.querySelectorAll('.g1n5-row-tab').forEach((tab) => {
-            const r = Number(tab.getAttribute('data-row-tab'));
-            tab.setAttribute('aria-pressed', String(r === activeRow));
-          });
-          syncCarElementsInPlace();
-          ctx.playPop();
-        }
-
-        function bindPreviewRows() {
-          ctx.stageEl.querySelectorAll('[data-preview-row]').forEach((rowG) => {
-            const rIdx = Number(rowG.getAttribute('data-preview-row'));
-            bag.on(rowG, 'click', () => switchRow(rIdx));
+          const helperOpen = Boolean(scaffold.state.visualHelperOpen);
+          ctx.stageEl.querySelectorAll('.g1n5-car-tile').forEach((tile) => {
+            const id = tile.getAttribute('data-car-id');
+            const color = tile.getAttribute('data-car-color');
+            const isCounted = countedIds.indexOf(id) >= 0;
+            const isTargetHalo = helperOpen && color === targetColor && !isCounted;
+            tile.classList.toggle('is-helper-target', isTargetHalo);
+            const ring = tile.querySelector('.g1n5-helper-car-ring');
+            if (ring) ring.setAttribute('opacity', isTargetHalo ? '1' : '0');
           });
         }
 
@@ -951,17 +848,16 @@
             entryDone = true;
             return;
           }
-          const travelPx = 15;
+          const travelPx = 14;
           const wheelR = 6.8;
           const start = global.performance.now();
-          const dur = 440;
+          const dur = 400;
 
           function tick(now) {
             if (entryDone) return;
             const raw = Math.min(1, (now - start) / dur);
             const eased = 1 - Math.pow(1 - raw, 3);
             const curDx = travelPx * (1 - eased);
-            /* Rolling left (-x): wheel angle decreases (+deg -> 0) for true counter-clockwise spin */
             const rotDeg = (curDx / wheelR) * (180 / Math.PI);
             for (let i = 0; i < carWraps.length; i += 1) {
               carWraps[i].setAttribute('transform', 'translate(' + curDx.toFixed(1) + ' 0)');
@@ -986,13 +882,55 @@
         }
 
         function render(speakPrompt) {
+          if (tapCtrl && typeof tapCtrl.destroy === 'function') {
+            tapCtrl.destroy();
+            tapCtrl = null;
+          }
           bag.reset();
           ctx.setSteps(0, 0);
           ctx.setStageSceneKind('default');
           ctx.setPrompt(cfg.prompt, { speak: speakPrompt, speakText: cfg.speakPrompt || cfg.prompt });
 
           const hasScaffold = Boolean(scaffold.state.visualHelperOpen || scaffold.state.guidedChoicesVisible);
-          const helperTokens = getRowHelperBreakdown();
+          const helperTokens = getHelperTokensHtml();
+          const helperTitle = scaffold.state.guidedChoicesVisible
+            ? 'عُدَّ السَّيّارَاتِ الَّتي عَلَّمْتَها، ثُمَّ اخْتَرِ الْعَدَدَ.'
+            : 'ابْحَثْ عَنْ سَيّارَةٍ ' + colorMeta.ar + '، وَالمَسْها كَيْ تَتَذَكَّرَ أَنَّكَ عَدَدْتَها.';
+
+          const carsHtml = ART().ALL_CARS.map((car) => {
+            const cIdx = countedIds.indexOf(car.id);
+            const cNum = cIdx >= 0 ? cIdx + 1 : 0;
+            const cMeta = ART().CAR_COLOR_META[car.color] || ART().CAR_COLOR_META.red;
+            const isTargetHalo = Boolean(scaffold.state.visualHelperOpen && car.color === targetColor && cNum === 0);
+            const ariaTxt =
+              cNum > 0 ? 'سيارة ' + cMeta.ar + '، مرقّمة ' + String(cNum) : 'سيارة ' + cMeta.ar + ': اضغط للعد';
+
+            return (
+              '<button type="button" class="g1n5-car-tile' +
+              (isTargetHalo ? ' is-helper-target' : '') +
+              '" data-count-item="' +
+              car.id +
+              '" data-car-id="' +
+              car.id +
+              '" data-car-color="' +
+              car.color +
+              '" data-count-label="سيارة ' +
+              cMeta.ar +
+              '" data-counted="' +
+              String(cNum > 0) +
+              '" aria-pressed="' +
+              String(cNum > 0) +
+              '" aria-label="' +
+              ariaTxt +
+              '">' +
+              ART().renderSingleCarTileSvg({
+                car,
+                countNum: cNum,
+                showHelperHalo: isTargetHalo
+              }) +
+              '</button>'
+            );
+          }).join('');
 
           ctx.stageEl.innerHTML =
             '<div class="g1n5-stack' + (hasScaffold ? ' has-scaffold' : '') + '">' +
@@ -1001,71 +939,104 @@
             '<span class="g1n5-color-dot is-' + targetColor + '" aria-hidden="true"></span>' +
             '<span>المطلوب: السيارات ال' + colorMeta.ar + '</span>' +
             '</span>' +
+            '<div class="g1n5-top-actions">' +
             '<span class="g1n5-count-pill">عَدَدْتَ: <bdi dir="ltr" id="g1n5-cars-tapped-num">' +
             String(countedIds.length) +
             '</bdi></span>' +
-            '</div>' +
-
-            /* Mobile View: Mixed Full Preview + Row Selector + Single Row 4+3 */
-            '<div class="g1n5-cars-mobile-wrap">' +
-            '<div class="g1n5-preview-card">' +
-            '<div id="g1n5-cars-preview-slot">' +
-            ART().renderCarsPreviewSvg({ targetColor, countedIds, activeRow }) +
+            '<button type="button" class="g1n5-clear-btn" id="g1n5-clear-cars-' +
+            cfg.id +
+            '"' +
+            (solved || countedIds.length === 0 ? ' hidden' : '') +
+            '>مسح العدّ</button>' +
             '</div>' +
             '</div>' +
-            '<div class="g1n5-row-tabs" role="group" aria-label="تبديل الصف للعد">' +
-            [0, 1, 2]
-              .map(
-                (r) =>
-                  '<button type="button" class="g1n5-row-tab" data-row-tab="' +
-                  r +
-                  '" aria-pressed="' +
-                  String(r === activeRow) +
-                  '">' +
-                  '<span>الصف <bdi dir="ltr">' +
-                  String(r + 1) +
-                  '</bdi></span>' +
-                  '<span class="g1n5-row-count-chip" data-row-chip="' +
-                  r +
-                  '"><bdi dir="ltr">' +
-                  String(rowTargetCount(r)) +
-                  '</bdi></span>' +
-                  '</button>'
-              )
-              .join('') +
-            '</div>' +
-            '<div class="g1n5-active-row-panel" id="g1n5-active-row-panel">' +
-            ART().renderCarsSingleRowSvg({
-              rowIdx: activeRow,
-              targetColor,
-              countedIds,
-              helperOpen: scaffold.state.visualHelperOpen
-            }) +
+            '<div class="g1n5-road-card">' +
+            '<div class="g1n5-cars-grid" id="g1n5-cars-grid" role="group" aria-label="مشهد السيارات المختلطة (21 سيارة)">' +
+            carsHtml +
             '</div>' +
             '</div>' +
-
-            /* Desktop View >= 768px: Full Mixed 3x7 Interactive Scene */
-            '<div class="g1n5-cars-desktop-wrap" id="g1n5-cars-desktop-slot">' +
-            ART().renderCarsDesktopSvg({
-              targetColor,
-              countedIds,
-              helperOpen: scaffold.state.visualHelperOpen
-            }) +
-            '</div>' +
-
             scaffold.renderEntryHtml({
               locked: solved,
+              helperTitle,
               helperTokens
             }) +
             '</div>';
 
-          ctx.stageEl.querySelectorAll('.g1n5-row-tab').forEach((tab) => {
-            const r = Number(tab.getAttribute('data-row-tab'));
-            bag.on(tab, 'click', () => switchRow(r));
-          });
-          bindPreviewRows();
-          bindCarButtons(ctx.stageEl.querySelector('#g1n5-active-row-panel'));
-          bindCarButtons(ctx.stageEl.querySelector('#g1n5-cars-desktop-slot'));
+          const gridEl = ctx.stageEl.querySelector('#g1n5-cars-grid');
+          if (gridEl && global.G1CountScaffoldActivity && typeof global.G1CountScaffoldActivity.attachTapToCount === 'function') {
+            tapCtrl = global.G1CountScaffoldActivity.attachTapToCount(gridEl, {
+              bag,
+              ctx,
+              words: DEFAULT_NUM_WORDS,
+              itemSelector: '.g1n5-car-tile',
+              idAttr: 'data-count-item',
+              allowToggle: false,
+              scrollGuardPx: 10,
+              getTappedIds: () => countedIds.slice(),
+              setTappedIds(nextIds) {
+                countedIds = nextIds.slice();
+                scaffold.state.pickedVal = countedIds.length;
+                scaffold.state.invalidCardVal = null;
+                persist();
+              },
+              isLocked: () => solved,
+              canCount(_id, el) {
+                if (solved || !el) return false;
+                return el.getAttribute('data-car-color') === targetColor;
+              },
+              formatAriaLabel(el, userNum) {
+                const cKey = el.getAttribute('data-car-color');
+                const cMeta = ART().CAR_COLOR_META[cKey] || ART().CAR_COLOR_META.red;
+                return userNum > 0
+                  ? 'سيارة ' + cMeta.ar + '، مرقّمة ' + String(userNum)
+                  : 'سيارة ' + cMeta.ar + ': اضغط للعد';
+              },
+              onAlreadyCounted(_id, existingNum, el, viaKeyboard) {
+                const msg = 'هذه السيارة ال' + colorMeta.ar + ' مرقّمة مسبقًا برقم ' + String(existingNum) + '.';
+                ctx.setFeedback('hint', msg);
+                if (viaKeyboard && el) el.focus();
+              },
+              onRejected(_id, el, viaKeyboard) {
+                const wrongColor = el ? el.getAttribute('data-car-color') : '';
+                const wrongMeta = ART().CAR_COLOR_META[wrongColor];
+                if (el) {
+                  el.setAttribute('data-nudge', 'true');
+                  bag.setTimeout(() => {
+                    if (el) el.setAttribute('data-nudge', 'false');
+                  }, 440);
+                }
+                ctx.playHint();
+                const wrongMsg =
+                  'هذه سيارة ' +
+                  (wrongMeta ? wrongMeta.ar : 'مختلفة') +
+                  '؛ المس السيارات ال' +
+                  colorMeta.ar +
+                  ' فقط.';
+                ctx.setFeedback('hint', wrongMsg);
+                ctx.speakNow(wrongMsg);
+                if (viaKeyboard && el) el.focus();
+              },
+              onChange() {
+                syncCarHelpersAndDialInPlace();
+                ctx.setFeedback('idle', buildStatusMessage(false));
+              }
+            });
+          }
+
+          const clearBtn = ctx.stageEl.querySelector('#g1n5-clear-cars-' + cfg.id);
+          if (clearBtn) {
+            bag.on(clearBtn, 'click', () => {
+              if (solved || countedIds.length === 0) return;
+              countedIds = [];
+              scaffold.state.pickedVal = 0;
+              scaffold.state.invalidCardVal = null;
+              persist();
+              if (tapCtrl && typeof tapCtrl.sync === 'function') tapCtrl.sync();
+              syncCarHelpersAndDialInPlace();
+              ctx.playSoftDrop();
+              ctx.setFeedback('idle', buildStatusMessage(false));
+            });
+          }
 
           scaffold.bindEntryEvents(ctx.stageEl, bag, {
             isLocked: () => solved,
@@ -1135,15 +1106,21 @@
               ctx.playHint();
               let diag;
               if (isErr2) {
-                diag = 'استعن بالبطاقات المرشدة واختر ' + String(targetCount) + '.';
+                diag = 'عُدَّ السيارات التي علّمتها، ثم اختر العدد المناسب من البطاقات.';
               } else if (guess < targetCount) {
-                diag = 'بقيت سيارة ' + colorMeta.ar + ' لم تُعدّ! راجع الصفوف الثلاثة.';
+                diag = 'بقيت سيارة ' + colorMeta.ar + ' لم تُعدّ! المس السيارات المضاءة.';
               } else {
-                diag = 'العدد المختار أكبر! عُدّ السيارات ال' + colorMeta.ar + ' فقط بدقة.';
+                diag = 'العدد المختار أكبر! المس كل سيارة ' + colorMeta.ar + ' لتعدّها بدقة.';
               }
               ctx.setFeedback('hint', diag);
               ctx.speakNow(diag);
               render(false);
+              if (isErr2) {
+                const cardsDock = ctx.stageEl.querySelector('#g1z-guided-cards-' + cfg.id);
+                if (cardsDock && typeof cardsDock.scrollIntoView === 'function') {
+                  cardsDock.scrollIntoView({ block: 'nearest' });
+                }
+              }
             }
           });
         }
@@ -1151,6 +1128,10 @@
         render(true);
         return () => {
           entryDone = true;
+          if (tapCtrl && typeof tapCtrl.destroy === 'function') {
+            tapCtrl.destroy();
+            tapCtrl = null;
+          }
           bag.clear();
         };
       }

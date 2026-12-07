@@ -274,15 +274,16 @@ body:not([data-view="g1_lesson5"]) #g1-numbers678-view {
 /* Shared L5 Vertical Stack Layout */
 #g1-numbers678-view .g1n5-stack {
   width: 100%;
-  height: 100%;
+  height: auto;
+  min-height: 100%;
   flex: 1 1 auto;
-  min-height: 0;
   min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  justify-content: space-between;
-  gap: var(--g1n5-gap-xs);
+  justify-content: flex-start;
+  gap: var(--g1n5-gap-sm);
+  padding-block-end: var(--g1n5-gap-xs);
 }
 
 #g1-numbers678-view .g1n5-top-bar {
@@ -350,7 +351,124 @@ body:not([data-view="g1_lesson5"]) #g1-numbers678-view {
   color: var(--g1-primary);
 }
 
-/* Mixed Cars Scene: Phone Preview + Single Row Switcher (Base Mobile) */
+#g1-numbers678-view .g1n5-top-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--g1n5-gap-xs);
+}
+
+#g1-numbers678-view .g1n5-clear-btn {
+  min-width: var(--g1n5-touch-h);
+  min-height: var(--g1n5-touch-h);
+  padding-inline: var(--g1n5-pad-sm);
+  border-radius: var(--g1-radius-pill);
+  border: var(--g1n5-border-hair) solid var(--g1-border-strong);
+  background: var(--g1-surface);
+  color: var(--g1-ink);
+  font-family: var(--g1-font-body);
+  font-size: var(--g1-text-xs);
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#g1-numbers678-view .g1n5-clear-btn:focus-visible {
+  outline: var(--g1-border-focus) solid var(--g1-focus);
+  outline-offset: var(--g1n5-gap-xs);
+}
+
+/* Unified Mixed Cars Grid: Mobile-First 3 cols -> 4 cols (380px+) -> 7 cols (768px+) */
+#g1-numbers678-view .g1n5-road-card {
+  width: 100%;
+  min-width: 0;
+  padding: var(--g1n5-gap-sm);
+  border-radius: var(--g1n5-radius-lg);
+  background: var(--g1n5-road-surface);
+  border: var(--g1n5-border-med) solid var(--g1-border-strong);
+  touch-action: pan-y;
+}
+
+#g1-numbers678-view .g1n5-cars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  direction: ltr;
+  touch-action: pan-y;
+}
+
+#g1-numbers678-view .g1n5-car-tile {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: var(--g1n5-touch-h);
+  min-height: 46px;
+  padding: 3px;
+  margin: 0;
+  border-radius: var(--g1n5-radius-md);
+  background: var(--g1n5-road-lane);
+  border: var(--g1n5-border-med) solid var(--g1n5-road-line);
+  box-shadow: var(--g1n5-shadow-tile);
+  cursor: pointer;
+  appearance: none;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color var(--g1n5-dur-car-pop) ease, border-color var(--g1n5-dur-car-pop) ease, transform var(--g1n5-dur-car-pop) ease;
+}
+
+#g1-numbers678-view .g1n5-car-tile:focus-visible {
+  outline: var(--g1-border-focus) solid var(--g1-focus);
+  outline-offset: var(--g1n5-gap-xs);
+  box-shadow: var(--g1n5-shadow-focus);
+}
+
+#g1-numbers678-view .g1n5-car-tile[data-counted="true"] {
+  background: var(--g1-primary-wash);
+  border-color: var(--g1-primary);
+}
+
+#g1-numbers678-view .g1n5-car-tile[data-counted="true"] .g1n5-car-inner {
+  transform: translateY(var(--g1n5-car-lift-y)) scale(1.03);
+  filter: var(--g1n5-shadow-glow);
+}
+
+#g1-numbers678-view .g1n5-car-tile.is-helper-target {
+  background: var(--g1-hint-bg);
+  border-color: var(--g1-hint-glow);
+}
+
+#g1-numbers678-view .g1n5-car-tile.is-helper-target .g1n5-helper-car-ring {
+  animation: g1n5-halo-pulse var(--g1n5-dur-halo) ease-in-out infinite;
+}
+
+#g1-numbers678-view .g1n5-car-tile[data-nudge="true"] .g1n5-car-inner {
+  animation: g1n5-nudge-shake var(--g1n5-dur-nudge) ease-in-out;
+}
+
+#g1-numbers678-view .g1n5-car-svg {
+  width: 100%;
+  height: auto;
+  max-height: 40px;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+@media (min-width: 380px) {
+  #g1-numbers678-view .g1n5-cars-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Mixed Cars Scene: Phone Preview + Single Row Switcher (Legacy Fallback) */
 #g1-numbers678-view .g1n5-cars-mobile-wrap {
   display: flex;
   flex-direction: column;
@@ -688,6 +806,20 @@ body:not([data-view="g1_lesson5"]) #g1-numbers678-view {
 #g1-numbers678-view .g1z-entry-zone {
   width: 100%;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--g1n5-gap-sm);
+  padding-block-end: var(--g1n5-gap-xs);
+}
+
+#g1-numbers678-view .g1z-dial-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--g1n5-gap-sm);
+  width: 100%;
 }
 
 #g1-numbers678-view .g1z-dial-btn {
@@ -695,14 +827,113 @@ body:not([data-view="g1_lesson5"]) #g1-numbers678-view {
   min-height: var(--g1n5-touch-h);
   width: var(--g1n5-dial-compact);
   height: var(--g1n5-dial-compact);
+  padding-inline: var(--g1n5-pad-xs);
+  border-radius: var(--g1n5-radius-md);
+  border: var(--g1n5-border-med) solid var(--g1-border-strong);
+  background: var(--g1-surface);
+  color: var(--g1-ink);
+  font-family: var(--g1-font-num);
+  font-size: var(--g1-text-lg);
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+#g1-numbers678-view .g1z-dial-btn:focus-visible {
+  outline: var(--g1-border-focus) solid var(--g1-focus);
+  outline-offset: var(--g1n5-gap-xs);
+}
+
+#g1-numbers678-view .g1z-dial-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 #g1-numbers678-view .g1z-dial-readout {
+  min-width: 68px;
   min-height: var(--g1n5-dial-compact);
+  padding-inline: var(--g1n5-pad-sm);
+  border-radius: var(--g1n5-radius-md);
+  border: var(--g1n5-border-med) solid var(--g1-primary);
+  background: var(--g1-canvas);
+  color: var(--g1-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--g1-font-num);
+  font-size: 1.5rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
 }
 
 #g1-numbers678-view .g1z-helper-toggle {
+  min-width: var(--g1n5-touch-h);
   min-height: var(--g1n5-touch-h);
+  padding-inline: var(--g1n5-pad-sm);
+  border-radius: var(--g1-radius-pill);
+  border: var(--g1n5-border-hair) solid var(--g1-border-strong);
+  background: var(--g1-canvas);
+  color: var(--g1-ink);
+  font-family: var(--g1-font-body);
+  font-size: var(--g1-text-xs);
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+#g1-numbers678-view .g1z-helper-toggle:focus-visible {
+  outline: var(--g1-border-focus) solid var(--g1-focus);
+  outline-offset: var(--g1n5-gap-xs);
+}
+
+#g1-numbers678-view .g1z-visual-helper {
+  width: 100%;
+  padding-block: 6px;
+  padding-inline: var(--g1n5-pad-sm);
+  border-radius: var(--g1n5-radius-md);
+  border: var(--g1n5-border-med) solid var(--g1-hint-border);
+  background: var(--g1-hint-bg);
+  color: var(--g1-hint-ink);
+  font-size: var(--g1-text-xs);
+  font-weight: 800;
+  text-align: center;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--g1n5-gap-xs);
+}
+
+#g1-numbers678-view .g1z-helper-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--g1n5-gap-xs);
+}
+
+#g1-numbers678-view .g1z-helper-token {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--g1n5-gap-xs);
+  padding-block: var(--g1n5-gap-xs);
+  padding-inline: var(--g1n5-pad-sm);
+  border-radius: var(--g1-radius-pill);
+  background: var(--g1-surface);
+  border: var(--g1n5-border-hair) solid var(--g1-border-subtle);
+  color: var(--g1-ink);
+  font-size: var(--g1-text-xs);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+#g1-numbers678-view .g1n-choice-dock {
+  width: 100%;
 }
 
 #g1-numbers678-view .g1n5-btn-action {
@@ -1068,6 +1299,19 @@ body:not([data-view="g1_lesson5"]) #g1-numbers678-view {
 }
 
 @media (min-width: 768px) {
+  #g1-numbers678-view .g1n5-cars-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    row-gap: var(--g1n5-gap-md);
+  }
+
+  #g1-numbers678-view .g1n5-car-tile {
+    min-height: 66px;
+  }
+
+  #g1-numbers678-view .g1n5-car-svg {
+    max-height: 58px;
+  }
+
   #g1-numbers678-view .g1n5-cars-mobile-wrap {
     display: none;
   }
@@ -1087,7 +1331,9 @@ body:not([data-view="g1_lesson5"]) #g1-numbers678-view {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  #g1-numbers678-view .g1n5-car-tile,
   #g1-numbers678-view .g1n5-car-inner,
+  #g1-numbers678-view .g1n5-helper-car-ring,
   #g1-numbers678-view .g1n5-item-anim,
   #g1-numbers678-view .g1n5-cube-inner,
   #g1-numbers678-view .g1n5-warmup-slot-cue,

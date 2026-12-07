@@ -267,6 +267,32 @@ body:has(.g1-unified-lesson) > #root {
   }
 }
 
+  :is(#g1-numbers678-view, #g1-zero-view).g1-unified-lesson
+  .g1n-choice-dock
+  .g1n-cards-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+  gap: var(--g1-space-2, 8px);
+  width: 100%;
+}
+
+:is(#g1-numbers678-view, #g1-zero-view).g1-unified-lesson
+  .g1n-choice-dock
+  .g1n-num-card {
+  width: 100%;
+  max-width: none;
+  min-height: 52px;
+  font-size: clamp(1.35rem, 4.4vw, 1.85rem);
+}
+
+@media (min-width: 640px) and (min-height: 441px) {
+  :is(#g1-numbers678-view, #g1-zero-view).g1-unified-lesson
+    .g1n-choice-dock
+    .g1n-num-card {
+    min-height: 64px;
+  }
+}
+
 :is(
     #g1-numbers123-view,
     #g1-numbers45-view,

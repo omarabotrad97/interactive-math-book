@@ -286,12 +286,70 @@ async function run() {
     await page.waitForSelector('#g1n4-feedback[data-tone="correct"]');
     report.interactions.l4 = 'Zero exit ticket noHints + dial wrong->correct OK';
 
-    // C) Lesson 5: Warmup cube / explore red cars tap + check
+    // C) Lesson 5: Simplified single-grid Cars Explore (6 red) tap-to-count auto-sync + horizontal dial + unclipped 1-row guided cards
     await page.goto(`${srv.url}/#/g1/u0-lesson5?slide=1`, { waitUntil: 'networkidle' });
     await page.waitForSelector('#g1-numbers678-view[data-g1-ready="true"]');
+    assert.equal(await page.locator('#g1n5-cars-grid .g1n5-car-tile').count(), 21, 'Expected single 21-car grid');
+    assert.equal(await page.locator('.g1n5-row-tab').count(), 0, 'Row tabs must be removed to simplify interaction');
+    await maybeShot(page, 'l5-s02-clean-390x844.png');
+
+    // Wrong color tap does not increment count
+    await page.locator('#g1n5-cars-grid .g1n5-car-tile[data-car-color="blue"]').first().click();
+    assert.equal((await page.locator('#g1n5-cars-tapped-num').textContent()).trim(), '0');
+
+    // Tapping red cars auto-updates BOTH counter and horizontal dial readout
+    const redCars = page.locator('#g1n5-cars-grid .g1n5-car-tile[data-car-color="red"]');
+    await redCars.nth(0).click();
+    await redCars.nth(1).click();
+    assert.equal((await page.locator('#g1n5-cars-tapped-num').textContent()).trim(), '2');
+    assert.equal((await page.locator('#g1z-dial-readout-l5_explore_red_cars').textContent()).trim(), '2');
+
+    // Verify dial (-, readout, +) aligns horizontally on one row (never stacked vertically)
+    const dialAligned = await page.evaluate(() => {
+      const m = document.getElementById('g1z-dial-minus-l5_explore_red_cars')?.getBoundingClientRect();
+      const r = document.getElementById('g1z-dial-readout-l5_explore_red_cars')?.getBoundingClientRect();
+      const p = document.getElementById('g1z-dial-plus-l5_explore_red_cars')?.getBoundingClientRect();
+      if (!m || !r || !p) return false;
+      return Math.abs(m.top - r.top) < 6 && Math.abs(r.top - p.top) < 6;
+    });
+    assert.equal(dialAligned, true, 'Expected horizontal dial alignment');
+
+    // Error 1 opens visual halo helper without leaking row arithmetic
+    await page.locator('#g1n5-primary-btn').click();
+    await page.waitForSelector('#g1z-helper-l5_explore_red_cars');
+    assert.equal(await page.locator('#g1n5-cars-grid .g1n5-car-tile.is-helper-target').count(), 4);
+    await maybeShot(page, 'l5-s02-err1-390x844.png');
+
+    // Error 2 opens 4 guided cards cleanly on ONE row without wrapping/clipping
+    await page.locator('#g1n5-primary-btn').click();
+    await page.waitForSelector('#g1z-guided-cards-l5_explore_red_cars .g1n-num-card');
+    const guidedCheck = await page.evaluate(() => {
+      const stageRect = document.getElementById('g1n5-stage')?.getBoundingClientRect();
+      const cards = Array.from(document.querySelectorAll('#g1z-guided-cards-l5_explore_red_cars .g1n-num-card'));
+      const rects = cards.map((c) => c.getBoundingClientRect());
+      return {
+        count: cards.length,
+        singleRow: rects.every((r) => Math.abs(r.top - rects[0].top) <= 4),
+        unclipped: Boolean(stageRect && rects.every((r) => r.bottom <= stageRect.bottom + 2)),
+      };
+    });
+    assert.equal(guidedCheck.count, 4);
+    assert.equal(guidedCheck.singleRow, true, 'Expected all 4 guided cards on a single horizontal row');
+    assert.equal(guidedCheck.unclipped, true, 'Expected all 4 guided cards completely visible without bottom clipping');
+    await maybeShot(page, 'l5-s02-err2-390x844.png');
+
+    // Tap remaining 4 red cars -> readout reaches 6 automatically -> Check solves cleanly!
+    for (let k = 2; k < 6; k += 1) {
+      await redCars.nth(k).click();
+    }
+    assert.equal((await page.locator('#g1n5-cars-tapped-num').textContent()).trim(), '6');
+    assert.equal((await page.locator('#g1z-dial-readout-l5_explore_red_cars').textContent()).trim(), '6');
+    await page.locator('#g1n5-primary-btn').click();
+    await page.waitForSelector('#g1n5-feedback[data-tone="correct"]');
+
     await page.locator('#g1n5-next-slide').click();
     await page.waitForSelector('#g1n5-slide-badge:has-text("3 / 18")');
-    report.interactions.l5 = 'Cars explore slide navigation + stage OK';
+    report.interactions.l5 = 'Simplified single-grid Cars Explore (auto-sync + horizontal dial + 1-row cards) OK';
 
     // D) Cars Preview: Warmup progression -> Question 1 / 3 -> Exit
     await page.goto(`${srv.url}/#/g1/cars-preview?slide=0`, { waitUntil: 'networkidle' });

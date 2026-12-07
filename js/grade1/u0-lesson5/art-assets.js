@@ -286,6 +286,50 @@
   }
 
   /**
+   * Standalone responsive car SVG for unified 3/4/7-column mixed card tiles.
+   * Compatible with G1CountScaffoldActivity.attachTapToCount badge attributes.
+   */
+  function renderSingleCarTileSvg(opts) {
+    const o = opts || {};
+    const car = o.car || { id: 'car', color: 'red' };
+    const countNum = Number(o.countNum) || 0;
+    const isCounted = countNum > 0;
+    const showHelperHalo = Boolean(o.showHelperHalo);
+    const uid = nextUid(car.id || 'tile');
+    const art = renderCarBodyDefSvg(uid, car.color, 1);
+    const badgeNum = isCounted ? String(countNum) : '';
+
+    return (
+      '<svg class="g1n5-car-svg" viewBox="-40 -31 82 54" aria-hidden="true">' +
+      '<defs>' +
+      art.defs +
+      '</defs>' +
+      '<rect class="g1n5-helper-car-ring" x="-36" y="-27" width="74" height="50" rx="11" fill="none" stroke="var(--g1-hint-glow)" stroke-width="2.4" stroke-dasharray="5 3" opacity="' +
+      (showHelperHalo && !isCounted ? '1' : '0') +
+      '"/>' +
+      '<ellipse cx="0" cy="17" rx="27" ry="4.4" fill="var(--g1n5-road-shadow)"/>' +
+      '<g class="g1n5-car-entry-wrap">' +
+      '<g class="g1n5-car-inner">' +
+      art.body +
+      '</g>' +
+      '</g>' +
+      '<g transform="translate(27 -17)" pointer-events="none">' +
+      '<g class="g1n5-count-badge" data-count-badge="true" data-source="' +
+      (isCounted ? 'user' : 'none') +
+      '" data-visible="' +
+      String(isCounted) +
+      '">' +
+      '<circle class="g1n5-count-badge-circle" data-count-badge-circle="true" cx="0" cy="0" r="11" fill="var(--g1-primary)" stroke="var(--g1-surface)" stroke-width="2.2"/>' +
+      '<text class="g1n5-count-badge-text" data-count-badge-text="true" x="0" y="4.2" text-anchor="middle" font-size="13" font-weight="900" font-family="var(--g1-font-num)" fill="var(--g1-ink-on-primary)">' +
+      badgeNum +
+      '</text>' +
+      '</g>' +
+      '</g>' +
+      '</svg>'
+    );
+  }
+
+  /**
    * Compact 3x7 mixed overview SVG for phone top preview bar (all 21 cars intact).
    */
   function renderCarsPreviewSvg(opts) {
@@ -1201,6 +1245,7 @@
     renderCarsPreviewSvg,
     renderCarsSingleRowSvg,
     renderCarsDesktopSvg,
+    renderSingleCarTileSvg,
     renderFacesProblemSvg,
     renderWarmupSceneSvg,
     renderStarSceneSvg,
