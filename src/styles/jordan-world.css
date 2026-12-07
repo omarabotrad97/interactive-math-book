@@ -1,78 +1,96 @@
 /* ==========================================================================
-   Jordanian Adventure Map - Game-World Layout Tokens & Medallion Styles
-   Mobile-first RTL, zero emoji, zero one-sided accent borders, WCAG AA inks.
+   Jordanian Adventure Map - Premium Casual Game UI Design Tokens & Styles
+   Unified Palette: Deep Emerald (#0B6049), Light Green (#76B956), Gold (#F5B82E),
+   Warm Ivory (#FFF8E8), Golden Brown (#98600D). Zero emoji, RTL mobile-first.
    ========================================================================== */
 
 :root {
-  /* Terrain Sky & Ground Seam Tokens (matched to north-forests.webp) */
+  /* Core Game Identity Palette */
+  --jw-emerald-dark: #0b6049;
+  --jw-emerald-light: #76b956;
+  --jw-gold: #f5b82e;
+  --jw-ivory: #fff8e8;
+  --jw-golden-brown: #98600d;
+
+  /* Supporting Deep/Bright Tints derived from core palette */
+  --jw-emerald-deep: #073f30;
+  --jw-emerald-tint: #ebf7ee;
+  --jw-gold-hi: #ffe382;
+  --jw-gold-deep: #7a4b06;
+  --jw-ink-primary: #0f3629;
+
+  /* Terrain Sky & Ground Canopy Backdrop (used outside max-w column on wide screens) */
   --jw-north-sky-seam: #4597ac;
   --jw-north-ground-seam: #739933;
   --jw-backdrop-top: #1d5d73;
-  --jw-backdrop-mid: #276e47;
-  --jw-backdrop-deep: #184228;
+  --jw-backdrop-mid: #3a7c3f;
+  --jw-backdrop-deep: #1e4b26;
 
-  /* Map Path Tokens (SVG dotted dirt trail matching game map aesthetic) */
-  --jw-trail-halo: rgba(255, 248, 224, 0.72);
-  --jw-trail-stroke: #5b3b18;
-  --jw-trail-cream: #fff6dc;
+  /* Multi-Layer SVG Winding Sandy Country Trail */
+  --jw-road-shadow: rgba(56, 33, 5, 0.28);
+  --jw-road-edge: #c9a05d;
+  --jw-road-fill: #f6e4bc;
+  --jw-road-dash: #98600d;
 
-  /* Circular Lesson Node Medallion States */
-  --jw-node-rim-light: #ffffff;
-  --jw-node-available-bg: #fffdf5;
-  --jw-node-available-ring: #176c4e;
-  --jw-node-available-shadow: #0e4a34;
+  /* Multi-Layer Circular Lesson Node Medallions */
+  --jw-node-rim-ivory: var(--jw-ivory);
+  --jw-node-depth: 6px;
+  --jw-node-size: clamp(64px, 17.5vw, 80px);
 
-  --jw-node-current-bg: #fff8dc;
-  --jw-node-current-ring: #d68500;
-  --jw-node-current-outer: rgba(255, 206, 56, 0.56);
-  --jw-node-current-shadow: #915200;
+  --jw-node-available-ring: var(--jw-emerald-dark);
+  --jw-node-available-inner: radial-gradient(circle at 35% 30%, #ffffff 0%, var(--jw-ivory) 100%);
+  --jw-node-available-shadow: var(--jw-emerald-deep);
 
-  --jw-node-completed-bg: #eefcf4;
-  --jw-node-completed-ring: #17804f;
-  --jw-node-completed-shadow: #0e5333;
+  --jw-node-current-ring: var(--jw-gold);
+  --jw-node-current-inner: radial-gradient(circle at 35% 28%, #fffdf5 0%, #fff0c2 100%);
+  --jw-node-current-glow: rgba(245, 184, 46, 0.58);
+  --jw-node-current-shadow: var(--jw-golden-brown);
 
-  --jw-node-perfect-bg: #fff7dc;
-  --jw-node-perfect-ring: #c67c08;
-  --jw-node-perfect-shadow: #7a4800;
+  --jw-node-completed-ring: var(--jw-emerald-light);
+  --jw-node-completed-inner: radial-gradient(circle at 35% 28%, #ffffff 0%, var(--jw-emerald-tint) 100%);
+  --jw-node-completed-shadow: var(--jw-emerald-dark);
 
-  --jw-node-locked-bg: #dde5e1;
-  --jw-node-locked-ring: #8fa099;
-  --jw-node-locked-shadow: #607069;
+  --jw-node-perfect-ring: var(--jw-gold);
+  --jw-node-perfect-inner: radial-gradient(circle at 35% 28%, #ffffff 0%, #ffefc7 100%);
+  --jw-node-perfect-shadow: var(--jw-golden-brown);
 
-  /* Floating Badges & Star Indicators */
-  --jw-pill-surface: rgba(255, 255, 255, 0.94);
-  --jw-pill-border: rgba(18, 56, 40, 0.16);
-  --jw-pill-ink: #133829;
-  --jw-pill-shadow: 0 6px 18px rgba(10, 34, 24, 0.22);
+  --jw-node-locked-ring: #889b93;
+  --jw-node-locked-inner: radial-gradient(circle at 35% 28%, #f1f5f3 0%, #dbe3df 100%);
+  --jw-node-locked-shadow: #576961;
 
-  --jw-badge-bg: #0f5f46;
-  --jw-badge-current-bg: #9a4704;
-  --jw-badge-locked-bg: #4b5d56;
+  /* Floating Ivory HUD & Bottom Game Nav */
+  --jw-pill-surface: var(--jw-ivory);
+  --jw-pill-border: rgba(11, 96, 73, 0.22);
+  --jw-pill-ink: var(--jw-ink-primary);
+  --jw-pill-shadow: 0 6px 18px rgba(7, 45, 34, 0.2);
+
+  --jw-nav-bg: var(--jw-ivory);
+  --jw-nav-shadow: 0 -8px 26px rgba(7, 45, 34, 0.16);
+  --jw-nav-border: rgba(11, 96, 73, 0.16);
+  --jw-nav-active-bg: var(--jw-emerald-dark);
+  --jw-nav-active-ink: #ffffff;
+
+  --jw-badge-bg: var(--jw-emerald-dark);
+  --jw-badge-current-bg: var(--jw-golden-brown);
+  --jw-badge-locked-bg: #4d5f58;
   --jw-badge-ink: #ffffff;
 
-  --jw-star-fill: #f6b319;
-  --jw-star-stroke: #8f5600;
-  --jw-star-empty: #d0dbd5;
+  --jw-star-fill: var(--jw-gold);
+  --jw-star-stroke: var(--jw-golden-brown);
+  --jw-star-empty: #d6dfd9;
   --jw-star-empty-stroke: #82948c;
-
-  /* Medallion Sizing (touch target >= 58px mobile, >= 68px tablet/desktop) */
-  --jw-node-size: clamp(60px, 16.5vw, 76px);
-  --jw-node-depth: 5px;
-  --jw-hud-top-space: calc(3.75rem + env(safe-area-inset-top, 0px));
-  --jw-nav-bottom-space: calc(4.25rem + env(safe-area-inset-bottom, 0px));
 }
 
-/* Full-bleed game map viewport on phone; rich centered column on tablet/desktop */
 .jw-map-viewport {
   min-height: 100dvh;
   background: linear-gradient(
     180deg,
     var(--jw-backdrop-top) 0%,
-    var(--jw-north-sky-seam) 28%,
+    var(--jw-north-sky-seam) 26%,
     var(--jw-backdrop-mid) 68%,
     var(--jw-backdrop-deep) 100%
   );
-  color: var(--jw-pill-ink);
+  color: var(--jw-ink-primary);
 }
 
 .jw-adventure-column {
@@ -80,14 +98,7 @@
   width: 100%;
   max-width: 576px;
   margin-inline: auto;
-  min-height: calc(100dvh - 56px);
-  background: linear-gradient(
-    180deg,
-    var(--jw-north-sky-seam) 0%,
-    var(--jw-north-sky-seam) 30%,
-    var(--jw-north-ground-seam) 82%,
-    var(--jw-backdrop-deep) 100%
-  );
+  background: var(--jw-north-ground-seam);
 }
 
 @media (min-width: 1024px) {
@@ -102,87 +113,112 @@
   -webkit-mask-image: linear-gradient(to bottom, #000000 0%, #000000 94%, transparent 100%);
 }
 
-/* Medallion tactile elevation & pressed state */
+/* Multi-Layer Game-Button Medallion */
 .jw-node-button {
   width: var(--jw-node-size);
   height: var(--jw-node-size);
   border-radius: 9999px;
-  border: 3px solid var(--jw-node-rim-light);
+  border: 3.5px solid var(--jw-node-rim-ivory);
   transition:
-    transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform 130ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 130ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.jw-node-button[data-lesson-status='available'] {
+  background: var(--jw-node-available-inner);
+  box-shadow:
+    0 var(--jw-node-depth) 0 var(--jw-node-available-shadow),
+    0 11px 22px rgba(7, 45, 34, 0.32),
+    inset 0 0 0 3.5px var(--jw-node-available-ring);
+}
+
+.jw-node-button[data-lesson-status='current'] {
+  background: var(--jw-node-current-inner);
+  box-shadow:
+    0 var(--jw-node-depth) 0 var(--jw-node-current-shadow),
+    0 12px 26px rgba(152, 96, 13, 0.44),
+    0 0 0 4px rgba(245, 184, 46, 0.48),
+    inset 0 0 0 4px var(--jw-node-current-ring);
+}
+
+.jw-node-button[data-lesson-status='completed'] {
+  background: var(--jw-node-completed-inner);
+  box-shadow:
+    0 var(--jw-node-depth) 0 var(--jw-node-completed-shadow),
+    0 10px 20px rgba(11, 96, 73, 0.3),
+    inset 0 0 0 3.5px var(--jw-node-completed-ring);
+}
+
+.jw-node-button[data-lesson-status='perfect'] {
+  background: var(--jw-node-perfect-inner);
+  box-shadow:
+    0 var(--jw-node-depth) 0 var(--jw-node-perfect-shadow),
+    0 11px 22px rgba(152, 96, 13, 0.36),
+    inset 0 0 0 4px var(--jw-node-perfect-ring);
+}
+
+.jw-node-button[data-lesson-status='locked'] {
+  background: var(--jw-node-locked-inner);
+  box-shadow:
+    0 var(--jw-node-depth) 0 var(--jw-node-locked-shadow),
+    0 8px 16px rgba(16, 30, 24, 0.24),
+    inset 0 0 0 3px var(--jw-node-locked-ring);
 }
 
 .jw-node-button:active {
   transform: translateY(3px);
 }
 
-.jw-node-button[data-lesson-status='available'] {
-  background: var(--jw-node-available-bg);
+.jw-node-button[data-lesson-status='available']:active {
   box-shadow:
-    0 var(--jw-node-depth) 0 var(--jw-node-available-shadow),
-    0 10px 18px rgba(10, 38, 26, 0.28),
-    inset 0 0 0 3px var(--jw-node-available-ring);
+    0 2px 0 var(--jw-node-available-shadow),
+    0 5px 12px rgba(7, 45, 34, 0.24),
+    inset 0 0 0 3.5px var(--jw-node-available-ring);
 }
 
-.jw-node-button[data-lesson-status='current'] {
-  background: var(--jw-node-current-bg);
+.jw-node-button[data-lesson-status='current']:active {
   box-shadow:
-    0 var(--jw-node-depth) 0 var(--jw-node-current-shadow),
-    0 12px 24px rgba(132, 74, 0, 0.38),
-    inset 0 0 0 3.5px var(--jw-node-current-ring);
+    0 2px 0 var(--jw-node-current-shadow),
+    0 6px 14px rgba(152, 96, 13, 0.32),
+    0 0 0 4px rgba(245, 184, 46, 0.48),
+    inset 0 0 0 4px var(--jw-node-current-ring);
 }
 
-.jw-node-button[data-lesson-status='completed'] {
-  background: var(--jw-node-completed-bg);
+.jw-node-button[data-lesson-status='completed']:active {
   box-shadow:
-    0 var(--jw-node-depth) 0 var(--jw-node-completed-shadow),
-    0 10px 18px rgba(10, 48, 30, 0.28),
-    inset 0 0 0 3px var(--jw-node-completed-ring);
+    0 2px 0 var(--jw-node-completed-shadow),
+    0 5px 12px rgba(11, 96, 73, 0.22),
+    inset 0 0 0 3.5px var(--jw-node-completed-ring);
 }
 
-.jw-node-button[data-lesson-status='perfect'] {
-  background: var(--jw-node-perfect-bg);
+.jw-node-button[data-lesson-status='perfect']:active {
   box-shadow:
-    0 var(--jw-node-depth) 0 var(--jw-node-perfect-shadow),
-    0 10px 20px rgba(122, 72, 0, 0.32),
-    inset 0 0 0 3.5px var(--jw-node-perfect-ring);
+    0 2px 0 var(--jw-node-perfect-shadow),
+    0 5px 12px rgba(152, 96, 13, 0.24),
+    inset 0 0 0 4px var(--jw-node-perfect-ring);
 }
 
-.jw-node-button[data-lesson-status='locked'] {
-  background: var(--jw-node-locked-bg);
+.jw-node-button[data-lesson-status='locked']:active {
   box-shadow:
-    0 var(--jw-node-depth) 0 var(--jw-node-locked-shadow),
-    0 8px 14px rgba(16, 30, 24, 0.24),
+    0 2px 0 var(--jw-node-locked-shadow),
+    0 4px 10px rgba(16, 30, 24, 0.18),
     inset 0 0 0 3px var(--jw-node-locked-ring);
 }
 
-.jw-node-button[data-lesson-status='available']:active,
-.jw-node-button[data-lesson-status='current']:active,
-.jw-node-button[data-lesson-status='completed']:active,
-.jw-node-button[data-lesson-status='perfect']:active,
-.jw-node-button[data-lesson-status='locked']:active {
-  box-shadow:
-    0 2px 0 var(--jw-node-available-shadow),
-    0 4px 10px rgba(10, 38, 26, 0.22),
-    inset 0 0 0 3px var(--jw-node-available-ring);
-}
-
-/* Single calm beacon ring for the current active lesson */
 @keyframes jw-current-beacon {
   0%,
   100% {
-    opacity: 0.95;
+    opacity: 0.92;
     transform: scale(1);
   }
   50% {
     opacity: 0.42;
-    transform: scale(1.1);
+    transform: scale(1.12);
   }
 }
 
 .jw-current-halo {
-  background: radial-gradient(circle, var(--jw-node-current-outer) 40%, transparent 72%);
+  background: radial-gradient(circle, var(--jw-node-current-glow) 35%, transparent 72%);
   animation: jw-current-beacon 2.4s ease-in-out infinite;
 }
 
@@ -191,7 +227,22 @@
   border: 1.5px solid var(--jw-pill-border);
   color: var(--jw-pill-ink);
   box-shadow: var(--jw-pill-shadow);
-  backdrop-filter: blur(8px);
+}
+
+.jw-bottom-nav-surface {
+  background: var(--jw-nav-bg);
+  border-top: 1.5px solid var(--jw-nav-border);
+  box-shadow: var(--jw-nav-shadow);
+}
+
+.jw-nav-btn-active {
+  background-color: var(--jw-nav-active-bg);
+  border-color: var(--jw-nav-active-bg);
+  color: var(--jw-nav-active-ink);
+}
+
+.jw-nav-btn-active svg {
+  color: var(--jw-nav-active-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {

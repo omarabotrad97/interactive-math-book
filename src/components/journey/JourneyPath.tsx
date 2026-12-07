@@ -7,9 +7,8 @@ export interface JourneyPathProps {
 }
 
 /**
- * Layer 3: Synchronized continuous Bezier SVG winding path rendered in the exact
- * natural coordinate space `(aspectWidth x aspectHeight)` of the terrain image so
- * path dashes and curvature stay sharp and aligned at every viewport size.
+ * Multi-layered smooth sandy winding country trail rendered inside the exact
+ * natural coordinate frame (`aspectWidth x aspectHeight`) behind lesson medallions (`z-[4]`).
  */
 export function JourneyPath({
   waypoints,
@@ -25,26 +24,45 @@ export function JourneyPath({
       preserveAspectRatio="none"
       aria-hidden="true"
       focusable="false"
-      className="pointer-events-none absolute inset-0 z-[5] h-full w-full"
+      className="pointer-events-none absolute inset-0 z-[4] h-full w-full"
     >
-      {/* Subtle dark drop outline beneath crisp detached stepping dots */}
+      {/* Layer 1: Soft ground cast shadow */}
       <path
         d={pathD}
+        transform="translate(0 3.5)"
         fill="none"
-        stroke="var(--jw-trail-stroke)"
-        strokeOpacity={0.38}
-        strokeWidth={11}
+        stroke="var(--jw-road-shadow)"
+        strokeWidth={24}
         strokeLinecap="round"
-        strokeDasharray="10 18"
+        strokeLinejoin="round"
       />
-      {/* Detached warm cream stepping dots directly on natural meadow terrain */}
+      {/* Layer 2: Warm sandstone path edge */}
       <path
         d={pathD}
         fill="none"
-        stroke="var(--jw-trail-cream)"
-        strokeWidth={7}
+        stroke="var(--jw-road-edge)"
+        strokeWidth={22}
         strokeLinecap="round"
-        strokeDasharray="10 18"
+        strokeLinejoin="round"
+      />
+      {/* Layer 3: Light sandy path surface blending naturally into green meadow */}
+      <path
+        d={pathD}
+        fill="none"
+        stroke="var(--jw-road-fill)"
+        strokeWidth={16}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* Layer 4: Subtle center dotted trail markers */}
+      <path
+        d={pathD}
+        fill="none"
+        stroke="var(--jw-road-dash)"
+        strokeOpacity={0.55}
+        strokeWidth={3.6}
+        strokeLinecap="round"
+        strokeDasharray="6 14"
       />
     </svg>
   );

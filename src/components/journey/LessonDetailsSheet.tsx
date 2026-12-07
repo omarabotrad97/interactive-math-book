@@ -1,7 +1,8 @@
-import { Lock, Play, RotateCcw, Star, Trophy } from 'lucide-react';
+import { Lock, Play, RotateCcw, Trophy } from 'lucide-react';
 import type { JourneyLessonItem } from '../../data/jordanJourneyData';
 import { BidiNumber, DialogModal, PrimaryButton, ProgressBar, SecondaryButton } from '../ui';
 import { LessonStationArt } from './LessonStationArt';
+import { RewardStars } from './RewardStars';
 
 export interface LessonDetailsSheetProps {
   lesson: JourneyLessonItem | null;
@@ -127,25 +128,11 @@ export function LessonDetailsSheet({
             />
 
             <div className="flex items-center justify-between pt-1">
-              <div className="flex items-center gap-1">
-                {[1, 2, 3].map((slot) => {
-                  const earned = slot <= lesson.stars;
-                  return (
-                    <Star
-                      key={slot}
-                      aria-hidden="true"
-                      className={
-                        earned
-                          ? 'h-5 w-5 fill-[var(--jw-star-fill)] text-[var(--jw-star-stroke)]'
-                          : 'h-5 w-5 fill-[var(--jw-star-empty)] text-[var(--jw-star-empty-stroke)]'
-                      }
-                    />
-                  );
-                })}
-                <span className="ms-1.5 text-xs font-bold text-[var(--ink-slate)]">
-                  <BidiNumber value={`${lesson.stars}/${lesson.maxStars}`} /> نجوم
-                </span>
-              </div>
+              <RewardStars
+                stars={lesson.stars}
+                maxStars={lesson.maxStars}
+                variant="sheet"
+              />
 
               {lesson.trophies > 0 ? (
                 <span className="inline-flex items-center gap-1 rounded-full bg-[var(--brand-primary-tint)] px-2.5 py-0.5 text-xs font-extrabold text-[var(--brand-primary-dark)]">

@@ -15,7 +15,7 @@ export interface LessonStationArtProps {
 export function LessonStationArt({
   kind,
   isLocked = false,
-  className = 'w-9 h-9 sm:w-11 sm:h-11',
+  className = 'w-[84%] h-[84%]',
 }: LessonStationArtProps) {
   const uid = useId().replace(/:/g, '');
   const resolvedKind: StationIconKind = isLocked ? 'locked' : kind;

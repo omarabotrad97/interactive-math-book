@@ -1,10 +1,8 @@
-import { BottomTabs } from '../shell/BottomTabs';
+import { BottomNavigation } from './BottomNavigation';
 
 /**
- * Navigation host preserving the shared mobile bottom tab bar (`تعلّم`, `التحدي`,
- * `تقدمي`, `المعلم الذكي`, `المزيد`) and desktop sticky RTL rail cleanly over the
- * full-bleed game map screen.
+ * Navigation wrapper keeping backwards-compatible export while rendering `BottomNavigation`.
  */
 export function MapNavigation() {
-  return <BottomTabs />;
+  return <BottomNavigation />;
 }

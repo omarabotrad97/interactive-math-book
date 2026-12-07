@@ -6,9 +6,9 @@ import {
 } from '../data/jordanJourneyData';
 import {
   AdventureMap,
+  BottomNavigation,
   FloatingHUD,
   LessonDetailsSheet,
-  MapNavigation,
   MapViewport,
 } from '../components/journey';
 import { useBookStore } from '../stores/useBookStore';
@@ -89,7 +89,7 @@ export function JourneyWorldPage() {
         />
       </div>
 
-      <MapNavigation />
+      <BottomNavigation />
     </MapViewport>
   );
 }

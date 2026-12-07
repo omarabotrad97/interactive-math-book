@@ -37,7 +37,7 @@ export function WorldSegment({
         alt={section.terrainAlt}
         width={section.aspectWidth}
         height={section.aspectHeight}
-        fadeBottomSeam={isLastSegment}
+        fadeBottomSeam={!isLastSegment}
       />
 
       <JourneyPath

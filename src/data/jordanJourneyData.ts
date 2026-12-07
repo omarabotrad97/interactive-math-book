@@ -122,7 +122,7 @@ export const JORDAN_WORLD_DEFINITIONS: readonly JordanWorldDefinition[] = [
     regionSubtitle: 'قلعة عجلون وأعمدة جرش والشلال الأخضر',
     order: 1,
     aspectWidth: 576,
-    aspectHeight: 1090,
+    aspectHeight: 1240,
     terrainAlt: 'خريطة عالم غابات الشمال: قلعة عجلون الخضراء، أعمدة جرش الأثرية، والجسر الحجري فوق الشلال',
     seamTopColor: 'var(--jw-north-sky-seam)',
     seamBottomColor: 'var(--jw-north-ground-seam)',
@@ -150,8 +150,9 @@ interface Grade1MapStationMapping {
 }
 
 /**
- * Coordinates calibrated to clean grass clearings & footpath bends in `north-forests.webp` (`576x908`),
- * winding East <-> West without touching Ajloun Castle, Jerash columns, the bridge, waterfall, or trees.
+ * Coordinates calibrated across the full height (`20.5% .. 79.5%`) of `north-forests.webp` (`576x1240`),
+ * curving asymmetrically through open hills and trails without touching Ajloun Castle, Jerash columns,
+ * the stone bridge, or waterfall waters.
  */
 const GRADE1_U0_STATION_MAPPINGS: readonly Grade1MapStationMapping[] = [
   {
@@ -165,7 +166,7 @@ const GRADE1_U0_STATION_MAPPINGS: readonly Grade1MapStationMapping[] = [
     routeSlug: 'u0-lesson1',
     storeKey: 'u0Lesson1',
     xPct: 30,
-    yPct: 23.3,
+    yPct: 20.5,
   },
   {
     itemId: 'g1_u0_l2',
@@ -177,8 +178,8 @@ const GRADE1_U0_STATION_MAPPINGS: readonly Grade1MapStationMapping[] = [
     iconKind: 'count123',
     routeSlug: 'u0-lesson2',
     storeKey: 'u0Lesson2',
-    xPct: 60,
-    yPct: 32.9,
+    xPct: 62,
+    yPct: 32.5,
   },
   {
     itemId: 'g1_u0_l3',
@@ -190,8 +191,8 @@ const GRADE1_U0_STATION_MAPPINGS: readonly Grade1MapStationMapping[] = [
     iconKind: 'count45',
     routeSlug: 'u0-lesson3',
     storeKey: 'u0Lesson3',
-    xPct: 31,
-    yPct: 41.7,
+    xPct: 67,
+    yPct: 49,
   },
   {
     itemId: 'g1_u0_l4',
@@ -203,8 +204,8 @@ const GRADE1_U0_STATION_MAPPINGS: readonly Grade1MapStationMapping[] = [
     iconKind: 'zero',
     routeSlug: 'u0-lesson4',
     storeKey: 'u0Lesson4',
-    xPct: 68,
-    yPct: 50.8,
+    xPct: 28.5,
+    yPct: 64.5,
   },
   {
     itemId: 'g1_u0_l5',
@@ -216,8 +217,8 @@ const GRADE1_U0_STATION_MAPPINGS: readonly Grade1MapStationMapping[] = [
     iconKind: 'count678',
     routeSlug: 'u0-lesson5',
     storeKey: 'u0Lesson5',
-    xPct: 40,
-    yPct: 76.5,
+    xPct: 58,
+    yPct: 79.5,
   },
 ];
 
@@ -268,7 +269,7 @@ function computeGrade1LessonMetrics(
 
 /**
  * Builds crisp cubic-Bezier SVG path coordinates passing smoothly through every lesson node
- * in percentage/natural canvas space while curving cleanly around landmarks.
+ * with natural S/C-curve bends around trees, rocks, and water pond.
  */
 export function buildSegmentSvgPathD(
   lessons: readonly MapCoordinate[],
@@ -292,12 +293,30 @@ export function buildSegmentSvgPathD(
     const b = pts[i + 1];
     const dy = b.y - a.y;
     const dx = b.x - a.x;
-    // Slight outward S-bend curvature that keeps trails sweeping through open grass
-    const cx1 = Number((a.x + dx * 0.42).toFixed(1));
-    const cy1 = Number((a.y + dy * 0.14).toFixed(1));
-    const cx2 = Number((b.x - dx * 0.12).toFixed(1));
-    const cy2 = Number((b.y - dy * 0.34).toFixed(1));
-    commands.push(`C ${cx1} ${cy1}, ${cx2} ${cy2}, ${b.x} ${b.y}`);
+
+    // Add gentle S-bow when consecutive stops share nearly the same vertical side so the road never runs straight
+    const nearVertical = Math.abs(dx) < aspectWidth * 0.14;
+    if (nearVertical) {
+      const bowX = -aspectWidth * 0.14;
+      const cx1 = Number((a.x + bowX * 0.9).toFixed(1));
+      const cy1 = Number((a.y + dy * 0.34).toFixed(1));
+      const cx2 = Number((b.x + bowX * 0.65).toFixed(1));
+      const cy2 = Number((b.y - dy * 0.32).toFixed(1));
+      commands.push(`C ${cx1} ${cy1}, ${cx2} ${cy2}, ${b.x} ${b.y}`);
+    } else if (dx < -aspectWidth * 0.2) {
+      // Wide right-to-left bend around the waterfall pond onto dry sandy trail below
+      const cx1 = Number((a.x - aspectWidth * 0.03).toFixed(1));
+      const cy1 = Number((a.y + dy * 0.72).toFixed(1));
+      const cx2 = Number((b.x + aspectWidth * 0.18).toFixed(1));
+      const cy2 = Number((b.y + dy * 0.06).toFixed(1));
+      commands.push(`C ${cx1} ${cy1}, ${cx2} ${cy2}, ${b.x} ${b.y}`);
+    } else {
+      const cx1 = Number((a.x + dx * 0.45).toFixed(1));
+      const cy1 = Number((a.y + dy * 0.18).toFixed(1));
+      const cx2 = Number((b.x - dx * 0.15).toFixed(1));
+      const cy2 = Number((b.y - dy * 0.24).toFixed(1));
+      commands.push(`C ${cx1} ${cy1}, ${cx2} ${cy2}, ${b.x} ${b.y}`);
+    }
   }
   return commands.join(' ');
 }

@@ -1,7 +1,9 @@
 import { forwardRef } from 'react';
-import { Check, Star } from 'lucide-react';
+import { Check } from 'lucide-react';
 import type { JourneyLessonItem } from '../../data/jordanJourneyData';
+import { CurrentLessonBadge } from './CurrentLessonBadge';
 import { LessonStationArt } from './LessonStationArt';
+import { RewardStars } from './RewardStars';
 
 export interface LessonNodeProps {
   lesson: JourneyLessonItem;
@@ -17,9 +19,11 @@ function getStatusArabicLabel(lesson: JourneyLessonItem): string {
 }
 
 /**
- * Layer 4 & 5: Circular 2D game-level medallion node synchronized by percentage
- * coordinates over the world terrain, displaying custom SVG artwork, step badge,
- * and live 0..3 earned stars indicator without bulky permanent title cards.
+ * Multi-layered circular game-level medallion positioned in shared terrain `%` coordinates:
+ * - Soft radial inner face with large crisp cartoon SVG artwork
+ * - Tactile bevel bottom depth pressing down on tap
+ * - Top centered numeric circle chip + bottom `RewardStars` bar
+ * - Elevated golden halo & `CurrentLessonBadge` strictly for active live lesson
  */
 export const LessonNode = forwardRef<HTMLButtonElement, LessonNodeProps>(
   function LessonNode({ lesson, onSelect }, ref) {
@@ -39,22 +43,13 @@ export const LessonNode = forwardRef<HTMLButtonElement, LessonNodeProps>(
           top: `${lesson.yPct}%`,
         }}
       >
-        {isCurrent ? (
-          <span
-            dir="rtl"
-            aria-hidden="true"
-            className="mb-1.5 rounded-full bg-[var(--jw-badge-current-bg)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--jw-badge-ink)] shadow-md ring-2 ring-[var(--jw-node-rim-light)] whitespace-nowrap"
-          >
-            ابدأ هنا
-          </span>
-        ) : null}
+        {isCurrent ? <CurrentLessonBadge label="ابدأ الآن" /> : null}
 
         <div className="relative flex items-center justify-center">
           {isCurrent ? (
-            /* Single calm ambient beacon ring centered strictly behind current medallion */
             <span
               aria-hidden="true"
-              className="jw-current-halo pointer-events-none absolute h-[calc(var(--jw-node-size)+22px)] w-[calc(var(--jw-node-size)+22px)] rounded-full"
+              className="jw-current-halo pointer-events-none absolute h-[calc(var(--jw-node-size)+26px)] w-[calc(var(--jw-node-size)+26px)] rounded-full"
             />
           ) : null}
 
@@ -71,11 +66,11 @@ export const LessonNode = forwardRef<HTMLButtonElement, LessonNodeProps>(
 
             <LessonStationArt kind={lesson.iconKind} isLocked={isLocked} />
 
-            {/* Compact lesson index chip anchored on medallion rim */}
+            {/* Top centered lesson index circle badge */}
             <span
               aria-hidden="true"
               className={[
-                'absolute -top-1.5 -right-1.5 flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-xs font-extrabold shadow ring-2 ring-[var(--jw-node-rim-light)]',
+                'absolute -top-2.5 left-1/2 -translate-x-1/2 flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-xs font-extrabold shadow-sm ring-2 ring-[var(--jw-ivory)]',
                 isLocked
                   ? 'bg-[var(--jw-badge-locked-bg)] text-[var(--jw-badge-ink)]'
                   : isCurrent
@@ -90,7 +85,7 @@ export const LessonNode = forwardRef<HTMLButtonElement, LessonNodeProps>(
             {isDone ? (
               <span
                 aria-hidden="true"
-                className="absolute -bottom-1 -left-1 flex h-6 w-6 items-center justify-center rounded-full bg-[var(--jw-node-completed-ring)] text-white shadow ring-2 ring-white"
+                className="absolute -bottom-1 -left-1 flex h-6 w-6 items-center justify-center rounded-full bg-[var(--jw-emerald-light)] text-white shadow ring-2 ring-[var(--jw-ivory)]"
               >
                 <Check className="h-3.5 w-3.5 stroke-[3]" />
               </span>
@@ -98,26 +93,8 @@ export const LessonNode = forwardRef<HTMLButtonElement, LessonNodeProps>(
           </button>
         </div>
 
-        {/* Layer 5: 3-star progress pod below unlocked/completed medallions */}
         {!isLocked ? (
-          <div
-            aria-hidden="true"
-            className="mt-2 flex items-center gap-0.5 rounded-full bg-[var(--jw-pill-surface)] px-2 py-0.5 shadow-sm ring-1 ring-[var(--jw-pill-border)]"
-          >
-            {[1, 2, 3].map((slot) => {
-              const earned = slot <= lesson.stars;
-              return (
-                <Star
-                  key={slot}
-                  className={
-                    earned
-                      ? 'h-3.5 w-3.5 fill-[var(--jw-star-fill)] text-[var(--jw-star-stroke)]'
-                      : 'h-3.5 w-3.5 fill-[var(--jw-star-empty)] text-[var(--jw-star-empty-stroke)]'
-                  }
-                />
-              );
-            })}
-          </div>
+          <RewardStars stars={lesson.stars} maxStars={lesson.maxStars} variant="map" />
         ) : null}
       </div>
     );

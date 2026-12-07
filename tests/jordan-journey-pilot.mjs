@@ -100,10 +100,12 @@ async function run() {
 
     // 1. Multi-viewport layout, RTL, full-bleed WebP aspect integrity, touch targets, zero overlap
     for (const vp of [
-      { name: '320x568', width: 320, height: 568 },
-      { name: '390x844', width: 390, height: 844 },
-      { name: '768x1024', width: 768, height: 1024 },
-      { name: '1366x768', width: 1366, height: 768 },
+      { name: '320x568', width: 320, height: 568, isPhone: true },
+      { name: '375x667', width: 375, height: 667, isPhone: true },
+      { name: '390x844', width: 390, height: 844, isPhone: true },
+      { name: '412x915', width: 412, height: 915, isPhone: true },
+      { name: '768x1024', width: 768, height: 1024, isPhone: false },
+      { name: '1366x768', width: 1366, height: 768, isPhone: false },
     ]) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto(`${srv.url}/#/grade/1/u0`, { waitUntil: 'networkidle' });
@@ -130,6 +132,8 @@ async function run() {
 
         const img = document.querySelector('[data-world-segment="north-forests"] img');
         const imgRect = img ? img.getBoundingClientRect() : null;
+        const navEl = document.querySelector('nav[aria-label="التنقل الرئيسي"]');
+        const navRect = navEl ? navEl.getBoundingClientRect() : null;
         const natRatio = img && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 0;
         const renRatio = imgRect && imgRect.height ? imgRect.width / imgRect.height : 0;
 
@@ -162,6 +166,9 @@ async function run() {
           lang: doc.getAttribute('lang'),
           scrollWidth: doc.scrollWidth,
           clientWidth: doc.clientWidth,
+          clientHeight: doc.clientHeight,
+          terrainBottom: imgRect ? Math.round(imgRect.bottom) : 0,
+          navTop: navRect ? Math.round(navRect.top) : 0,
           selects: document.querySelectorAll('select').length,
           nodeCount: nodeRects.length,
           imgLoaded: Boolean(img && img.complete && img.naturalWidth > 0),
@@ -176,6 +183,12 @@ async function run() {
       assert.equal(audit.selects, 0);
       assert.equal(audit.nodeCount, 5, 'Pilot shows strictly the 5 real Grade 1 lessons');
       assert.equal(audit.imgLoaded, true, `North Forests WebP failed to load at ${vp.name}`);
+      if (vp.isPhone) {
+        assert.ok(
+          audit.terrainBottom >= audit.navTop,
+          `Phone screen should have zero gap above BottomNavigation at ${vp.name}: terrainBottom=${audit.terrainBottom}, navTop=${audit.navTop}`,
+        );
+      }
       assert.ok(audit.aspectDiff < 0.02, `Image aspect ratio distorted at ${vp.name}: diff=${audit.aspectDiff}`);
       assert.deepEqual(audit.overlaps, [], `Node overlaps at ${vp.name}`);
       assert.ok(
@@ -227,6 +240,15 @@ async function run() {
     await page.waitForTimeout(150);
     await maybeShot(page, 'map-mobile-top-390x844.png');
     await maybeShot(page, 'map-mobile-full-390x844.png', true);
+
+    await page.setViewportSize({ width: 412, height: 915 });
+    await page.waitForTimeout(150);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(100);
+    await maybeShot(page, 'map-mobile-412x915.png');
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(100);
 
     // 3. Click node 5 -> opens LessonDetailsSheet with lesson title, progress bar, CTA -> launches Lesson 5
     await page.click('[data-lesson-node="g1_u0_l5"]');

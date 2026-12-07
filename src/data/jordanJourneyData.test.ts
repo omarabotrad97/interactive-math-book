@@ -15,7 +15,7 @@ describe('jordanJourneyData (Grade 1 Pilot - North Forests Map)', () => {
     assert.equal(journey.worlds.length, 1);
     assert.equal(journey.worlds[0].worldId, JORDAN_WORLD_DEFINITIONS[0].worldId);
     assert.equal(journey.worlds[0].aspectWidth, 576);
-    assert.equal(journey.worlds[0].aspectHeight, 1090);
+    assert.equal(journey.worlds[0].aspectHeight, 1240);
     assert.equal(journey.totalLessons, 5);
     assert.equal(journey.activeLessonsCount, 5);
     assert.equal(journey.totalStars, 0);

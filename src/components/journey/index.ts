@@ -1,4 +1,6 @@
 export { AdventureMap, type AdventureMapProps } from './AdventureMap';
+export { BottomNavigation } from './BottomNavigation';
+export { CurrentLessonBadge, type CurrentLessonBadgeProps } from './CurrentLessonBadge';
 export { FloatingHUD, type FloatingHUDProps } from './FloatingHUD';
 export { JourneyPath, type JourneyPathProps } from './JourneyPath';
 export { LessonDetailsSheet, type LessonDetailsSheetProps } from './LessonDetailsSheet';
@@ -6,5 +8,6 @@ export { LessonNode, type LessonNodeProps } from './LessonNode';
 export { LessonStationArt, type LessonStationArtProps } from './LessonStationArt';
 export { MapNavigation } from './MapNavigation';
 export { MapViewport, type MapViewportProps } from './MapViewport';
+export { RewardStars, type RewardStarsProps } from './RewardStars';
 export { TerrainLayer, type TerrainLayerProps } from './TerrainLayer';
 export { WorldSegment, type WorldSegmentProps } from './WorldSegment';

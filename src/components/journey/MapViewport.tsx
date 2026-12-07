@@ -30,10 +30,7 @@ export function MapViewport({ children, className }: MapViewportProps) {
       >
         انتقل إلى خريطة المغامرات
       </a>
-      <main
-        id="map-main-stage"
-        className="w-full pb-[var(--jw-nav-bottom-space)] lg:pb-0"
-      >
+      <main id="map-main-stage" className="w-full pb-0">
         {children}
       </main>
     </div>
