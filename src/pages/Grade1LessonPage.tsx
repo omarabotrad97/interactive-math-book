@@ -16,6 +16,11 @@ const ZeroLesson = lazy(() =>
     default: m.ZeroLesson,
   })),
 );
+const Numbers45Lesson = lazy(() =>
+  import('../components/grade1/lesson3/Numbers45Lesson').then((m) => ({
+    default: m.Numbers45Lesson,
+  })),
+);
 import { DirectionDragSlide } from '../components/grade1/lesson1/DirectionDragSlide';
 import { FlowerPathMazeSlide } from '../components/grade1/lesson1/FlowerPathMazeSlide';
 import { HomeActivitySlide } from '../components/grade1/lesson1/HomeActivitySlide';
@@ -171,7 +176,12 @@ export function Grade1LessonPage() {
   );
 
   useEffect(() => {
-    if (slug === 'u0-lesson1' || slug === 'u0-lesson4' || slug === 'cars-preview') {
+    if (
+      slug === 'u0-lesson1' ||
+      slug === 'u0-lesson3' ||
+      slug === 'u0-lesson4' ||
+      slug === 'cars-preview'
+    ) {
       return;
     }
 
@@ -253,6 +263,23 @@ export function Grade1LessonPage() {
       activeSlideId,
       handleExitFromReactSlide,
       handleGoToL1Slide,
+    );
+  }
+
+  if (slug === 'u0-lesson3') {
+    const savedL3 = useBookStore.getState().book.grade1?.u0Lesson3?.lastSlideIndex ?? 0;
+    const initSlide = isFresh ? 0 : parsedSlide !== undefined ? parsedSlide : Number(savedL3) || 0;
+    return (
+      <Suspense fallback={<LoadingScreen title="جارٍ تحميل درس العددان 4، 5..." />}>
+        <Numbers45Lesson
+          key={`l3:${isFresh ? 'fresh' : 'active'}`}
+          initialSlideIndex={initSlide}
+          onExit={handleExitFromReactSlide}
+          onSlideChange={(nextIdx) => {
+            navigate(`/g1/u0-lesson3?slide=${nextIdx}`, { replace: true });
+          }}
+        />
+      </Suspense>
     );
   }
 

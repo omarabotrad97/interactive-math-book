@@ -147,6 +147,7 @@ export function DraggableItem({
 }
 
 export interface DropZoneProps {
+  id?: string;
   zoneId: string;
   ariaLabel: string;
   children: ReactNode;
@@ -162,6 +163,7 @@ export interface DropZoneProps {
  * and Tap-to-Place / keyboard Enter-Space activation.
  */
 export function DropZone({
+  id,
   zoneId,
   ariaLabel,
   children,
@@ -173,6 +175,7 @@ export function DropZone({
 }: DropZoneProps) {
   return (
     <button
+      id={id}
       type="button"
       disabled={disabled}
       data-drop-zone={zoneId}
