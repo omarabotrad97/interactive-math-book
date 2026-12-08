@@ -1,6 +1,17 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { AlertBanner, LoadingScreen, SecondaryButton } from '../components/ui';
+
+const TableStrategyLab = lazy(() =>
+  import('../components/grade5/labs/TableStrategyLab').then((m) => ({
+    default: m.TableStrategyLab,
+  })),
+);
+const ComparisonLab = lazy(() =>
+  import('../components/grade5/labs/ComparisonLab').then((m) => ({
+    default: m.ComparisonLab,
+  })),
+);
 import {
   deactivateGrade5WorkspaceDom,
   ensureGrade5RuntimeReady,
@@ -53,9 +64,15 @@ export function Grade5StationPage({ modeOverride }: Grade5StationPageProps) {
   const lessonKey = normalizeG5LessonKey(rawLessonKey);
   const resolvedMode =
     modeOverride ?? (location.pathname.endsWith('/infinite') ? 'infinite' : 'station');
+  const isNativeReactLab =
+    resolvedMode === 'lab' && (lessonKey === 'lesson5' || lessonKey === 'lesson2');
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
   useEffect(() => {
+    if (isNativeReactLab) {
+      setStatus('ready');
+      return;
+    }
     let disposed = false;
     setStatus('loading');
 
@@ -138,7 +155,20 @@ export function Grade5StationPage({ modeOverride }: Grade5StationPageProps) {
       deactivateGrade5WorkspaceDom();
       setGrade5Navigator(null);
     };
-  }, [lessonKey, stationId, resolvedMode, location.pathname, location.search, navigate]);
+  }, [isNativeReactLab, lessonKey, stationId, resolvedMode, location.pathname, location.search, navigate]);
+
+  if (isNativeReactLab) {
+    const closeLab = () => navigate(`/lesson/${lessonKey}`);
+    return (
+      <Suspense fallback={<LoadingScreen title="جارٍ تحميل المختبر التفاعلي..." />}>
+        {lessonKey === 'lesson5' ? (
+          <TableStrategyLab onClose={closeLab} />
+        ) : (
+          <ComparisonLab onClose={closeLab} />
+        )}
+      </Suspense>
+    );
+  }
 
   if (status === 'ready') {
     return null;

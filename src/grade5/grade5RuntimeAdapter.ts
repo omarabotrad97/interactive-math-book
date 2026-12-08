@@ -519,8 +519,10 @@ export async function ensureGrade5RuntimeReady(
         } else if (group === 'lesson2') {
           await loadClassicScript('./js/lesson2/state-and-map.js');
           await loadClassicScript('./js/lesson2/stations.js');
-          await loadClassicScript('./js/lesson2/compare-lab.js');
-          win.setupComparisonLabEvents?.();
+          // Comparison Lab is now native React (`ComparisonLab.tsx`)
+          win.openComparisonLab = (a?: number, b?: number) => {
+            useGrade5WorkspaceStore.getState().openNativeLab({ kind: 'compare', a, b });
+          };
         } else if (group === 'lesson3') {
           await loadClassicScript('./js/lesson3/state-and-map.js');
           await loadClassicScript('./js/lesson3/stations.js');
@@ -534,8 +536,10 @@ export async function ensureGrade5RuntimeReady(
         } else if (group === 'lesson5') {
           await loadClassicScript('./js/lesson5/state-and-map.js');
           await loadClassicScript('./js/lesson5/stations.js');
-          await loadClassicScript('./js/lesson5/table-lab.js');
-          win.setupTableLabEvents?.();
+          // Table Strategy Lab is now native React (`TableStrategyLab.tsx`)
+          win.openTableStrategyLab = (preset?: string) => {
+            useGrade5WorkspaceStore.getState().openNativeLab({ kind: 'table', preset });
+          };
         } else if (group === 'exam') {
           await loadClassicScript('./js/unit1-exam/questions.js');
           await loadClassicScript('./js/unit1-exam/state-and-map.js');
