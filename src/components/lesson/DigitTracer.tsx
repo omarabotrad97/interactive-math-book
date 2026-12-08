@@ -91,8 +91,10 @@ export const DigitTracer = forwardRef<DigitTracerHandle, DigitTracerProps>(
     const activeStrokeRef = useRef<Point2D[] | null>(null);
     const strokesRef = useRef<Point2D[][]>([]);
     const usedHelpRef = useRef(false);
+    const onStrokeChangeRef = useRef(onStrokeChange);
+    onStrokeChangeRef.current = onStrokeChange;
 
-    // Reset state cleanly when digit or tier changes
+    // Reset state cleanly ONLY when digit or tier changes
     useEffect(() => {
       bag.clearAll();
       strokesRef.current = [];
@@ -105,16 +107,13 @@ export const DigitTracer = forwardRef<DigitTracerHandle, DigitTracerProps>(
       setComparisonVisible(false);
       setStatus('idle');
       setFireflyPos(null);
-      onStrokeChange?.({ hasInk: false, strokeCount: 0 });
-    }, [bag, digit, onStrokeChange, tier]);
+      onStrokeChangeRef.current?.({ hasInk: false, strokeCount: 0 });
+    }, [bag, digit, tier]);
 
-    const notifyChange = useCallback(
-      (allStrokes: Point2D[][]) => {
-        const len = getTotalStrokesLength(allStrokes);
-        onStrokeChange?.({ hasInk: len >= 14, strokeCount: allStrokes.length });
-      },
-      [onStrokeChange],
-    );
+    const notifyChange = useCallback((allStrokes: Point2D[][]) => {
+      const len = getTotalStrokesLength(allStrokes);
+      onStrokeChangeRef.current?.({ hasInk: len >= 14, strokeCount: allStrokes.length });
+    }, []);
 
     const toSvgPoint = useCallback((clientX: number, clientY: number): Point2D | null => {
       const svg = svgRef.current;
@@ -284,7 +283,7 @@ export const DigitTracer = forwardRef<DigitTracerHandle, DigitTracerProps>(
           onPointerMove={handlePointerMove}
           onPointerUp={finishPointer}
           onPointerCancel={finishPointer}
-          className="h-[210px] w-[210px] max-w-full cursor-crosshair rounded-[var(--radius-sm)] border border-[var(--border-neutral)] bg-[var(--canvas-desk)] touch-none select-none sm:h-[232px] sm:w-[232px]"
+          className="g1n-tracer-svg h-[210px] w-[210px] max-w-full cursor-crosshair rounded-[var(--radius-sm)] border border-[var(--border-neutral)] bg-[var(--canvas-desk)] touch-none select-none sm:h-[232px] sm:w-[232px]"
         >
           {/* Textbook 3-line guide: top solid, coral dashed midline, solid baseline */}
           <line x1="16" y1="46" x2="224" y2="46" stroke="#9fb7ad" strokeWidth="2" />

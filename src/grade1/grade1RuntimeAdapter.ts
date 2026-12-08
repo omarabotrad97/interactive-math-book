@@ -53,8 +53,6 @@ type Grade1Window = Window & {
   };
 };
 
-let coreLoadedPromise: Promise<void> | null = null;
-const loadedBundles = new Map<Grade1RouteSlug, Promise<void>>();
 let currentNavigateHandler: ((reactPath: string) => void) | null = null;
 
 function ensureGlobalRuntimeSynced() {
@@ -181,40 +179,11 @@ export function syncGrade1MuteFromAudioModule() {
   } catch {}
 }
 
-/**
- * Dynamically loads shared Grade 1 core primitives & shared activity engines once per session,
- * code-split completely out of the landing React bundle.
- */
-export async function loadGrade1Core(): Promise<void> {
-  ensureGlobalRuntimeSynced();
-  if (!coreLoadedPromise) {
-    coreLoadedPromise = (async () => {
-      await import('../../styles/g1-position-tokens.css');
-      await import('../../js/grade1/core/engine-chrome.js');
-      await import('../../js/grade1/core/topbar-sync.js');
-      await import('../../js/grade1/core/feedback-presenter.js');
-      await import('../../js/grade1/core/timer-bag.js');
-      await import('../../js/grade1/core/audio-voice.js');
-      await import('../../js/grade1/core/digit-definitions.js');
-      await import('../../js/grade1/core/digit-tracer-helpers.js');
-      await import('../../js/grade1/core/digit-tracer.js');
-      await import('../../js/grade1/core/number-cards.js');
-      await import('../../js/grade1/activities/svg-drag-drop.js');
-      await import('../../js/grade1/activities/write-stage.js');
-      await import('../../js/grade1/activities/count-scaffold-activity.js');
-      await import('../../js/grade1/core/shared-engine.js');
-      await import('../../js/grade1/core/lesson-registry.js');
-    })();
-  }
-  await coreLoadedPromise;
-}
-
 let lesson1ArtPromise: Promise<void> | null = null;
 
 /**
  * Loads ONLY the Lesson 1 CSS tokens & scene stylesheet for native React Lesson 1 slides.
- * Lesson 1 art (`lesson1Art.js`) and audio (`grade1Audio.ts`) are pure ES modules bundled
- * directly inside React, so Lesson 1 executes zero legacy JS scripts.
+ * All 5 Grade 1 lessons and `cars-preview` are now 100% native React with zero legacy JS.
  */
 export async function loadGrade1Lesson1Art(): Promise<void> {
   if (!lesson1ArtPromise) {
@@ -226,43 +195,10 @@ export async function loadGrade1Lesson1Art(): Promise<void> {
   await lesson1ArtPromise;
 }
 
-/**
- * Dynamically lazy-loads ONLY the CSS and slide modules for the requested Grade 1 lesson.
- */
 export async function loadGrade1LessonBundle(slug: Grade1RouteSlug): Promise<Grade1LessonController | null> {
-  if (
-    slug === 'u0-lesson1' ||
-    slug === 'u0-lesson3' ||
-    slug === 'u0-lesson4' ||
-    slug === 'u0-lesson5' ||
-    slug === 'cars-preview'
-  ) {
-    if (slug === 'u0-lesson1') {
-      await loadGrade1Lesson1Art();
-    }
-    return null;
+  if (slug === 'u0-lesson1') {
+    await loadGrade1Lesson1Art();
   }
-
-  await loadGrade1Core();
-
-  if (!loadedBundles.has(slug)) {
-    const p = (async () => {
-      if (slug === 'u0-lesson2') {
-        await import('../../styles/g1-position.css');
-        await import('../../styles/g1-numbers123.css');
-        await import('../../js/grade1/u0-lesson2/art-assets.js');
-        await import('../../js/grade1/u0-lesson2/templates-part1.js');
-        await import('../../js/grade1/u0-lesson2/templates-part2.js');
-        await import('../../js/grade1/u0-lesson2/lesson-engine.js');
-      }
-    })();
-    loadedBundles.set(slug, p);
-  }
-
-  await loadedBundles.get(slug);
-
-  const win = window as Grade1Window;
-  if (slug === 'u0-lesson2') return win.G1Numbers123Lesson ?? null;
   return null;
 }
 

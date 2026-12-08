@@ -6,6 +6,7 @@ import { useBookStore } from '../../stores/useBookStore';
 import { useTutorStore } from '../../stores/useTutorStore';
 import { BidiNumber } from '../ui/BidiNumber';
 import { SecondaryButton } from '../ui/Buttons';
+import { SmartTeacherBubble } from '../tutor';
 import { LessonCompletion } from './LessonCompletion';
 import { LessonFooter, type LessonFooterProps } from './LessonFooter';
 import { LessonHeader } from './LessonHeader';
@@ -101,6 +102,7 @@ export function LessonPlayer({
   const setSlideContext = useTutorStore((s) => s.setSlideContext);
 
   const [speaking, setSpeaking] = useState(false);
+  const [showTeacherBubble, setShowTeacherBubble] = useState(false);
 
   const activePrompt = promptOverride ?? activeSlide?.prompt ?? '';
   const activeSpeakText = activeSlide?.speakText ?? activePrompt;
@@ -143,12 +145,15 @@ export function LessonPlayer({
   }, [onExit, tutorOpen]);
 
   const handleSpeak = useCallback(() => {
-    if (muted || !activeSpeakText) return;
+    if (!activeSpeakText) return;
+    if (muted) {
+      setMuted(false);
+    }
     setSpeaking(true);
     speakArabicText(activeSpeakText, {
       onEnd: () => setSpeaking(false),
     });
-  }, [activeSpeakText, muted]);
+  }, [activeSpeakText, muted, setMuted]);
 
   const handleToggleMute = useCallback(() => {
     const nextMuted = !muted;
@@ -216,8 +221,8 @@ export function LessonPlayer({
           speaking={speaking}
           onSpeak={handleSpeak}
           onToggleMute={handleToggleMute}
-          onOpenSmartTeacher={() => openTutor()}
-          smartTeacherOpen={tutorOpen}
+          onOpenSmartTeacher={() => setShowTeacherBubble((v) => !v)}
+          smartTeacherOpen={showTeacherBubble || tutorOpen}
         />
       }
       footer={
@@ -307,6 +312,19 @@ export function LessonPlayer({
             <span className="sr-only">
               <BidiNumber value={`${safeIndex + 1} / ${totalSlides}`} />
             </span>
+          </div>
+        ) : null}
+
+        {showTeacherBubble ? (
+          <div className="w-full pt-0.5">
+            <SmartTeacherBubble
+              message="اقرأ التعليمة بتركيز، ويمكنك الضغط على زر السماعة أو طلب شرح مبسّط من المعلم الذكي."
+              actionLabel="اسأل المعلم الذكي"
+              onAction={() => {
+                setShowTeacherBubble(false);
+                openTutor('hint');
+              }}
+            />
           </div>
         ) : null}
       </div>

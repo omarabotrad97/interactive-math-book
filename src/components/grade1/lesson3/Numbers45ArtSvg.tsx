@@ -177,7 +177,7 @@ export function FruitItemSvg({
 
 export function AntTeacherSvg({ className = 'h-20 w-24' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 120 90" aria-hidden="true" className={className}>
+    <svg viewBox="0 0 120 90" aria-hidden="true" className={`g1n-ant-svg ${className}`}>
       <ellipse cx="60" cy="80" rx="40" ry="6" fill="rgba(22,46,38,0.14)" />
       {/* Legs */}
       <path d="M44 58 L34 74 M56 58 L54 74 M68 58 L76 74 M78 56 L92 72" stroke="#4a2518" strokeWidth="2.8" strokeLinecap="round" />

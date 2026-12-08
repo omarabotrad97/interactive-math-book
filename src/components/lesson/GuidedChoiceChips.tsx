@@ -61,10 +61,7 @@ export function GuidedChoiceChips({
             disabled={disabled}
             data-num-choice={String(opt.value)}
             aria-pressed={isSelected}
-            aria-label={
-              opt.ariaLabel ||
-              (opt.word ? `العدد ${opt.value} (${opt.word})` : `اختيار ${opt.label ?? opt.value}`)
-            }
+            aria-label={opt.ariaLabel}
             onClick={() => onSelect(opt.value)}
             className={cn(
               'g1n-num-card inline-flex min-h-[var(--control-md)] min-w-0 w-full flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] border-2 px-2 py-2 font-extrabold select-none',

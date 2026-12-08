@@ -107,6 +107,7 @@ export function LessonFooter({
           {showPrimary ? (
             <PrimaryButton
               id={primaryBtnId}
+              data-mode={primaryMode}
               size="md"
               disabled={primaryDisabled}
               loading={primaryLoading}

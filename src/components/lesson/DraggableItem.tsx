@@ -12,6 +12,7 @@ export interface DraggableItemProps {
   dropZoneSelector?: string;
   onSelect?: (id: string) => void;
   onDropOnZone?: (itemId: string, zoneId: string) => void;
+  dataColor?: string;
   className?: string;
 }
 
@@ -32,6 +33,7 @@ export function DraggableItem({
   dropZoneSelector = '[data-drop-zone]',
   onSelect,
   onDropOnZone,
+  dataColor,
   className,
 }: DraggableItemProps) {
   const [dragOffset, setDragOffset] = useState<{ x: number; y: number } | null>(null);
@@ -115,6 +117,7 @@ export function DraggableItem({
       aria-label={ariaLabel}
       aria-pressed={selected}
       data-draggable-id={id}
+      data-color={dataColor}
       data-dragging={isDragging ? 'true' : 'false'}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
