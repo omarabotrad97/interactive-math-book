@@ -27,6 +27,8 @@ function copyDirRecursive(src: string, dest: string) {
  * React Vite entry plugin:
  * - Serves `app.html` at `/` in Vite dev while keeping root `index.html` intact for legacy parity/Pages compatibility.
  * - Renames built `dist/app.html` -> `dist/index.html` and copies lazy Grade 5 runtime assets (`js/`, `styles/`) to `dist/`.
+ * - Ships the legacy vanilla site as a fallback at `dist/legacy/` (index.html + js/ + styles/),
+ *   so `dist/` is one complete deployable site for GitHub Pages, Firebase Hosting and server.ts.
  */
 function stranglerEntryPlugin(): Plugin {
   return {
@@ -50,6 +52,12 @@ function stranglerEntryPlugin(): Plugin {
       }
       copyDirRecursive(path.resolve(__dirname, 'js'), path.join(distDir, 'js'));
       copyDirRecursive(path.resolve(__dirname, 'styles'), path.join(distDir, 'styles'));
+
+      const legacyDir = path.join(distDir, 'legacy');
+      fs.mkdirSync(legacyDir, { recursive: true });
+      fs.copyFileSync(path.resolve(__dirname, 'index.html'), path.join(legacyDir, 'index.html'));
+      copyDirRecursive(path.resolve(__dirname, 'js'), path.join(legacyDir, 'js'));
+      copyDirRecursive(path.resolve(__dirname, 'styles'), path.join(legacyDir, 'styles'));
     },
   };
 }

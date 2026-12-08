@@ -78,3 +78,31 @@ export function resolveLegacyLocation(search: string, hash: string): LegacyRoute
 
   return null;
 }
+
+const LEGACY_QUERY_KEYS = ['view', 'grade', 'slide'];
+
+/**
+ * Rewrites a legacy entry URL (old bookmarks such as `index.html#lesson3`,
+ * `#station-2` or `?view=g1_u0_l2&slide=3`) into the canonical HashRouter URL
+ * before the router mounts. Without this, HashRouter reads `#lesson3` as the
+ * path `/lesson3` and the catch-all route sends the student to `/grades`.
+ *
+ * Returns the URL to `history.replaceState` to, or null when nothing changes.
+ * Canonical router hashes (`#/...`) are left untouched.
+ */
+export function normalizeLegacyEntryUrl(loc: {
+  pathname: string;
+  search: string;
+  hash: string;
+}): string | null {
+  const hash = loc.hash || '';
+  if (hash.startsWith('#/')) return null;
+
+  const resolution = resolveLegacyLocation(loc.search, hash);
+  if (!resolution || resolution.reactPath === '/') return null;
+
+  const params = new URLSearchParams(loc.search || '');
+  for (const key of LEGACY_QUERY_KEYS) params.delete(key);
+  const rest = params.toString();
+  return `${loc.pathname}${rest ? `?${rest}` : ''}#${resolution.reactPath}`;
+}

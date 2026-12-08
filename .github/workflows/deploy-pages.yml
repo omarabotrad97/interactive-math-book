@@ -7,7 +7,7 @@ on:
       - "index.html"
       - "js/**"
       - "styles/**"
-      # React preview app (served at /app/)
+      # React app (site root) and its build config
       - "src/**"
       - "lib/**"
       - "public/**"
@@ -39,18 +39,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # The legacy site at the root stays the production experience.
-      # The React app is built as a preview under /app/. If its build fails,
-      # the legacy site still deploys and /app/ is skipped for this run.
+      # The React app is the site root. The legacy vanilla site ships inside
+      # the same build as a fallback at /legacy/. A failing build stops the
+      # deploy, so the last good deployment stays live.
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "24"
           cache: "npm"
 
-      - name: Build React preview app
-        id: react_build
-        continue-on-error: true
+      - name: Build React app
         run: |
           npm ci --no-audit --no-fund
           npm run build
@@ -59,25 +57,20 @@ jobs:
         env:
           AI_API_BASE: ${{ vars.AI_API_BASE }}
         run: |
-          mkdir -p _site
-          cp index.html _site/
-          cp -r js _site/
-          cp -r styles _site/
-          touch _site/.nojekyll
-          if [ "${{ steps.react_build.outcome }}" = "success" ] && [ -f dist/index.html ]; then
-            mkdir -p _site/app
-            cp -r dist/. _site/app/
-            echo "React preview staged at /app/"
-          else
-            echo "::warning title=React preview skipped::The React build failed, so /app/ was not deployed. The legacy site deployed normally."
+          if [ ! -f dist/index.html ] || [ ! -f dist/legacy/index.html ]; then
+            echo "::error title=Incomplete build::dist/index.html or dist/legacy/index.html is missing."
+            exit 1
           fi
+          mkdir -p _site
+          cp -r dist/. _site/
+          touch _site/.nojekyll
           if [ -n "${AI_API_BASE:-}" ]; then
             python3 - <<'PY'
           import os, re, html
           base = os.environ.get("AI_API_BASE", "").strip().rstrip("/")
           if base.startswith("https://"):
               safe = html.escape(base, quote=True)
-              for page in ("_site/index.html", "_site/app/index.html"):
+              for page in ("_site/index.html", "_site/legacy/index.html"):
                   if not os.path.exists(page):
                       continue
                   with open(page, "r", encoding="utf-8") as f:

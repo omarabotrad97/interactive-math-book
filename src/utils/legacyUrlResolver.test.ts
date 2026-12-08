@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveLegacyLocation } from './legacyUrlResolver.ts';
+import { normalizeLegacyEntryUrl, resolveLegacyLocation } from './legacyUrlResolver.ts';
 
 describe('legacyUrlResolver', () => {
   it('maps Grade 1 ?view= and ?slide= parameters cleanly', () => {
@@ -26,5 +26,41 @@ describe('legacyUrlResolver', () => {
     assert.deepEqual(resolveLegacyLocation('', '#unit1_exam'), {
       reactPath: '/lesson/unit1_exam',
     });
+  });
+});
+
+describe('normalizeLegacyEntryUrl', () => {
+  const base = '/interactive-math-book/';
+
+  it('rewrites legacy hash bookmarks into HashRouter URLs', () => {
+    assert.equal(
+      normalizeLegacyEntryUrl({ pathname: base, search: '', hash: '#lesson3' }),
+      `${base}#/lesson/lesson3`,
+    );
+    assert.equal(
+      normalizeLegacyEntryUrl({ pathname: base, search: '', hash: '#station-2' }),
+      `${base}#/lesson/lesson1/station/2`,
+    );
+    assert.equal(
+      normalizeLegacyEntryUrl({ pathname: base, search: '', hash: '#g1_lesson4' }),
+      `${base}#/g1/u0-lesson4`,
+    );
+  });
+
+  it('moves legacy query params into the hash and keeps unrelated params', () => {
+    assert.equal(
+      normalizeLegacyEntryUrl({
+        pathname: `${base}index.html`,
+        search: '?view=g1_u0_l2&slide=3&utm=class',
+        hash: '',
+      }),
+      `${base}index.html?utm=class#/g1/u0-lesson2?slide=3`,
+    );
+  });
+
+  it('leaves canonical router URLs and plain entries untouched', () => {
+    assert.equal(normalizeLegacyEntryUrl({ pathname: base, search: '', hash: '#/grade/1' }), null);
+    assert.equal(normalizeLegacyEntryUrl({ pathname: base, search: '', hash: '' }), null);
+    assert.equal(normalizeLegacyEntryUrl({ pathname: base, search: '', hash: '#unknown' }), null);
   });
 });
