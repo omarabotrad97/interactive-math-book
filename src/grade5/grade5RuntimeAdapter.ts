@@ -526,13 +526,21 @@ export async function ensureGrade5RuntimeReady(
         } else if (group === 'lesson3') {
           await loadClassicScript('./js/lesson3/state-and-map.js');
           await loadClassicScript('./js/lesson3/stations.js');
-          await loadClassicScript('./js/lesson3/add-sub-lab.js');
-          win.setupOperationsLabEvents?.();
+          // Vertical Operations Lab is now native React (`OperationsLab.tsx`)
+          win.openOperationsLab = (a?: number, b?: number, op?: 'add' | 'sub') => {
+            useGrade5WorkspaceStore.getState().openNativeLab({ kind: 'ops', a, b, op });
+          };
         } else if (group === 'lesson4') {
           await loadClassicScript('./js/lesson4/state-and-map.js');
           await loadClassicScript('./js/lesson4/stations.js');
+          // Load L4Visuals used by Lesson 4 stations, then redirect Lab modal to native React
           await loadClassicScript('./js/lesson4/neg-line-lab.js');
-          win.setupNegLineLabEvents?.();
+          win.openNegativeNumbersLab = (mode?: string, val?: number) => {
+            const safeMode = mode === 'thermo' || mode === 'altitude' ? mode : 'line';
+            useGrade5WorkspaceStore
+              .getState()
+              .openNativeLab({ kind: 'neg', mode: safeMode, val });
+          };
         } else if (group === 'lesson5') {
           await loadClassicScript('./js/lesson5/state-and-map.js');
           await loadClassicScript('./js/lesson5/stations.js');
@@ -547,10 +555,14 @@ export async function ensureGrade5RuntimeReady(
         } else if (group === 'u2') {
           await loadClassicScript('./js/u2-lesson1/state-and-map.js');
           await loadClassicScript('./js/u2-lesson1/stations.js');
-          await loadClassicScript('./js/u2-lesson1/mental-mul-lab.js');
-          await loadClassicScript('./js/u2-lesson1/unit2-project.js');
-          win.setupMentalMulLabEvents?.();
-          win.setupUnit2ProjectEvents?.();
+          // Mental Multiplication Lab & Unit 2 Project are now native React
+          win.openMentalMulLab = () => {
+            useGrade5WorkspaceStore.getState().openNativeLab({ kind: 'mental' });
+          };
+          win.openUnit2Project = (tab?: string) => {
+            const safeTab = tab === 'lines' || tab === 'lattice' ? tab : 'overview';
+            useGrade5WorkspaceStore.getState().openNativeLab({ kind: 'u2project', tab: safeTab });
+          };
         }
       })();
       BUNDLE_CACHE.set(group, p);

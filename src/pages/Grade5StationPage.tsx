@@ -1,17 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { AlertBanner, LoadingScreen, SecondaryButton } from '../components/ui';
-
-const TableStrategyLab = lazy(() =>
-  import('../components/grade5/labs/TableStrategyLab').then((m) => ({
-    default: m.TableStrategyLab,
-  })),
-);
-const ComparisonLab = lazy(() =>
-  import('../components/grade5/labs/ComparisonLab').then((m) => ({
-    default: m.ComparisonLab,
-  })),
-);
 import {
   deactivateGrade5WorkspaceDom,
   ensureGrade5RuntimeReady,
@@ -20,6 +9,26 @@ import {
   type Grade5BundleGroup,
 } from '../grade5/grade5RuntimeAdapter';
 import type { Grade5LessonKey } from '../types/book';
+
+const ComparisonLab = lazy(() =>
+  import('../components/grade5/labs/ComparisonLab').then((m) => ({ default: m.ComparisonLab })),
+);
+const OperationsLab = lazy(() =>
+  import('../components/grade5/labs/OperationsLab').then((m) => ({ default: m.OperationsLab })),
+);
+const NegativeNumbersLab = lazy(() =>
+  import('../components/grade5/labs/NegativeNumbersLab').then((m) => ({
+    default: m.NegativeNumbersLab,
+  })),
+);
+const TableStrategyLab = lazy(() =>
+  import('../components/grade5/labs/TableStrategyLab').then((m) => ({
+    default: m.TableStrategyLab,
+  })),
+);
+const MentalMulLab = lazy(() =>
+  import('../components/grade5/labs/MentalMulLab').then((m) => ({ default: m.MentalMulLab })),
+);
 
 export interface Grade5StationPageProps {
   modeOverride?: 'station' | 'infinite' | 'lab';
@@ -49,9 +58,8 @@ function getNeededBundleGroups(lessonKey: Grade5LessonKey): Grade5BundleGroup[] 
 }
 
 /**
- * Native React page hosting Grade 5 interactive learning stations,
- * Exit Ticket assessment, Infinite Practice Mode, and Lesson Labs
- * inside `<Grade5Portal />` with zero iframe overhead.
+ * Native React page hosting Grade 5 interactive learning stations, Exit Ticket,
+ * Infinite Practice Mode, and all 5 100% native React Interactive Labs.
  */
 export function Grade5StationPage({ modeOverride }: Grade5StationPageProps) {
   const { lessonKey: rawLessonKey, stationId } = useParams<{
@@ -64,8 +72,7 @@ export function Grade5StationPage({ modeOverride }: Grade5StationPageProps) {
   const lessonKey = normalizeG5LessonKey(rawLessonKey);
   const resolvedMode =
     modeOverride ?? (location.pathname.endsWith('/infinite') ? 'infinite' : 'station');
-  const isNativeReactLab =
-    resolvedMode === 'lab' && (lessonKey === 'lesson5' || lessonKey === 'lesson2');
+  const isNativeReactLab = resolvedMode === 'lab';
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
   useEffect(() => {
@@ -73,6 +80,7 @@ export function Grade5StationPage({ modeOverride }: Grade5StationPageProps) {
       setStatus('ready');
       return;
     }
+
     let disposed = false;
     setStatus('loading');
 
@@ -88,37 +96,6 @@ export function Grade5StationPage({ modeOverride }: Grade5StationPageProps) {
         if (resolvedMode === 'infinite') {
           const skill = params.get('skill') || 'all';
           win.L1Runner?.openInfinite?.(skill) ?? win.startInfiniteMode?.(skill);
-        } else if (resolvedMode === 'lab') {
-          const onDialogClose = () => {
-            if (!disposed) {
-              deactivateGrade5WorkspaceDom();
-              navigate(`/lesson/${lessonKey}`);
-            }
-          };
-          const prepLabDialog = (dlgId: string) => {
-            const dlg = document.getElementById(dlgId);
-            if (dlg) {
-              dlg.removeAttribute('inert');
-              dlg.removeAttribute('aria-hidden');
-              dlg.addEventListener('close', onDialogClose, { once: true });
-            }
-          };
-          if (lessonKey === 'lesson2') {
-            prepLabDialog('cmp-lab-dialog');
-            win.openComparisonLab?.();
-          } else if (lessonKey === 'lesson3') {
-            prepLabDialog('ops-lab-dialog');
-            win.openOperationsLab?.();
-          } else if (lessonKey === 'lesson4') {
-            prepLabDialog('neg-lab-dialog');
-            win.openNegativeNumbersLab?.();
-          } else if (lessonKey === 'lesson5') {
-            prepLabDialog('table-lab-dialog');
-            win.openTableStrategyLab?.();
-          } else if (lessonKey === 'u2_lesson1') {
-            prepLabDialog('mental-mul-lab-dialog');
-            win.openMentalMulLab?.();
-          }
         } else {
           const nid = Number(stationId);
           const safeNodeId = Number.isFinite(nid) && nid >= 0 ? Math.trunc(nid) : 0;
@@ -161,8 +138,14 @@ export function Grade5StationPage({ modeOverride }: Grade5StationPageProps) {
     const closeLab = () => navigate(`/lesson/${lessonKey}`);
     return (
       <Suspense fallback={<LoadingScreen title="جارٍ تحميل المختبر التفاعلي..." />}>
-        {lessonKey === 'lesson5' ? (
+        {lessonKey === 'lesson3' ? (
+          <OperationsLab onClose={closeLab} />
+        ) : lessonKey === 'lesson4' ? (
+          <NegativeNumbersLab onClose={closeLab} />
+        ) : lessonKey === 'lesson5' ? (
           <TableStrategyLab onClose={closeLab} />
+        ) : lessonKey === 'u2_lesson1' ? (
+          <MentalMulLab onClose={closeLab} />
         ) : (
           <ComparisonLab onClose={closeLab} />
         )}
@@ -191,9 +174,10 @@ export function Grade5StationPage({ modeOverride }: Grade5StationPageProps) {
 
   return (
     <LoadingScreen
-      title="جارٍ تجهيز النشاط التفاعلي..."
+      title="جارٍ تجهيز محطة التعلّم..."
+      subtitle="يتم تحضير الأنشطة التفاعلية والأمثلة."
       onCancel={() => navigate(`/lesson/${lessonKey}`)}
-      cancelLabel="العودة إلى خريطة الدرس"
+      cancelLabel="العودة إلى الدرس"
     />
   );
 }

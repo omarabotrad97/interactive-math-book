@@ -1,15 +1,16 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { AlertBanner, Button, Card, Icon, LoadingScreen, SecondaryButton } from '../components/ui';
+import { Button, Card, Icon, LoadingScreen, SecondaryButton } from '../components/ui';
 import { UNIT1_CURRICULUM_ITEMS } from '../data/curriculumCatalog';
-import {
-  deactivateGrade5WorkspaceDom,
-  ensureGrade5RuntimeReady,
-  setGrade5Navigator,
-} from '../grade5/grade5RuntimeAdapter';
 import { useAudioFeedback } from '../hooks/useAudioFeedback';
 import { useBookStore } from '../stores/useBookStore';
 import { useToastStore } from '../stores/useToastStore';
+
+const Unit2ProjectDialog = lazy(() =>
+  import('../components/grade5/labs/Unit2ProjectDialog').then((m) => ({
+    default: m.Unit2ProjectDialog,
+  })),
+);
 
 /**
  * Native React page (`/project/:projectId`) handling both Unit 1 Project ("الرياضيات والاجتماعيات")
@@ -25,81 +26,15 @@ export function Grade5ProjectPage() {
   const showGuide = useToastStore((s) => s.showGuide);
   const { playTone } = useAudioFeedback();
 
-  const [u2Status, setU2Status] = useState<'loading' | 'ready' | 'error'>(
-    isU2 ? 'loading' : 'ready',
-  );
-
-  useEffect(() => {
-    if (!isU2) return;
-    let disposed = false;
-    let navigatedByProject = false;
-    setU2Status('loading');
-
-    setGrade5Navigator(
-      (targetPath) => {
-        navigatedByProject = true;
-        navigate(targetPath);
-      },
-      'u2_lesson1',
-    );
-
-    ensureGrade5RuntimeReady(['u2'])
-      .then((win) => {
-        if (disposed) return;
-        const dlg = document.getElementById('u2-project-dialog');
-        if (dlg) {
-          dlg.removeAttribute('inert');
-          dlg.removeAttribute('aria-hidden');
-          dlg.addEventListener(
-            'close',
-            () => {
-              setTimeout(() => {
-                if (!disposed && !navigatedByProject) {
-                  deactivateGrade5WorkspaceDom();
-                  navigate('/grade/5/u2');
-                }
-              }, 20);
-            },
-            { once: true },
-          );
-        }
-        win.openUnit2Project?.('overview');
-        setU2Status('ready');
-      })
-      .catch((err) => {
-        console.error('Failed to mount Unit 2 project:', err);
-        if (!disposed) setU2Status('error');
-      });
-
-    return () => {
-      disposed = true;
-      deactivateGrade5WorkspaceDom();
-      setGrade5Navigator(null);
-    };
-  }, [isU2, navigate]);
-
   if (isU2) {
-    if (u2Status === 'ready') return null;
-    if (u2Status === 'error') {
-      return (
-        <div className="flex min-h-[100dvh] items-center justify-center bg-[var(--canvas-desk)] p-6 text-center">
-          <div className="w-full max-w-sm space-y-4 rounded-[var(--radius-panel)] border-2 border-[var(--border-muted)] bg-[var(--surface-card)] p-6 shadow-[var(--shadow-sm)]">
-            <AlertBanner tone="error">
-              تعذّر تحميل مشروع الوحدة الثانية.
-            </AlertBanner>
-            <SecondaryButton onClick={() => navigate('/grade/5/u2')}>
-              العودة إلى الوحدة الثانية
-            </SecondaryButton>
-          </div>
-        </div>
-      );
-    }
     return (
-      <LoadingScreen
-        title="جارٍ تجهيز مشروع الوحدة الثانية..."
-        onCancel={() => navigate('/grade/5/u2')}
-        cancelLabel="العودة إلى الوحدة الثانية"
-      />
+      <Suspense fallback={<LoadingScreen title="جارٍ تجهيز مشروع الوحدة الثانية..." />}>
+        <Unit2ProjectDialog
+          initialTab="overview"
+          onClose={() => navigate('/grade/5/u2')}
+          onStartLesson={() => navigate('/lesson/u2_lesson1')}
+        />
+      </Suspense>
     );
   }
 
