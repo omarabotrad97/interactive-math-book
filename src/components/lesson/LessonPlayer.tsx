@@ -193,7 +193,7 @@ export function LessonPlayer({
       ready
       ariaLabel={ariaLabel}
       fillHeight={fillHeight}
-      className={cn('g1-unified-lesson-host', className)}
+      className={cn('g1-unified-lesson g1-unified-lesson-host', className)}
       stageClassName={stageClassName}
       header={
         <LessonHeader
@@ -312,7 +312,12 @@ export function LessonPlayer({
       </div>
 
       {/* Single Active Slide Stage */}
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center">{children}</div>
+      <div
+        id={domPrefix ? `${domPrefix}-stage` : undefined}
+        className="flex min-h-0 flex-1 flex-col items-center justify-center"
+      >
+        {children}
+      </div>
     </LessonLayout>
   );
 }

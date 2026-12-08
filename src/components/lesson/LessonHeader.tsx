@@ -18,6 +18,7 @@ export interface LessonHeaderProps {
   progressTrackId?: string;
   progressFillId?: string;
   slideBadgeId?: string;
+  slideBadgeText?: string;
   speakBtnId?: string;
   muteBtnId?: string;
   muted?: boolean;
@@ -46,6 +47,7 @@ export function LessonHeader({
   progressTrackId,
   progressFillId,
   slideBadgeId,
+  slideBadgeText,
   speakBtnId,
   muteBtnId,
   muted = false,
@@ -108,7 +110,11 @@ export function LessonHeader({
             title="رقم النشاط الحالي"
             className="inline-flex shrink-0 items-center rounded-[var(--radius-pill)] border border-[var(--border-neutral)] bg-[var(--surface-muted)] px-2 py-0.5 text-[11px] sm:px-2.5 sm:py-1 sm:text-[var(--text-xs)] font-extrabold text-[var(--ink-dark)]"
           >
-            <BidiNumber value={`${safeCurrent} / ${safeTotal}`} />
+            {slideBadgeText ? (
+              slideBadgeText
+            ) : (
+              <BidiNumber value={`${safeCurrent} / ${safeTotal}`} />
+            )}
           </span>
         </div>
 

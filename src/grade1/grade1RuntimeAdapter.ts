@@ -230,8 +230,10 @@ export async function loadGrade1Lesson1Art(): Promise<void> {
  * Dynamically lazy-loads ONLY the CSS and slide modules for the requested Grade 1 lesson.
  */
 export async function loadGrade1LessonBundle(slug: Grade1RouteSlug): Promise<Grade1LessonController | null> {
-  if (slug === 'u0-lesson1') {
-    await loadGrade1Lesson1Art();
+  if (slug === 'u0-lesson1' || slug === 'cars-preview') {
+    if (slug === 'u0-lesson1') {
+      await loadGrade1Lesson1Art();
+    }
     return null;
   }
 
@@ -272,12 +274,6 @@ export async function loadGrade1LessonBundle(slug: Grade1RouteSlug): Promise<Gra
         await import('../../js/grade1/u0-lesson5/templates-part1.js');
         await import('../../js/grade1/u0-lesson5/templates-part2.js');
         await import('../../js/grade1/u0-lesson5/lesson-engine.js');
-      } else if (slug === 'cars-preview') {
-        await import('../../styles/g1-position.css');
-        await import('../../styles/g1-numbers123.css');
-        await import('../../styles/g1-numbers678.css');
-        await import('../../styles/g1-l5-cars-preview.css');
-        await import('../../js/grade1/u0-lesson5/cars-explore-preview.js');
       }
     })();
     loadedBundles.set(slug, p);

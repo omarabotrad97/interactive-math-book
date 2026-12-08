@@ -1,9 +1,16 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { LoadingScreen } from '../components/ui';
 import {
   GRADE1_HOST_CONFIGS,
   Grade1LessonShell,
 } from '../components/grade1/Grade1LessonShell';
+
+const CarsPreviewLesson = lazy(() =>
+  import('../components/grade1/cars/CarsPreviewLesson').then((m) => ({
+    default: m.CarsPreviewLesson,
+  })),
+);
 import { DirectionDragSlide } from '../components/grade1/lesson1/DirectionDragSlide';
 import { FlowerPathMazeSlide } from '../components/grade1/lesson1/FlowerPathMazeSlide';
 import { HomeActivitySlide } from '../components/grade1/lesson1/HomeActivitySlide';
@@ -159,7 +166,7 @@ export function Grade1LessonPage() {
   );
 
   useEffect(() => {
-    if (slug === 'u0-lesson1') {
+    if (slug === 'u0-lesson1' || slug === 'cars-preview') {
       return;
     }
 
@@ -241,6 +248,22 @@ export function Grade1LessonPage() {
       activeSlideId,
       handleExitFromReactSlide,
       handleGoToL1Slide,
+    );
+  }
+
+  if (slug === 'cars-preview') {
+    const stepRaw = searchParams.get('step');
+    const stepParam = stepRaw !== null && /^\d+$/.test(stepRaw) ? Number(stepRaw) : undefined;
+    const skipWarmupParam = searchParams.get('skipWarmup') === '1';
+    return (
+      <Suspense fallback={<LoadingScreen title="جارٍ تحميل معاينة استكشاف السيارات..." />}>
+        <CarsPreviewLesson
+          key={location.search}
+          initialStep={stepParam}
+          skipWarmup={skipWarmupParam}
+          onExit={handleExitFromReactSlide}
+        />
+      </Suspense>
     );
   }
 
