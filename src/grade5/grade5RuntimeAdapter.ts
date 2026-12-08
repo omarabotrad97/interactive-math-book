@@ -20,7 +20,6 @@ export type Grade5BundleGroup =
   | 'lesson3'
   | 'lesson4'
   | 'lesson5'
-  | 'exam'
   | 'u2';
 
 interface Grade5RuntimeWindow extends Window {
@@ -135,7 +134,6 @@ const GROUP_CSS_FILES: Record<Grade5BundleGroup, string[]> = {
   lesson3: ['lesson3.css'],
   lesson4: ['lesson4.css'],
   lesson5: ['lesson5.css'],
-  exam: ['unit1-exam.css'],
   u2: ['u2-lesson1.css'],
 };
 
@@ -211,7 +209,7 @@ function loadClassicScript(src: string): Promise<void> {
 
 async function waitForWorkspaceDomReady(): Promise<void> {
   for (let i = 0; i < 60; i += 1) {
-    if (document.getElementById('l1-shell') && document.getElementById('unit1-exam-view')) {
+    if (document.getElementById('l1-shell')) {
       return;
     }
     await new Promise<void>((r) => requestAnimationFrame(() => r()));
@@ -548,10 +546,6 @@ export async function ensureGrade5RuntimeReady(
           win.openTableStrategyLab = (preset?: string) => {
             useGrade5WorkspaceStore.getState().openNativeLab({ kind: 'table', preset });
           };
-        } else if (group === 'exam') {
-          await loadClassicScript('./js/unit1-exam/questions.js');
-          await loadClassicScript('./js/unit1-exam/state-and-map.js');
-          await loadClassicScript('./js/unit1-exam/engine.js');
         } else if (group === 'u2') {
           await loadClassicScript('./js/u2-lesson1/state-and-map.js');
           await loadClassicScript('./js/u2-lesson1/stations.js');
@@ -594,41 +588,22 @@ export function deactivateGrade5WorkspaceDom() {
   } catch {}
   stopAllSpeech();
 
-  // Close open legacy runners & dialogs without triggering loop navigation
+  // Close open legacy runners without triggering loop navigation
   try {
     if (win.L1Runner?.isActive?.()) {
       win.L1Runner.closeToMap?.();
     }
   } catch {}
-  try {
-    if (win.Unit1ExamEngine?.isActive?.()) {
-      win.Unit1ExamEngine.closeToHub?.();
-    }
-  } catch {}
 
-  [
-    'cmp-lab-dialog',
-    'ops-lab-dialog',
-    'neg-lab-dialog',
-    'table-lab-dialog',
-    'u1e-submit-dialog',
-    'mental-mul-lab-dialog',
-    'u2-project-dialog',
-  ].forEach((id) => {
-    const dlg = document.getElementById(id) as HTMLDialogElement | null;
-    if (dlg?.open) {
-      try {
-        dlg.close();
-      } catch {}
-    }
+  ['l1-shell', 'l1-result-view', 'exit-ticket-view', 'lesson2-view', 'book'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.hidden = true;
   });
 
-  ['l1-shell', 'l1-result-view', 'exit-ticket-view', 'lesson2-view', 'unit1-exam-view', 'book'].forEach(
-    (id) => {
-      const el = document.getElementById(id);
-      if (el) el.hidden = true;
-    },
-  );
+  // Legacy L1Runner.closeToMap() invokes updateViewDom(), which may set hidden=true
+  // on a freshly mounted native React #unit1-exam-view inside #root; restore visibility.
+  const reactExamEl = document.querySelector<HTMLElement>('#root #unit1-exam-view');
+  if (reactExamEl) reactExamEl.hidden = false;
 
   delete document.body.dataset.view;
   delete document.body.dataset.l1Mode;

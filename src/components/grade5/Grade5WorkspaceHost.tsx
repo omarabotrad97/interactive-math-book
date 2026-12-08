@@ -1021,22 +1021,6 @@ export function Grade5WorkspaceHost() {
         <div className="l1-result-card" id="l1-result-card" />
       </section>
 
-      <section id="unit1-exam-view" className="u1e-shell" hidden aria-label="اختبار نهاية الوحدة الأولى" />
-
-      <dialog id="u1e-submit-dialog" className="modal u1e-submit-dialog" aria-labelledby="u1e-submit-title">
-        <h2 id="u1e-submit-title">تسليم اختبار نهاية الوحدة الأولى</h2>
-        <p id="u1e-submit-summary" />
-        <div id="u1e-submit-jumps" hidden />
-        <div className="u1e-submit-actions">
-          <button type="button" id="u1e-submit-confirm" className="u1e-btn u1e-btn-primary">
-            اعتماد وتسليم الاختبار
-          </button>
-          <button type="button" id="u1e-submit-cancel" className="u1e-btn u1e-btn-secondary">
-            متابعة المراجعة
-          </button>
-        </div>
-      </dialog>
-
       <div className="confetti" id="confetti" aria-hidden="true" />
     </main>
   );
