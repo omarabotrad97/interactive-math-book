@@ -237,15 +237,15 @@ export function LessonPlayer({
       }
     >
       {/* Focused Prompt + Optional Step Nav */}
-      <div className="mb-2 flex w-full flex-col gap-1.5">
+      <div className="mb-1.5 flex w-full flex-col gap-1 [@media(max-height:440px)]:mb-1">
         <div
-          className="flex items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--border-muted)] bg-[var(--surface-card)] px-3 py-2 shadow-[var(--shadow-xs)]"
+          className="flex items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--border-muted)] bg-[var(--surface-card)] px-3 py-1.5 shadow-[var(--shadow-xs)] [@media(max-height:440px)]:py-1"
         >
           <div className="min-w-0 flex-1">
-            {promptBadge ? <div className="mb-1">{promptBadge}</div> : null}
+            {promptBadge ? <div className="mb-0.5">{promptBadge}</div> : null}
             <h1
               id={domPrefix ? `${domPrefix}-prompt-text` : undefined}
-              className="font-[family-name:var(--heading)] text-[length:var(--text-base)] font-extrabold leading-[var(--leading-heading)] text-[var(--ink-dark)] sm:text-[length:var(--text-lg)]"
+              className="font-[family-name:var(--heading)] text-[length:var(--text-base)] font-extrabold leading-[var(--leading-heading)] text-[var(--ink-dark)] sm:text-[length:var(--text-lg)] [@media(max-height:440px)]:text-[length:var(--text-sm)]"
             >
               {activePrompt}
             </h1>
@@ -258,7 +258,7 @@ export function LessonPlayer({
               aria-label="التنقل بين الشرائح"
             >
               <SecondaryButton
-                id={domPrefix ? `${domPrefix}-prev-btn` : undefined}
+                id={domPrefix ? `${domPrefix}-prev-slide` : undefined}
                 size="sm"
                 aria-label="الشاشة السابقة"
                 disabled={safeIndex <= 0}
@@ -268,7 +268,7 @@ export function LessonPlayer({
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </SecondaryButton>
               <SecondaryButton
-                id={domPrefix ? `${domPrefix}-next-btn` : undefined}
+                id={domPrefix ? `${domPrefix}-next-slide` : undefined}
                 size="sm"
                 aria-label="الشاشة التالية"
                 disabled={safeIndex >= totalSlides - 1}
@@ -284,7 +284,7 @@ export function LessonPlayer({
         {showStepNav && totalSlides > 1 ? (
           <div
             id={domPrefix ? `${domPrefix}-step-dots` : undefined}
-            className="flex flex-wrap items-center justify-center gap-1"
+            className="flex flex-wrap items-center justify-center gap-1 [@media(max-height:440px)]:hidden"
             aria-hidden="true"
           >
             {slides.map((s, idx) => {
@@ -314,7 +314,7 @@ export function LessonPlayer({
       {/* Single Active Slide Stage */}
       <div
         id={domPrefix ? `${domPrefix}-stage` : undefined}
-        className="flex min-h-0 flex-1 flex-col items-center justify-center"
+        className="flex min-h-[124px] flex-1 flex-col items-center justify-center"
       >
         {children}
       </div>

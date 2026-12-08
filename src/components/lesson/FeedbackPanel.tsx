@@ -2,7 +2,7 @@ import { CheckCircle2, CircleAlert, Info, Lightbulb } from 'lucide-react';
 import { motion } from 'motion/react';
 import { cn } from '@/lib/utils';
 
-export type FeedbackTone = 'idle' | 'info' | 'hint' | 'correct' | 'wrong';
+export type FeedbackTone = 'idle' | 'info' | 'hint' | 'correct' | 'wrong' | 'error';
 
 export interface FeedbackPanelProps {
   id?: string;
@@ -19,6 +19,7 @@ const TONE_MAP: Record<Exclude<FeedbackTone, 'idle'>, string> = {
   hint: 'border-[var(--warn-border)] bg-[var(--warn-wash)] text-[var(--warn-ink)]',
   correct: 'border-[var(--answer-correct-border)] bg-[var(--answer-correct-bg)] text-[var(--answer-correct-ink)]',
   wrong: 'border-[var(--answer-wrong-border)] bg-[var(--answer-wrong-bg)] text-[var(--answer-wrong-ink)]',
+  error: 'border-[var(--answer-wrong-border)] bg-[var(--answer-wrong-bg)] text-[var(--answer-wrong-ink)]',
 };
 
 /**
@@ -56,7 +57,7 @@ export function FeedbackPanel({
   const IconComp =
     effectiveTone === 'correct'
       ? CheckCircle2
-      : effectiveTone === 'wrong'
+      : effectiveTone === 'wrong' || effectiveTone === 'error'
         ? CircleAlert
         : effectiveTone === 'hint'
           ? Lightbulb

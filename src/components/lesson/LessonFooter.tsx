@@ -88,7 +88,7 @@ export function LessonFooter({
           feedbackTone === 'hint' &&
           'border-t-[var(--warn-border)] bg-[color-mix(in_srgb,var(--warn-wash)_40%,var(--surface-card))]',
         hasVisibleFeedback &&
-          feedbackTone === 'wrong' &&
+          (feedbackTone === 'wrong' || feedbackTone === 'error') &&
           'border-t-[var(--answer-wrong-border)] bg-[color-mix(in_srgb,var(--answer-wrong-bg)_40%,var(--surface-card))]',
         className,
       )}

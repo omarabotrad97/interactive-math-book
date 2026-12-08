@@ -11,6 +11,11 @@ const CarsPreviewLesson = lazy(() =>
     default: m.CarsPreviewLesson,
   })),
 );
+const ZeroLesson = lazy(() =>
+  import('../components/grade1/lesson4/ZeroLesson').then((m) => ({
+    default: m.ZeroLesson,
+  })),
+);
 import { DirectionDragSlide } from '../components/grade1/lesson1/DirectionDragSlide';
 import { FlowerPathMazeSlide } from '../components/grade1/lesson1/FlowerPathMazeSlide';
 import { HomeActivitySlide } from '../components/grade1/lesson1/HomeActivitySlide';
@@ -166,7 +171,7 @@ export function Grade1LessonPage() {
   );
 
   useEffect(() => {
-    if (slug === 'u0-lesson1' || slug === 'cars-preview') {
+    if (slug === 'u0-lesson1' || slug === 'u0-lesson4' || slug === 'cars-preview') {
       return;
     }
 
@@ -248,6 +253,23 @@ export function Grade1LessonPage() {
       activeSlideId,
       handleExitFromReactSlide,
       handleGoToL1Slide,
+    );
+  }
+
+  if (slug === 'u0-lesson4') {
+    const savedL4 = useBookStore.getState().book.grade1?.u0Lesson4?.lastSlideIndex ?? 0;
+    const initSlide = isFresh ? 0 : parsedSlide !== undefined ? parsedSlide : Number(savedL4) || 0;
+    return (
+      <Suspense fallback={<LoadingScreen title="جارٍ تحميل درس العدد صفر..." />}>
+        <ZeroLesson
+          key={`l4:${isFresh ? 'fresh' : 'active'}`}
+          initialSlideIndex={initSlide}
+          onExit={handleExitFromReactSlide}
+          onSlideChange={(nextIdx) => {
+            navigate(`/g1/u0-lesson4?slide=${nextIdx}`, { replace: true });
+          }}
+        />
+      </Suspense>
     );
   }
 
