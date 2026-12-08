@@ -8,56 +8,9 @@ import {
 import { G1_MUTE_KEY } from '../../../stores/persistence';
 import { useBookStore } from '../../../stores/useBookStore';
 import { useTutorStore } from '../../../stores/useTutorStore';
+import { grade1Audio } from '../../../services/grade1Audio';
 import { playFeedbackTone, speakArabicText, stopAllSpeech } from '../../../services/audioService';
 import { U0_LESSON1_SLIDE_META, type U0Lesson1SlideId } from './lesson1Data';
-
-export interface G1ArtWindow extends Window {
-  G1Art?: {
-    renderTreeAboveScene?: () => string;
-    renderTreeUnderScene?: () => string;
-    renderBirdBoxFrontScene?: () => string;
-    renderBirdBoxBehindScene?: () => string;
-    renderDirectionRightScene?: () => string;
-    renderDirectionLeftScene?: () => string;
-    renderTableCatFrontScene?: () => string;
-    renderTableRoosterBehindScene?: () => string;
-    renderTableRabbitAboveScene?: () => string;
-    renderTableChickUnderScene?: () => string;
-    renderFlowerPathScene?: (opts: {
-      startIndex: number;
-      goalIndex: number;
-      ariaLabel: string;
-    }) => string;
-    renderTalkSummaryScene?: () => string;
-    renderHomeActivityScene?: () => string;
-    getFlowerTileCenter?: (col: number, row: number) => { x: number; y: number };
-    FLOWER_PATH_GRID?: {
-      route: Array<{ col: number; row: number; dirFromPrev: string | null }>;
-      bushes: Array<{ id: string; col: number; row: number }>;
-    };
-    HOME_ACTIVITY_MAP?: {
-      center: { x: number; y: number };
-      tracks: Record<'up' | 'down' | 'right' | 'left', Array<{ x: number; y: number }>>;
-    };
-  };
-  G1Audio?: {
-    speakPromptOnOpen?: (text: string) => void;
-    speakArabic?: (text: string, opts?: Record<string, unknown>) => void;
-    playSuccessChime?: () => void;
-    playGentleHintCue?: () => void;
-    playStepHop?: (step: number) => void;
-    playPickupPop?: () => void;
-    playSoftDrop?: () => void;
-    playFlowerFanfare?: () => void;
-    playCatChirp?: () => void;
-    playRoosterChirp?: () => void;
-    playBunnyHopCue?: () => void;
-    playChickPeep?: () => void;
-    stopSpeech?: () => void;
-    setMuted?: (muted: boolean) => void;
-    isMuted?: () => boolean;
-  };
-}
 
 export interface UseG1Lesson1LifecycleOptions {
   slideId: U0Lesson1SlideId;
@@ -96,9 +49,7 @@ export function useG1Lesson1Lifecycle({
   const tutorOpen = useTutorStore((s) => s.isOpen);
   const setSlideContext = useTutorStore((s) => s.setSlideContext);
 
-  const [assetsReady, setAssetsReady] = useState(() =>
-    Boolean((window as G1ArtWindow).G1Art?.renderTreeAboveScene),
-  );
+  const [assetsReady, setAssetsReady] = useState(false);
   const [speaking, setSpeaking] = useState(false);
 
   const timersRef = useRef<number[]>([]);
@@ -128,42 +79,26 @@ export function useG1Lesson1Lifecycle({
   }, []);
 
   const speakLine = useCallback(
-    (text: string, autoMode = false) => {
+    (text: string, _autoMode = false) => {
       if (muted || !text) return;
-      const gWin = window as G1ArtWindow;
       setSpeaking(true);
       scheduleTimer(() => setSpeaking(false), 1800);
-      if (autoMode && gWin.G1Audio?.speakPromptOnOpen) {
-        gWin.G1Audio.speakPromptOnOpen(text);
-        return;
-      }
-      if (gWin.G1Audio?.speakArabic) {
-        gWin.G1Audio.speakArabic(text, { interrupt: true });
-        return;
-      }
-      speakArabicText(text, { muted });
+      speakArabicText(text, { muted, onEnd: () => setSpeaking(false) });
     },
     [muted, scheduleTimer],
   );
 
   const playSuccessSound = useCallback(() => {
     if (muted) return;
-    const gWin = window as G1ArtWindow;
-    if (gWin.G1Audio?.playSuccessChime) {
-      gWin.G1Audio.playSuccessChime();
-    } else {
-      playFeedbackTone(true, undefined, 1, muted);
-    }
+    grade1Audio.setMuted(false);
+    grade1Audio.playSuccessChime();
+    void playFeedbackTone;
   }, [muted]);
 
   const playHintSound = useCallback(() => {
     if (muted) return;
-    const gWin = window as G1ArtWindow;
-    if (gWin.G1Audio?.playGentleHintCue) {
-      gWin.G1Audio.playGentleHintCue();
-    } else {
-      playFeedbackTone(false, undefined, 1, muted);
-    }
+    grade1Audio.setMuted(false);
+    grade1Audio.playGentleHintCue();
   }, [muted]);
 
   const markSlideCompleted = useCallback(
@@ -203,7 +138,7 @@ export function useG1Lesson1Lifecycle({
     try {
       localStorage.setItem(G1_MUTE_KEY, nextMuted ? 'true' : 'false');
     } catch {}
-    (window as G1ArtWindow).G1Audio?.setMuted?.(nextMuted);
+    grade1Audio.setMuted(nextMuted);
   }, [muted, setMuted]);
 
   const updateQuestionPrompt = useCallback(
@@ -288,7 +223,7 @@ export function useG1Lesson1Lifecycle({
       clearAllTimers();
       window.removeEventListener('keydown', onKeyDown);
       stopAllSpeech();
-      (window as G1ArtWindow).G1Audio?.stopSpeech?.();
+      grade1Audio.stopSpeech();
       delete document.body.dataset.view;
       setSlideContext(null);
     };

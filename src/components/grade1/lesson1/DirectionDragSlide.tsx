@@ -11,7 +11,9 @@ import { SmartTeacherBubble } from '../../tutor';
 import { LoadingScreen } from '../../ui';
 import { Lesson1StepNav } from './Lesson1StepNav';
 import type { U0Lesson1SlideId } from './lesson1Data';
-import { useG1Lesson1Lifecycle, type G1ArtWindow } from './useG1Lesson1Lifecycle';
+import { grade1Audio } from '../../../services/grade1Audio';
+import { lesson1Art } from './lesson1Art';
+import { useG1Lesson1Lifecycle } from './useG1Lesson1Lifecycle';
 
 type DirKey = 'right' | 'left';
 type SlidePhase = 'idle' | 'selected' | 'wrong' | 'correct';
@@ -436,8 +438,7 @@ export function DirectionDragSlide({
 
   useEffect(() => {
     if (!assetsReady || !sceneStageRef.current) return;
-    const gWin = window as G1ArtWindow;
-    const renderFn = gWin.G1Art?.[slideCfg.renderFn];
+    const renderFn = lesson1Art[slideCfg.renderFn];
     const svgHtml = typeof renderFn === 'function' ? renderFn() : '';
     if (!svgHtml) return;
 
@@ -528,7 +529,7 @@ export function DirectionDragSlide({
       }
       svg.setAttribute('data-drag', 'active');
       svg.setAttribute('data-hover-zone', 'none');
-      if (!mutedRef.current) gWin.G1Audio?.playPickupPop?.();
+      if (!mutedRef.current) grade1Audio.playPickupPop();
 
       const onMove = (moveEv: PointerEvent) => {
         if (!dragRef.current.isDragging || moveEv.pointerId !== dragRef.current.activePointerId) {
@@ -596,7 +597,7 @@ export function DirectionDragSlide({
           if (slideCfg.targetDir === 'left') walkSuccessRef.current(true);
           else wrongHintRef.current(true);
         } else {
-          if (!mutedRef.current) gWin.G1Audio?.playSoftDrop?.();
+          if (!mutedRef.current) grade1Audio.playSoftDrop();
           glideToOffset(0, 0, 220, () => triggerLand(monkey));
         }
       };
@@ -710,7 +711,7 @@ export function DirectionDragSlide({
       monkey.setAttribute('data-drag-lean', dir);
     }
     if (!muted) {
-      (window as G1ArtWindow).G1Audio?.playStepHop?.(dir === 'right' ? 2 : 1);
+      grade1Audio.playStepHop(dir === 'right' ? 2 : 1);
     }
     const targetDx = dir === 'right' ? 136 : -136;
     glideToOffset(targetDx, 0, 260, () => {
@@ -743,7 +744,7 @@ export function DirectionDragSlide({
     cancelGlide();
     dragRef.current.activeDragCleanup?.();
     clearAllTimers();
-    (window as G1ArtWindow).G1Audio?.stopSpeech?.();
+    grade1Audio.stopSpeech();
     applyDragOffset(0, 0);
     setSelected(null);
     setPhase('idle');

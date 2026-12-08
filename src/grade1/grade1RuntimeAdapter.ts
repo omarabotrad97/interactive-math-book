@@ -212,15 +212,15 @@ export async function loadGrade1Core(): Promise<void> {
 let lesson1ArtPromise: Promise<void> | null = null;
 
 /**
- * Loads ONLY shared Grade 1 core + Lesson 1 vector illustration registry (`window.G1Art`)
- * and stylesheet for native React Lesson 1 slides, excluding all legacy DOM slide scripts.
+ * Loads ONLY the Lesson 1 CSS tokens & scene stylesheet for native React Lesson 1 slides.
+ * Lesson 1 art (`lesson1Art.js`) and audio (`grade1Audio.ts`) are pure ES modules bundled
+ * directly inside React, so Lesson 1 executes zero legacy JS scripts.
  */
 export async function loadGrade1Lesson1Art(): Promise<void> {
-  await loadGrade1Core();
   if (!lesson1ArtPromise) {
     lesson1ArtPromise = (async () => {
+      await import('../../styles/g1-position-tokens.css');
       await import('../../styles/g1-position.css');
-      await import('../../js/grade1/u0-lesson1/art-characters.js');
     })();
   }
   await lesson1ArtPromise;

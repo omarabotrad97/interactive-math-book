@@ -10,7 +10,9 @@ import { SmartTeacherBubble } from '../../tutor';
 import { LoadingScreen } from '../../ui';
 import { Lesson1StepNav } from './Lesson1StepNav';
 import type { U0Lesson1SlideId } from './lesson1Data';
-import { useG1Lesson1Lifecycle, type G1ArtWindow } from './useG1Lesson1Lifecycle';
+import { grade1Audio } from '../../../services/grade1Audio';
+import { lesson1Art } from './lesson1Art';
+import { useG1Lesson1Lifecycle } from './useG1Lesson1Lifecycle';
 
 type SpatialChoiceKey = 'above' | 'under' | 'infront' | 'behind';
 type SlidePhase = 'idle' | 'selected' | 'wrong' | 'correct';
@@ -229,7 +231,6 @@ export function SpatialCheckChoiceSlide({
 
   const triggerAnimalTap = useCallback(() => {
     const { animal } = getSceneEls();
-    const gWin = window as G1ArtWindow;
     if (phaseRef.current === 'correct') {
       triggerWave(animal);
       triggerTableCue(slideCfg.successCue, 1350);
@@ -244,7 +245,7 @@ export function SpatialCheckChoiceSlide({
     }
     triggerTableCue(slideCfg.hintCue, 1400);
     if (!muted) {
-      gWin.G1Audio?.[slideCfg.animalChirpFn]?.();
+      grade1Audio[slideCfg.animalChirpFn]?.();
     }
     speakLine(meta.promptPlain);
   }, [
@@ -266,8 +267,7 @@ export function SpatialCheckChoiceSlide({
 
   useEffect(() => {
     if (!assetsReady || !sceneStageRef.current) return;
-    const gWin = window as G1ArtWindow;
-    const renderFn = gWin.G1Art?.[slideCfg.renderFn];
+    const renderFn = lesson1Art[slideCfg.renderFn];
     const svgHtml = typeof renderFn === 'function' ? renderFn() : '';
     if (!svgHtml) return;
 
@@ -381,7 +381,7 @@ export function SpatialCheckChoiceSlide({
 
   const handleResetSlide = () => {
     clearAllTimers();
-    (window as G1ArtWindow).G1Audio?.stopSpeech?.();
+    grade1Audio.stopSpeech();
     setSelected(null);
     setPhase('idle');
     setWrongTried(new Set());

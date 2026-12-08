@@ -11,7 +11,9 @@ import { LoadingScreen } from '../../ui';
 import { cn } from '@/lib/utils';
 import { Lesson1StepNav } from './Lesson1StepNav';
 import type { U0Lesson1SlideId } from './lesson1Data';
-import { useG1Lesson1Lifecycle, type G1ArtWindow } from './useG1Lesson1Lifecycle';
+import { grade1Audio } from '../../../services/grade1Audio';
+import { lesson1Art } from './lesson1Art';
+import { useG1Lesson1Lifecycle } from './useG1Lesson1Lifecycle';
 
 type MazeDir = 'up' | 'right' | 'left';
 type SlidePhase = 'idle' | 'stepping' | 'hint' | 'correct';
@@ -339,16 +341,15 @@ export function FlowerPathMazeSlide({
   }, []);
 
   const tileCenter = useCallback((routeIndex: number) => {
-    const art = (window as G1ArtWindow).G1Art;
-    const cell = art?.FLOWER_PATH_GRID?.route[routeIndex];
-    if (!cell || !art?.getFlowerTileCenter) return { x: 176, y: 360 };
-    return art.getFlowerTileCenter(cell.col, cell.row);
+    const cell = lesson1Art.FLOWER_PATH_GRID.route[routeIndex];
+    if (!cell) return { x: 176, y: 360 };
+    return lesson1Art.getFlowerTileCenter(cell.col, cell.row);
   }, []);
 
   const clearTileHints = useCallback(() => {
     const root = sceneStageRef.current;
     if (!root) return;
-    const routeLen = (window as G1ArtWindow).G1Art?.FLOWER_PATH_GRID?.route?.length || 10;
+    const routeLen = lesson1Art.FLOWER_PATH_GRID.route.length || 10;
     for (let i = 0; i < routeLen; i += 1) {
       root.querySelector(`#g1-path-tile-${i}`)?.setAttribute('data-tile-hint', 'idle');
     }
@@ -417,7 +418,6 @@ export function FlowerPathMazeSlide({
       if (!stepMeta) return;
 
       const { monkeyPos, monkey, checkpointStar, goalFlower } = getSceneEls();
-      const gWin = window as G1ArtWindow;
 
       if (dir === stepMeta.expectedDir) {
         clearTileHints();
@@ -427,13 +427,13 @@ export function FlowerPathMazeSlide({
 
         if (!muted) {
           if (isFinalStep) {
-            if (slideCfg.hasFlowerFinale && gWin.G1Audio?.playFlowerFanfare) {
-              gWin.G1Audio.playFlowerFanfare();
+            if (slideCfg.hasFlowerFinale) {
+              grade1Audio.playFlowerFanfare();
             } else {
-              gWin.G1Audio?.playSuccessChime?.();
+              grade1Audio.playSuccessChime();
             }
           } else {
-            gWin.G1Audio?.playStepHop?.(nextStepNum);
+            grade1Audio.playStepHop(nextStepNum);
           }
         }
 
@@ -529,7 +529,7 @@ export function FlowerPathMazeSlide({
         scheduleTimer(() => bushEl.setAttribute('data-bush-shake', 'idle'), 600);
       }
       pulseNextTile(stepMeta.toIndex);
-      if (!muted) gWin.G1Audio?.playGentleHintCue?.();
+      if (!muted) grade1Audio.playGentleHintCue();
       const hintMsg =
         stepMeta.bushDir && dir === stepMeta.bushDir && stepMeta.wrongBushHint
           ? stepMeta.wrongBushHint
@@ -561,8 +561,7 @@ export function FlowerPathMazeSlide({
 
   useEffect(() => {
     if (!assetsReady || !sceneStageRef.current) return;
-    const gWin = window as G1ArtWindow;
-    const svgHtml = gWin.G1Art?.renderFlowerPathScene?.({
+    const svgHtml = lesson1Art.renderFlowerPathScene({
       startIndex: slideCfg.startIndex,
       goalIndex: slideCfg.goalIndex,
       ariaLabel: slideCfg.ariaLabel,
@@ -594,7 +593,7 @@ export function FlowerPathMazeSlide({
     const tileButtons = Array.from(
       sceneStageRef.current.querySelectorAll('.g1-tile-btn'),
     ) as SVGGElement[];
-    const route = gWin.G1Art?.FLOWER_PATH_GRID?.route || [];
+    const route = lesson1Art.FLOWER_PATH_GRID.route || [];
     const tileHandlers: Array<() => void> = [];
 
     tileButtons.forEach((tile) => {
@@ -655,7 +654,7 @@ export function FlowerPathMazeSlide({
   const handleReset = () => {
     clearAllTimers();
     animatingRef.current = false;
-    (window as G1ArtWindow).G1Audio?.stopSpeech?.();
+    grade1Audio.stopSpeech();
     setPhase('idle');
     setCurrentStep(0);
     stepRef.current = 0;

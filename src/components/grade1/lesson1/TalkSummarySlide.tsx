@@ -10,7 +10,9 @@ import { SmartTeacherBubble } from '../../tutor';
 import { LoadingScreen } from '../../ui';
 import { cn } from '@/lib/utils';
 import { Lesson1StepNav } from './Lesson1StepNav';
-import { useG1Lesson1Lifecycle, type G1ArtWindow } from './useG1Lesson1Lifecycle';
+import { grade1Audio } from '../../../services/grade1Audio';
+import { lesson1Art } from './lesson1Art';
+import { useG1Lesson1Lifecycle } from './useG1Lesson1Lifecycle';
 
 interface TalkConcept {
   key: 'above' | 'under' | 'front' | 'behind' | 'right' | 'left';
@@ -192,7 +194,7 @@ export function TalkSummarySlide({ onExit, onGoToSlide }: TalkSummarySlideProps)
         setFeedbackTone('correct');
         setFeedbackMessage(TEXT.allExplored);
       } else {
-        if (!muted) (window as G1ArtWindow).G1Audio?.playStepHop?.(nextExplored.size);
+        if (!muted) grade1Audio.playStepHop(nextExplored.size);
         setFeedbackTone('correct');
         setFeedbackMessage(concept.sentence);
       }
@@ -259,11 +261,11 @@ export function TalkSummarySlide({ onExit, onGoToSlide }: TalkSummarySlideProps)
     const concept = CONCEPTS.find((c) => c.key === activeKeyRef.current);
     if (concept) {
       triggerBirdJoy(concept.behind ? behindBird : frontBird);
-      if (!muted) (window as G1ArtWindow).G1Audio?.playStepHop?.(3);
+      if (!muted) grade1Audio.playStepHop(3);
       speakLine(concept.sentence);
     } else {
       triggerBirdJoy(frontBird);
-      if (!muted) (window as G1ArtWindow).G1Audio?.playStepHop?.(2);
+      if (!muted) grade1Audio.playStepHop(2);
       speakLine(meta.promptPlain);
     }
   });
@@ -272,19 +274,18 @@ export function TalkSummarySlide({ onExit, onGoToSlide }: TalkSummarySlideProps)
     const concept = CONCEPTS.find((c) => c.key === activeKeyRef.current);
     if (concept) {
       triggerBirdJoy(concept.behind ? behindBird : frontBird);
-      if (!muted) (window as G1ArtWindow).G1Audio?.playStepHop?.(3);
+      if (!muted) grade1Audio.playStepHop(3);
       speakLine(concept.sentence);
     } else {
       triggerBirdJoy(frontBird);
-      if (!muted) (window as G1ArtWindow).G1Audio?.playStepHop?.(2);
+      if (!muted) grade1Audio.playStepHop(2);
       speakLine(meta.promptPlain);
     }
   };
 
   useEffect(() => {
     if (!assetsReady || !sceneStageRef.current) return;
-    const gWin = window as G1ArtWindow;
-    const svgHtml = gWin.G1Art?.renderTalkSummaryScene?.();
+    const svgHtml = lesson1Art.renderTalkSummaryScene();
     if (!svgHtml) return;
 
     sceneStageRef.current.innerHTML = svgHtml;
@@ -336,7 +337,7 @@ export function TalkSummarySlide({ onExit, onGoToSlide }: TalkSummarySlideProps)
 
   const handleReset = () => {
     clearAllTimers();
-    (window as G1ArtWindow).G1Audio?.stopSpeech?.();
+    grade1Audio.stopSpeech();
     setActiveKey('idle');
     setExplored(new Set());
     setCompletedAll(false);

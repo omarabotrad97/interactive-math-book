@@ -11,7 +11,9 @@ import { SmartTeacherBubble } from '../../tutor';
 import { LoadingScreen, SecondaryButton } from '../../ui';
 import { cn } from '@/lib/utils';
 import { Lesson1StepNav } from './Lesson1StepNav';
-import { useG1Lesson1Lifecycle, type G1ArtWindow } from './useG1Lesson1Lifecycle';
+import { grade1Audio } from '../../../services/grade1Audio';
+import { lesson1Art } from './lesson1Art';
+import { useG1Lesson1Lifecycle } from './useG1Lesson1Lifecycle';
 
 type RoomDir = 'up' | 'down' | 'right' | 'left';
 
@@ -183,7 +185,7 @@ export function HomeActivitySlide({ onExit, onGoToSlide }: HomeActivitySlideProp
 
   const getMap = useCallback(() => {
     return (
-      (window as G1ArtWindow).G1Art?.HOME_ACTIVITY_MAP || {
+      lesson1Art.HOME_ACTIVITY_MAP || {
         center: { x: 320, y: 224 },
         tracks: {
           up: [
@@ -415,8 +417,6 @@ export function HomeActivitySlide({ onExit, onGoToSlide }: HomeActivitySlideProp
     updateTrailAndBadges(ch.dir, ch.steps);
     triggerLandAndWave(true);
 
-    const gWin = window as G1ArtWindow;
-
     if (!stateRef.current.completedLesson) {
       const nextStars = Math.min(4, stateRef.current.earnedStars + 1);
       stateRef.current.earnedStars = nextStars;
@@ -427,8 +427,7 @@ export function HomeActivitySlide({ onExit, onGoToSlide }: HomeActivitySlideProp
         stateRef.current.completedLesson = true;
         setCompletedLesson(true);
         if (!muted) {
-          if (gWin.G1Audio?.playFlowerFanfare) gWin.G1Audio.playFlowerFanfare();
-          else gWin.G1Audio?.playSuccessChime?.();
+          grade1Audio.playFlowerFanfare();
         }
         markSlideCompleted('slide-16-home-activity');
         setFeedbackTone('correct');
@@ -437,7 +436,7 @@ export function HomeActivitySlide({ onExit, onGoToSlide }: HomeActivitySlideProp
         return;
       }
 
-      if (!muted) gWin.G1Audio?.playSuccessChime?.();
+      if (!muted) grade1Audio.playSuccessChime();
       setFeedbackTone('correct');
       setFeedbackMessage(TEXT.roundDone);
       speakLine(TEXT.roundDone);
@@ -450,7 +449,7 @@ export function HomeActivitySlide({ onExit, onGoToSlide }: HomeActivitySlideProp
       return;
     }
 
-    if (!muted) gWin.G1Audio?.playSuccessChime?.();
+    if (!muted) grade1Audio.playSuccessChime();
     setFeedbackTone('correct');
     setFeedbackMessage(TEXT.freeDone);
     speakLine(TEXT.freeDone);
@@ -475,7 +474,6 @@ export function HomeActivitySlide({ onExit, onGoToSlide }: HomeActivitySlideProp
       if (stateRef.current.roundLocked || stateRef.current.isDragging) return;
       const ch = stateRef.current.currentChallenge;
       const map = getMap();
-      const gWin = window as G1ArtWindow;
 
       if (dir === ch.dir) {
         clearTagHints();
@@ -485,7 +483,7 @@ export function HomeActivitySlide({ onExit, onGoToSlide }: HomeActivitySlideProp
 
         stateRef.current.roundLocked = true;
         if (nextStep < ch.steps && !muted) {
-          gWin.G1Audio?.playStepHop?.(nextStep);
+          grade1Audio.playStepHop(nextStep);
         }
 
         animateMove(targetPt.x, targetPt.y, 280, 15, () => {
@@ -520,7 +518,7 @@ export function HomeActivitySlide({ onExit, onGoToSlide }: HomeActivitySlideProp
         tag.setAttribute('data-tag-hint', 'pulse');
         scheduleTimer(() => tag.setAttribute('data-tag-hint', 'idle'), 2400);
       }
-      if (!muted) gWin.G1Audio?.playGentleHintCue?.();
+      if (!muted) grade1Audio.playGentleHintCue();
       const hintMsg = `اُنْظُرْ إِلى بَطاقَةِ ${DIR_CARD_NAME[ch.dir]}، ثُمَّ جَرِّبْ ثانيةً.`;
       setFeedbackTone('hint');
       setFeedbackMessage(hintMsg);
@@ -544,8 +542,7 @@ export function HomeActivitySlide({ onExit, onGoToSlide }: HomeActivitySlideProp
 
   useEffect(() => {
     if (!assetsReady || !sceneStageRef.current) return;
-    const gWin = window as G1ArtWindow;
-    const svgHtml = gWin.G1Art?.renderHomeActivityScene?.();
+    const svgHtml = lesson1Art.renderHomeActivityScene();
     if (!svgHtml) return;
 
     sceneStageRef.current.innerHTML = svgHtml;
@@ -648,7 +645,7 @@ export function HomeActivitySlide({ onExit, onGoToSlide }: HomeActivitySlideProp
         } catch {}
       }
       svg.setAttribute('data-drag', 'active');
-      if (!muted) gWin.G1Audio?.playPickupPop?.();
+      if (!muted) grade1Audio.playPickupPop();
 
       const onMove = (moveEv: PointerEvent) => {
         if (!stateRef.current.isDragging || moveEv.pointerId !== stateRef.current.activePointerId) {
@@ -698,7 +695,7 @@ export function HomeActivitySlide({ onExit, onGoToSlide }: HomeActivitySlideProp
         clearPadHovers();
 
         if (!dropped) {
-          if (!muted) gWin.G1Audio?.playSoftDrop?.();
+          if (!muted) grade1Audio.playSoftDrop();
           animateMove(map.center.x, map.center.y, 240, 0, () => {
             stateRef.current.currentStep = 0;
             updateTrailAndBadges(stateRef.current.currentChallenge.dir, 0);
@@ -714,7 +711,7 @@ export function HomeActivitySlide({ onExit, onGoToSlide }: HomeActivitySlideProp
           return;
         }
 
-        if (!muted) gWin.G1Audio?.playGentleHintCue?.();
+        if (!muted) grade1Audio.playGentleHintCue();
         const hintMsg =
           dropped.dir !== ch.dir
             ? `هٰذِهِ الْجِهَةُ ${DIR_CARD_NAME[dropped.dir]}، نُريدُ ${STEP_PHRASE[ch.steps]} ${DIR_PHRASE[ch.dir]}!`
@@ -835,7 +832,7 @@ export function HomeActivitySlide({ onExit, onGoToSlide }: HomeActivitySlideProp
         stateRef.current.roundLocked = false;
         return;
       }
-      if (!muted) (window as G1ArtWindow).G1Audio?.playStepHop?.(idx);
+      if (!muted) grade1Audio.playStepHop(idx);
       animateMove(pt.x, pt.y, 290, 15, () => {
         updateTrailAndBadges(ch.dir, idx);
         scheduleTimer(() => runStep(idx + 1), 160);
@@ -846,7 +843,7 @@ export function HomeActivitySlide({ onExit, onGoToSlide }: HomeActivitySlideProp
 
   const handleReset = () => {
     clearAllTimers();
-    (window as G1ArtWindow).G1Audio?.stopSpeech?.();
+    grade1Audio.stopSpeech();
     stateRef.current.earnedStars = 0;
     stateRef.current.completedLesson = false;
     setEarnedStars(0);
