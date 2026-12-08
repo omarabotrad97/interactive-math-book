@@ -314,7 +314,7 @@ export function LessonPlayer({
       {/* Single Active Slide Stage */}
       <div
         id={domPrefix ? `${domPrefix}-stage` : undefined}
-        className="flex min-h-[124px] flex-1 flex-col items-center justify-center"
+        className="my-auto flex min-h-[124px] w-full flex-col items-center justify-center"
       >
         {children}
       </div>

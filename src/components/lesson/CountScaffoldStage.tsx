@@ -108,7 +108,7 @@ export function CountScaffoldStage({
         <div
           id={`g1z-helper-${id}`}
           data-visual-helper="open"
-          className="g1z-visual-helper flex w-full max-w-xl flex-col gap-1.5 rounded-[var(--radius-md)] border-2 border-[var(--action-gold-border)] bg-[var(--brand-gold-wash)] px-3.5 py-2.5 text-[length:var(--text-sm)] font-bold text-[var(--gold-ink)]"
+          className="g1z-visual-helper flex w-full max-w-xl flex-col gap-1 rounded-[var(--radius-md)] border-2 border-[var(--action-gold-border)] bg-[var(--brand-gold-wash)] px-3 py-1.5 text-[length:var(--text-xs)] font-bold text-[var(--gold-ink)] sm:text-[length:var(--text-sm)]"
         >
           {helperTitle ? (
             <div className="flex items-center gap-1.5 font-extrabold">

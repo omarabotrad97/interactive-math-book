@@ -234,6 +234,7 @@ export async function loadGrade1LessonBundle(slug: Grade1RouteSlug): Promise<Gra
     slug === 'u0-lesson1' ||
     slug === 'u0-lesson3' ||
     slug === 'u0-lesson4' ||
+    slug === 'u0-lesson5' ||
     slug === 'cars-preview'
   ) {
     if (slug === 'u0-lesson1') {
@@ -253,14 +254,6 @@ export async function loadGrade1LessonBundle(slug: Grade1RouteSlug): Promise<Gra
         await import('../../js/grade1/u0-lesson2/templates-part1.js');
         await import('../../js/grade1/u0-lesson2/templates-part2.js');
         await import('../../js/grade1/u0-lesson2/lesson-engine.js');
-      } else if (slug === 'u0-lesson5') {
-        await import('../../styles/g1-position.css');
-        await import('../../styles/g1-numbers123.css');
-        await import('../../styles/g1-numbers678.css');
-        await import('../../js/grade1/u0-lesson5/art-assets.js');
-        await import('../../js/grade1/u0-lesson5/templates-part1.js');
-        await import('../../js/grade1/u0-lesson5/templates-part2.js');
-        await import('../../js/grade1/u0-lesson5/lesson-engine.js');
       }
     })();
     loadedBundles.set(slug, p);
@@ -270,7 +263,6 @@ export async function loadGrade1LessonBundle(slug: Grade1RouteSlug): Promise<Gra
 
   const win = window as Grade1Window;
   if (slug === 'u0-lesson2') return win.G1Numbers123Lesson ?? null;
-  if (slug === 'u0-lesson5') return win.G1Numbers678Lesson ?? null;
   return null;
 }
 

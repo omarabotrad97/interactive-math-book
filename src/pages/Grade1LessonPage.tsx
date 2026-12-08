@@ -21,6 +21,11 @@ const Numbers45Lesson = lazy(() =>
     default: m.Numbers45Lesson,
   })),
 );
+const Numbers678Lesson = lazy(() =>
+  import('../components/grade1/lesson5/Numbers678Lesson').then((m) => ({
+    default: m.Numbers678Lesson,
+  })),
+);
 import { DirectionDragSlide } from '../components/grade1/lesson1/DirectionDragSlide';
 import { FlowerPathMazeSlide } from '../components/grade1/lesson1/FlowerPathMazeSlide';
 import { HomeActivitySlide } from '../components/grade1/lesson1/HomeActivitySlide';
@@ -180,6 +185,7 @@ export function Grade1LessonPage() {
       slug === 'u0-lesson1' ||
       slug === 'u0-lesson3' ||
       slug === 'u0-lesson4' ||
+      slug === 'u0-lesson5' ||
       slug === 'cars-preview'
     ) {
       return;
@@ -294,6 +300,23 @@ export function Grade1LessonPage() {
           onExit={handleExitFromReactSlide}
           onSlideChange={(nextIdx) => {
             navigate(`/g1/u0-lesson4?slide=${nextIdx}`, { replace: true });
+          }}
+        />
+      </Suspense>
+    );
+  }
+
+  if (slug === 'u0-lesson5') {
+    const savedL5 = useBookStore.getState().book.grade1?.u0Lesson5?.lastSlideIndex ?? 0;
+    const initSlide = isFresh ? 0 : parsedSlide !== undefined ? parsedSlide : Number(savedL5) || 0;
+    return (
+      <Suspense fallback={<LoadingScreen title="جارٍ تحميل درس الأعداد 6، 7، 8..." />}>
+        <Numbers678Lesson
+          key={`l5:${isFresh ? 'fresh' : 'active'}`}
+          initialSlideIndex={initSlide}
+          onExit={handleExitFromReactSlide}
+          onSlideChange={(nextIdx) => {
+            navigate(`/g1/u0-lesson5?slide=${nextIdx}`, { replace: true });
           }}
         />
       </Suspense>

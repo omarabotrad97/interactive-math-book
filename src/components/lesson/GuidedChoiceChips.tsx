@@ -44,10 +44,8 @@ export function GuidedChoiceChips({
       role="group"
       aria-label={ariaLabel}
       data-guided-choices="open"
-      className={cn(
-        'flex w-full flex-wrap items-center justify-center gap-2.5',
-        className,
-      )}
+      style={{ gridTemplateColumns: `repeat(${Math.min(4, Math.max(1, options.length))}, minmax(0, 1fr))` }}
+      className={cn('grid w-full gap-2', className)}
     >
       {options.map((opt) => {
         const isSelected = selectedValue !== null && String(selectedValue) === String(opt.value);
@@ -69,7 +67,7 @@ export function GuidedChoiceChips({
             }
             onClick={() => onSelect(opt.value)}
             className={cn(
-              'inline-flex min-h-[var(--control-md)] min-w-[64px] flex-1 basis-[72px] max-w-[140px] flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] border-2 px-3 py-2 font-extrabold select-none',
+              'g1n-num-card inline-flex min-h-[var(--control-md)] min-w-0 w-full flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] border-2 px-2 py-2 font-extrabold select-none',
               'transition-[transform,background-color,border-color,box-shadow] duration-[var(--dur-fast)] ease-[var(--ease-out)]',
               'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]',
               'active:translate-y-[1px] disabled:cursor-not-allowed disabled:opacity-60',
